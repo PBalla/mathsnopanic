@@ -329,7 +329,7 @@
     {
      "type": "title",
      "text": "at least one head?",
-     "size": 64,
+     "size": 58,
      "at": "w:chance",
      "anim": "fade"
     },
