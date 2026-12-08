@@ -1,0 +1,377 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "meta": {
+  "topic": "probability-listing-outcomes",
+  "title": "Two coins: chance of BOTH heads? 🪙",
+  "description": "The one trick for probability questions: list every outcome, then count. Answer the challenge in the comments 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "probability",
+   "maths revision"
+  ],
+  "first_comment": "What did you get? 👇",
+  "answer": "3 out of 4 (HH, HT, TH)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Flip a coin. What's the chance it lands on heads?",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "HEADS?",
+     "size": 150,
+     "anim": "none"
+    },
+    {
+     "type": "coins",
+     "faces": [
+      "H"
+     ],
+     "size": 440,
+     "spin": true,
+     "anim": "none"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "One out of two. A half. Easy.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "coins",
+     "faces": [
+      "H"
+     ],
+     "size": 400
+    },
+    {
+     "type": "pill",
+     "text": "1 out of 2",
+     "size": 96,
+     "tilt": 0,
+     "ding": true
+    },
+    {
+     "type": "pill",
+     "text": "EASY",
+     "color": "cyan",
+     "size": 56,
+     "at": "w:Easy-0.1",
+     "tilt": -4
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now flip two coins. What's the chance they're both heads?",
+     "pause": 5.2
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "NOW TWO COINS",
+     "size": 84
+    },
+    {
+     "type": "pill",
+     "text": "BOTH HEADS?",
+     "color": "pink",
+     "at": "w:both-0.1"
+    },
+    {
+     "type": "coins",
+     "faces": [
+      "H",
+      "H"
+     ],
+     "size": 340,
+     "spin": true,
+     "labels": [
+      "coin 1",
+      "coin 2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Don't guess. Write down every way they can land."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "DON'T GUESS",
+     "color": "pink"
+    },
+    {
+     "type": "title",
+     "text": "list every way",
+     "size": 80,
+     "color": "lime",
+     "at": "w:Write",
+     "anim": "fade"
+    }
+   ]
+  },
+  {
+   "id": "list",
+   "say": [
+    {
+     "t": "Heads, heads.",
+     "pause": 0.7
+    },
+    {
+     "t": "Heads, tails.",
+     "pause": 0.7
+    },
+    {
+     "t": "Tails, heads.",
+     "pause": 0.7
+    },
+    {
+     "t": "Tails, tails."
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "list every way",
+     "size": 80,
+     "color": "lime",
+     "anim": "none"
+    },
+    {
+     "type": "rows",
+     "headers": [
+      "COIN 1",
+      "COIN 2"
+     ],
+     "anim": "none",
+     "items": [
+      {
+       "icons": [
+        "coin:H",
+        "coin:H"
+       ],
+       "label": "both heads"
+      },
+      {
+       "icons": [
+        "coin:H",
+        "coin:T"
+       ],
+       "label": "heads, tails"
+      },
+      {
+       "icons": [
+        "coin:T",
+        "coin:H"
+       ],
+       "label": "tails, heads"
+      },
+      {
+       "icons": [
+        "coin:T",
+        "coin:T"
+       ],
+       "label": "both tails"
+      }
+     ],
+     "reveal": [
+      "l:0",
+      "l:1",
+      "l:2",
+      "l:3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "count",
+   "say": [
+    {
+     "t": "That's four ways. Only one of them is both heads."
+    },
+    {
+     "t": "So the answer is one out of four.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "4 ways",
+     "size": 96,
+     "anim": "none"
+    },
+    {
+     "type": "rows",
+     "headers": [
+      "COIN 1",
+      "COIN 2"
+     ],
+     "anim": "none",
+     "highlight": [
+      0
+     ],
+     "highlight_at": "w:Only",
+     "items": [
+      {
+       "icons": [
+        "coin:H",
+        "coin:H"
+       ],
+       "label": "both heads"
+      },
+      {
+       "icons": [
+        "coin:H",
+        "coin:T"
+       ],
+       "label": "heads, tails"
+      },
+      {
+       "icons": [
+        "coin:T",
+        "coin:H"
+       ],
+       "label": "tails, heads"
+      },
+      {
+       "icons": [
+        "coin:T",
+        "coin:T"
+       ],
+       "label": "both tails"
+      }
+     ]
+    },
+    {
+     "type": "pill",
+     "text": "1 out of 4",
+     "size": 96,
+     "tilt": -2,
+     "at": "l:1",
+     "ding": true
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "That's the whole trick. List every outcome. Then count the ones you want."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "THE WHOLE TRICK",
+     "color": "yellow"
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "big": "LIST",
+       "small": "every outcome",
+       "at": "w:List"
+      },
+      {
+       "big": "COUNT",
+       "small": "the ones you want",
+       "at": "w:Then"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Use the same list. What's the chance of at least one head?"
+    },
+    {
+     "t": "Count them, and put your answer in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "YOUR TURN",
+     "color": "pink"
+    },
+    {
+     "type": "title",
+     "text": "at least one head?",
+     "size": 58,
+     "at": "w:chance",
+     "anim": "fade"
+    },
+    {
+     "type": "rows",
+     "anim": "fade",
+     "items": [
+      {
+       "icons": [
+        "coin:H",
+        "coin:H"
+       ],
+       "label": "both heads"
+      },
+      {
+       "icons": [
+        "coin:H",
+        "coin:T"
+       ],
+       "label": "heads, tails"
+      },
+      {
+       "icons": [
+        "coin:T",
+        "coin:H"
+       ],
+       "label": "tails, heads"
+      },
+      {
+       "icons": [
+        "coin:T",
+        "coin:T"
+       ],
+       "label": "both tails"
+      }
+     ]
+    },
+    {
+     "type": "cta",
+     "at": "w:comments-0.2"
+    }
+   ]
+  }
+ ]
+}
