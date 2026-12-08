@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        description: "Draft id to (re)post, e.g. 2026-12-09-two-coins"
+        description: "Draft id to (re)post, e.g. 2026-12-09-two-coins, or \"inspect\" to check the Buffer connection"
         required: true
 
 permissions:
@@ -18,7 +18,7 @@ concurrency: publish
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'draft/'))
+    if: (github.event_name == 'workflow_dispatch' && inputs.id != 'inspect') || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'draft/'))
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -44,18 +44,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Post to YouTube, Instagram, TikTok
+      - name: Post to YouTube, Instagram, TikTok (via Buffer)
         env:
-          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
-          UPLOAD_POST_USER: ${{ secrets.UPLOAD_POST_USER }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           POST_AT_LOCAL: ${{ vars.POST_AT_LOCAL }}
         run: |
           pip install -q requests
           python publish/post.py "drafts/${{ steps.d.outputs.id }}.json" /tmp/v/video.mp4
 
-      - name: Record and mark release published
+      - name: Record, then delete the video release (Buffer keeps its own copy)
         run: |
           python publish/record.py "drafts/${{ steps.d.outputs.id }}.json" || true
           git config user.name "shorts-bot"; git config user.email "shorts-bot@users.noreply.github.com"
           git add content/published.json && git commit -m "Published ${{ steps.d.outputs.id }}" && git push || true
-          gh release edit "draft-${{ steps.d.outputs.id }}" --prerelease=false --title "Published: ${{ steps.d.outputs.id }}" || true
+          gh release delete "draft-${{ steps.d.outputs.id }}" -y --cleanup-tag || true
+
+  inspect:
+    if: github.event_name == 'workflow_dispatch' && inputs.id == 'inspect'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Show Buffer org, channels and enum values
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          pip install -q requests
+          python publish/post.py --inspect

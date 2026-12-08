@@ -1,71 +1,119 @@
 #!/usr/bin/env python3
-"""Post an approved Short to YouTube Shorts, Instagram Reels and TikTok via Upload-Post.
+"""Post an approved Short to YouTube Shorts, Instagram Reels and TikTok via the Buffer API.
 
     python3 publish/post.py drafts/<id>.json video.mp4
+    python3 publish/post.py --inspect          # print org, channels and relevant enum values
 
-Env: UPLOAD_POST_API_KEY, UPLOAD_POST_USER (the Upload-Post profile name),
-     POST_AT_LOCAL (optional "HH:MM" Europe/Dublin; if that time is still ahead today, the post is
-     scheduled for then, otherwise it goes out now), DRY_RUN=1 to print the request without sending.
-Docs: https://docs.upload-post.com/api/upload-video
+Env: BUFFER_API_KEY; POST_AT_LOCAL (optional "HH:MM" Europe/Dublin: schedule for that time if it is
+     still ahead today, otherwise share now); DRY_RUN=1 prints the requests without sending.
+Docs: https://developers.buffer.com (GraphQL at https://api.buffer.com, uploads at https://uploads.buffer.com)
 """
-import json, os, sys, time, datetime
+import base64, datetime, json, os, sys, time
 from zoneinfo import ZoneInfo
 import requests
 
-API = "https://api.upload-post.com/api"
-d = json.load(open(sys.argv[1])); video = sys.argv[2]
-key, user = os.environ.get("UPLOAD_POST_API_KEY"), os.environ.get("UPLOAD_POST_USER")
-if not (key and user) and not os.environ.get("DRY_RUN"): sys.exit("UPLOAD_POST_API_KEY / UPLOAD_POST_USER not set")
+API, UPLOADS = "https://api.buffer.com", "https://uploads.buffer.com"
+KEY = os.environ.get("BUFFER_API_KEY", "")
+DRY = bool(os.environ.get("DRY_RUN"))
+H = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
+SERVICES = {"youtube", "instagram", "tiktok"}
 
-hashtags = " ".join("#" + "".join(w[:1].upper() + w[1:] for w in t.split()) for t in d["tags"][:5])
-caption = f"{d['description']}\n\n{hashtags}".strip()
-title = d["title"][:100]
+def gql(query, variables=None):
+    r = requests.post(API, headers=H, json={"query": query, "variables": variables or {}}, timeout=120)
+    try: js = r.json()
+    except ValueError: sys.exit(f"Buffer API {r.status_code}: {r.text[:500]}")
+    if js.get("errors"): raise RuntimeError(json.dumps(js["errors"])[:2000])
+    return js["data"]
 
-fields = [
-    ("user", user or "dry-run"), ("title", title), ("async_upload", "true"),
-    # YouTube
-    ("youtube_description", caption), ("privacyStatus", "public"),
-    ("selfDeclaredMadeForKids", "false"), ("categoryId", "27"),           # 27 = Education
-    ("containsSyntheticMedia", "true" if d.get("ai_disclosure", True) else "false"),
-    # Instagram
-    ("instagram_description", caption), ("media_type", "REELS"), ("share_to_feed", "true"),
-    # TikTok
-    ("tiktok_title", f"{title} {hashtags}"[:2200]), ("privacy_level", "PUBLIC_TO_EVERYONE"),
-    ("is_aigc", "true" if d.get("ai_disclosure", True) else "false"),
-]
-for p in d.get("platforms", ["youtube", "instagram", "tiktok"]): fields.append(("platform[]", p))
-for t in d["tags"]: fields.append(("tags[]", t))
-if d.get("first_comment"): fields.append(("first_comment", d["first_comment"]))
+def org_and_channels():
+    orgs = gql("query { account { organizations { id name } } }")["account"]["organizations"]
+    if not orgs: sys.exit("no Buffer organization")
+    org = orgs[0]["id"]
+    chans = gql("query($o: OrganizationId!) { channels(input: {organizationId: $o}) { id name service isQueuePaused } }", {"o": org})["channels"]
+    return org, chans
 
-at = os.environ.get("POST_AT_LOCAL", "").strip()
-if at:
+def inspect():
+    org, chans = org_and_channels()
+    print("organization:", org)
+    for c in chans: print("channel:", c)
+    for t in ("ShareMode", "SchedulingType", "PostType", "AssetStatus", "YoutubePrivacy", "YoutubeLicense"):
+        try:
+            d = gql('query($n: String!) { __type(name: $n) { name enumValues { name } } }', {"n": t})["__type"]
+            print(t, [v["name"] for v in (d or {}).get("enumValues") or []] if d else "(not found)")
+        except Exception as e: print(t, "introspection error:", e)
+
+def upload(video, org):
+    size = os.path.getsize(video); name = os.path.basename(video)
+    b64 = lambda s: base64.b64encode(s.encode()).decode()
+    hdr = {"Authorization": f"Bearer {KEY}", "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream",
+           "Upload-Length": str(size), "Upload-Metadata": f"filename {b64(name)},organizationId {b64(org)}"}
+    with open(video, "rb") as fh:
+        r = requests.post(f"{UPLOADS}/uploads", headers=hdr, data=fh, timeout=600)
+    print("upload:", r.status_code, r.text[:500])
+    r.raise_for_status()
+    asset = r.json(); aid = asset.get("id") or (asset.get("asset") or {}).get("id")
+    if not aid: sys.exit("upload returned no asset id")
+    for _ in range(60):                                   # wait for Buffer to finish processing (up to ~10 min)
+        st = gql("query($i: AssetsInput!) { assets(input: $i) { id status } }", {"i": {"ids": [aid], "organizationId": org}})["assets"]
+        s = (st[0]["status"] if st else "").lower()
+        print("asset status:", s)
+        if s and s not in ("pending", "processing", "uploading", "queued"): break
+        time.sleep(10)
+    if s in ("failed", "error"): sys.exit("Buffer could not process the video")
+    return aid
+
+def when():
+    at = os.environ.get("POST_AT_LOCAL", "").strip()
+    if not at: return "shareNow", None
     tz = ZoneInfo("Europe/Dublin"); now = datetime.datetime.now(tz); hh, mm = map(int, at.split(":"))
     slot = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
-    if slot > now + datetime.timedelta(minutes=10):
-        fields.append(("scheduled_date", slot.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+    if slot <= now + datetime.timedelta(minutes=10): return "shareNow", None
+    return "customScheduled", slot.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
-if os.environ.get("DRY_RUN"):
-    for k, v in fields: print(f"{k} = {v}")
-    sys.exit(0)
+CREATE = """mutation($input: CreatePostInput!) { createPost(input: $input) {
+  ... on PostActionSuccess { post { id } }
+  ... on MutationError { message } } }"""
 
-with open(video, "rb") as fh:
-    r = requests.post(f"{API}/upload", headers={"Authorization": f"Apikey {key}"}, data=fields,
-                      files={"video": (os.path.basename(video), fh, "video/mp4")}, timeout=600)
-print("upload:", r.status_code, r.text[:2000])
-r.raise_for_status()
-res = r.json(); rid = res.get("request_id")
-result = {"id": d["id"], "response": res, "posted_at": datetime.datetime.utcnow().isoformat() + "Z"}
-if rid:                                       # poll the async job for up to ~10 minutes
-    for _ in range(40):
-        time.sleep(15)
-        s = requests.get(f"{API}/uploadposts/status", params={"request_id": rid},
-                         headers={"Authorization": f"Apikey {key}"}, timeout=60)
-        print("status:", s.status_code, s.text[:1000])
-        try: js = s.json()
-        except ValueError: continue
-        result["status"] = js
-        txt = json.dumps(js).lower()
-        if any(w in txt for w in ('"completed"', '"success"', '"failed"', '"error"', '"scheduled"')): break
-json.dump(result, open("post_result.json", "w"), indent=1)
-txt = json.dumps(result.get("status", res)).lower()
-if '"failed"' in txt or '"error"' in txt: sys.exit("one or more platforms failed: see post_result.json")
+def main():
+    if sys.argv[1:] == ["--inspect"]: return inspect()
+    d = json.load(open(sys.argv[1])); video = sys.argv[2]
+    if not KEY and not DRY: sys.exit("BUFFER_API_KEY not set")
+    tags = " ".join("#" + "".join(w[:1].upper() + w[1:] for w in t.split()) for t in d["tags"][:5])
+    caption = f"{d['description']}\n\n{tags}".strip()
+    title = d["title"][:100]; ai = bool(d.get("ai_disclosure", True))
+    mode, due = when()
+    meta = {
+        "youtube": {"title": title, "type": "short", "privacy": "public", "categoryId": "27", "madeForKids": False,
+                    "notifySubscribers": True, "isAiGenerated": ai},
+        "instagram": {"type": "reel", "shouldShareToFeed": True, "isAiGenerated": ai},
+        "tiktok": {"title": title, "isAiGenerated": ai},
+    }
+    if d.get("first_comment"): meta["instagram"]["firstComment"] = d["first_comment"]
+    texts = {"youtube": caption, "instagram": caption, "tiktok": f"{title} {tags}"}
+    if DRY:
+        print("mode:", mode, due); print(json.dumps({"meta": meta, "texts": texts}, indent=1, ensure_ascii=False)); return
+    org, chans = org_and_channels()
+    targets = [c for c in chans if c["service"].lower() in SERVICES and c["service"].lower() in d.get("platforms", SERVICES)]
+    print("channels:", [(c["service"], c["name"]) for c in targets])
+    if len(targets) < 3: print("WARNING: expected 3 channels (youtube, instagram, tiktok)")
+    aid = upload(video, org)
+    results, failed = {}, []
+    for c in targets:
+        svc = c["service"].lower()
+        inp = {"channelId": c["id"], "text": texts[svc], "schedulingType": "automatic", "mode": mode,
+               "assets": [{"video": {"id": aid}}], "metadata": {svc: meta[svc]}}
+        if due: inp["dueAt"] = due
+        try:
+            res = gql(CREATE, {"input": inp})["createPost"]
+        except RuntimeError as e:
+            res = {"message": str(e)}
+        print(svc, "->", res); results[svc] = res
+        if not (res or {}).get("post"): failed.append(svc)
+    json.dump({"id": d["id"], "mode": mode, "dueAt": due, "results": results,
+               "posted_at": datetime.datetime.utcnow().isoformat() + "Z"}, open("post_result.json", "w"), indent=1)
+    if failed:
+        print("\nFAILED:", failed, "\nEnum values that may help:"); inspect()
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()

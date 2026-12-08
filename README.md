@@ -8,7 +8,7 @@ Nothing runs on a personal laptop.
                  reads AGENT.md → picks topic → writes spec → engine renders video
                  → GitHub pre-release (video) + PR "🎬 <title>"  → notifies you with the video + PR link
  you ─────────► watch it → MERGE the PR (approve)  or  CLOSE with a comment (reject + feedback)
- on merge ────► GitHub Action (cloud) → Upload-Post API → YouTube Shorts + Instagram Reels + TikTok
+ on merge ────► GitHub Action (cloud) → Buffer API → YouTube Shorts + Instagram Reels + TikTok
                  → logs to content/published.json
 ```
 
@@ -21,19 +21,18 @@ Nothing runs on a personal laptop.
 | `content/topics.json` | Topic backlog (30 to start; the agent tops it up) |
 | `content/lessons.md` | Your feedback, turned into rules the agent must follow |
 | `scripts/open_draft.sh` | Opens the approval PR |
-| `publish/post.py` | Posts via Upload-Post (dry run: `DRY_RUN=1`) |
+| `publish/post.py` | Posts via Buffer (dry run: `DRY_RUN=1`; check setup: `--inspect`) |
 | `.github/workflows/publish.yml` | Runs on PR merge |
 
 ## One-time setup (you)
 
 1. **Social accounts** (adult-owned): a YouTube channel, an Instagram **professional** (Creator) account, a TikTok account.
    Same channel name on all three.
-2. **Upload-Post** (upload-post.com): sign up, choose a plan that includes TikTok (Basic or higher),
-   create one profile (e.g. `mathsshorts`) and connect all three accounts to it. Copy the API key.
-3. **GitHub**: create an empty **private** repo `shorts-studio`. In *Settings → Secrets and variables → Actions*, add:
-   - secret `UPLOAD_POST_API_KEY` = your key
-   - secret `UPLOAD_POST_USER` = the profile name from step 2
-   - variable `POST_AT_LOCAL` = `17:00` (optional: approved videos then go out at 5 pm Irish time, after school)
+2. **Buffer** (free plan): connect the 3 channels, create an API key at publish.buffer.com/settings/api.
+3. **GitHub** (public repo `mathsnopanic`): *Settings → Secrets and variables → Actions*:
+   - secret `BUFFER_API_KEY`
+   - variable `POST_AT_LOCAL` = `17:00` (approved videos go out at 5 pm Irish time)
+   Check the connection: Actions → "Publish approved Short" → Run workflow → id `inspect`.
 4. **Connect GitHub to Claude** in claude.ai settings, so the cloud agent can push drafts.
 5. Push this code to the repo (or ask Claude to), then ask Claude to create the daily scheduled task.
 
