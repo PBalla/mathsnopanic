@@ -18,7 +18,7 @@ does the voice, visuals, captions and sound. A human approves every video before
 7. **Respect.** Never "you're wrong" or "easy for most people". Say "most people guess…", "here's the trick".
 8. **One rule sentence** near the end, 5–10 words ("List every outcome, then count the ones you want").
 9. **Challenge = a safe repeat.** Same problem, one number changed, answerable from what is on screen.
-   Ask for the answer in the comments. Put the answer in `meta.answer`, never in the video.
+   Ask for the answer in the comments. Put the answer in `meta.answer`, never in the video (no `first_comment`: paid Buffer feature).
 10. **Pace**: `"speed": 0.95`; sentences under 14 words; each scene 3–9 s; 7–9 scenes; total under 58 s.
 11. **Little on-screen text**: at most 2 text elements per scene. The captions already show the words.
 12. **Vary the look** across days (coins → grid → number line → equation → bar). Never repeat yesterday's
@@ -31,7 +31,11 @@ Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) 
 
 1. `bash engine/setup.sh` (needs ffmpeg, python3, npm).
 2. Read `content/lessons.md` (human feedback: obey it) and `content/topics.json`.
-   Skip any topic that has an open PR (`gh pr list --state open`).
+   GitHub: use REST only (`gh api ...`; GraphQL-based `gh pr`/`gh release` commands are blocked in Claude sessions).
+   Feedback first: `gh api "repos/PBalla/mathsnopanic/pulls?state=closed&per_page=10"` → for PRs with `merged_at: null`
+   whose head starts `draft/` and that aren't yet in lessons.md, read `gh api repos/PBalla/mathsnopanic/issues/<n>/comments`,
+   append one imperative line per rejection to `content/lessons.md` (cite `#<n>`), and remake that topic today.
+   Skip topics with an open PR (`gh api "repos/PBalla/mathsnopanic/pulls?state=open"`).
    Pick the first remaining topic with `"status": "todo"`.
    If fewer than 10 are todo, append 10 new ones in the same style (Foundation/Ordinary-level, mixed strands).
 3. Check `content/published.json`: don't reuse the previous video's main visual type.
@@ -41,7 +45,7 @@ Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) 
    Fix any overlap, clipping, empty scene or `WARN` in `report.txt`. At most 3 rounds.
 7. Full render: `python3 engine/make_video.py specs/<id>.json out/<id>`.
 8. Open the draft for approval: `bash scripts/open_draft.sh <id>`
-   (creates a pre-release with the video, a `draft/<id>` branch and a PR).
+   (puts the video on a throwaway `media/<id>` branch, the spec on `draft/<id>`, and opens a PR). Commit nothing else.
 9. Send the human the video file plus the PR link, with one line on what's different today.
    **Merging the PR = approval**: a GitHub Action then posts to YouTube, Instagram and TikTok.
    A PR closed with a comment = rejection. The next run must copy that feedback into `content/lessons.md`
