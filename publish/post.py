@@ -33,6 +33,11 @@ def org_and_channels():
     return org, chans
 
 def inspect():
+    try:
+        sch = gql("{ __schema { queryType { fields { name } } mutationType { fields { name } } } }")["__schema"]
+        print("queries:", [f["name"] for f in sch["queryType"]["fields"]])
+        print("mutations:", [f["name"] for f in sch["mutationType"]["fields"]])
+    except Exception as e: print("schema introspection error:", e)
     org, chans = org_and_channels()
     print("organization:", org)
     for c in chans: print("channel:", c)
