@@ -1,1 +1,20 @@
-[]
+[
+ {
+  "id": "2026-12-08-two-coins",
+  "title": "Two coins: chance of BOTH heads? 🪙",
+  "date": "2026-12-08",
+  "visuals": [
+   "coins",
+   "rows",
+   "steps"
+  ],
+  "answer": "3 out of 4 (HH, HT, TH)",
+  "result": {
+   "instagram": {
+    "post": {
+     "id": "6b1853e17c0d254cb124d4d3"
+    }
+   }
+  }
+ }
+]
