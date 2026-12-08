@@ -1,0 +1,69 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "meta": {
+  "topic": "ten-percent",
+  "title": "15% of 80 in your head? Here's the trick 🧠",
+  "description": "Find 10%, halve it for 5%, add them. Try the challenge and comment your answer 👇",
+  "tags": ["GCSE maths", "GCSE Foundation", "Junior Cycle maths", "percentages", "mental maths", "maths revision"],
+  "answer": "6 (10% of 40 = 4, 5% = 2, 4 + 2 = 6)",
+  "first_comment": "What did you get? 👇"
+ },
+ "scenes": [
+  {"id": "hook", "timer": true,
+   "say": [{"t": "What's ten percent of fifty?", "pause": 3.5}],
+   "show": [
+    {"type": "title", "text": "10% of 50?", "size": 140, "anim": "none"},
+    {"type": "bar", "parts": [{"v": 50, "color": "cyan", "text": "50"}], "anim": "none"}
+   ]},
+  {"id": "win",
+   "say": [{"t": "Five. Ten percent means split it into ten equal parts.", "pause": 0.8}],
+   "show": [
+    {"type": "pill", "text": "= 5", "size": 110, "tilt": 0, "ding": true},
+    {"type": "bar", "at": "w:split", "parts": [
+      {"v": 5, "text": "5"}, {"v": 5, "color": "dim", "text": "5"}, {"v": 5, "color": "dim", "text": "5"}, {"v": 5, "color": "dim", "text": "5"}, {"v": 5, "color": "dim", "text": "5"},
+      {"v": 5, "color": "dim", "text": "5"}, {"v": 5, "color": "dim", "text": "5"}, {"v": 5, "color": "dim", "text": "5"}, {"v": 5, "color": "dim", "text": "5"}, {"v": 5, "color": "dim", "text": "5"}]},
+    {"type": "text", "text": "10 equal parts. One part = 10%", "at": "w:parts", "anim": "fade"}
+   ]},
+  {"id": "step", "timer": true,
+   "say": [{"t": "Now. What's fifteen percent of eighty?", "pause": 5.2}],
+   "show": [
+    {"type": "pill", "text": "HARDER?", "color": "pink"},
+    {"type": "title", "text": "15% of 80?", "size": 140}
+   ]},
+  {"id": "trick",
+   "say": [{"t": "Don't panic. Split fifteen percent into ten, plus five."}],
+   "show": [
+    {"type": "pill", "text": "DON'T PANIC", "color": "pink"},
+    {"type": "equation", "text": "15% = 10% + 5%", "size": 100, "at": "w:Split", "highlight_at": "w:five"}
+   ]},
+  {"id": "show",
+   "say": [{"t": "Ten percent of eighty is eight."}, {"t": "Five percent is half of that. Four."}],
+   "show": [
+    {"type": "title", "text": "15% of 80", "size": 90, "anim": "none"},
+    {"type": "rows", "items": [{"icons": ["text:10%"], "label": "= 8"}, {"icons": ["text:5%"], "label": "= 4  (half)"}],
+     "reveal": ["l:0", "l:1"], "anim": "none"}
+   ]},
+  {"id": "answer",
+   "say": [{"t": "Eight plus four. Twelve.", "pause": 1.0}],
+   "show": [
+    {"type": "equation", "text": "8 + 4 = 12", "size": 130, "highlight_at": "w:Twelve"},
+    {"type": "pill", "text": "15% of 80 = 12", "at": "w:Twelve", "ding": true, "tilt": -2}
+   ]},
+  {"id": "rule",
+   "say": [{"t": "So the trick. Find ten percent. Halve it for five. Then add."}],
+   "show": [
+    {"type": "steps", "items": [
+     {"big": "10%", "small": "divide by 10", "at": "w:Find"},
+     {"big": "5%", "small": "halve it", "at": "w:Halve"},
+     {"big": "ADD", "small": "10% + 5% = 15%", "at": "w:add"}]}
+   ]},
+  {"id": "challenge",
+   "say": [{"t": "Your turn. What's fifteen percent of forty?"}, {"t": "Put your answer in the comments.", "pause": 2.2}],
+   "show": [
+    {"type": "pill", "text": "YOUR TURN", "color": "pink"},
+    {"type": "title", "text": "15% of 40?", "size": 140, "at": "w:What's"},
+    {"type": "cta", "at": "l:1"}
+   ]}
+ ]
+}

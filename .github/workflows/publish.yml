@@ -1,0 +1,61 @@
+name: Publish approved Short
+
+# Merging a draft/<id> PR into main = approval. This job posts the video and records it.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      id:
+        description: "Draft id to (re)post, e.g. 2026-12-09-two-coins"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: publish
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'draft/'))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      INPUT_ID: ${{ inputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Resolve draft id
+        id: d
+        run: |
+          ID="${INPUT_ID:-${HEAD_REF#draft/}}"
+          [[ "$ID" =~ ^[a-z0-9-]+$ ]] || { echo "bad id: $ID"; exit 1; }
+          test -f "drafts/$ID.json"
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download approved video
+        run: gh release download "draft-${{ steps.d.outputs.id }}" -p video.mp4 -D /tmp/v
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Post to YouTube, Instagram, TikTok
+        env:
+          UPLOAD_POST_API_KEY: ${{ secrets.UPLOAD_POST_API_KEY }}
+          UPLOAD_POST_USER: ${{ secrets.UPLOAD_POST_USER }}
+          POST_AT_LOCAL: ${{ vars.POST_AT_LOCAL }}
+        run: |
+          pip install -q requests
+          python publish/post.py "drafts/${{ steps.d.outputs.id }}.json" /tmp/v/video.mp4
+
+      - name: Record and mark release published
+        run: |
+          python publish/record.py "drafts/${{ steps.d.outputs.id }}.json" || true
+          git config user.name "shorts-bot"; git config user.email "shorts-bot@users.noreply.github.com"
+          git add content/published.json && git commit -m "Published ${{ steps.d.outputs.id }}" && git push || true
+          gh release edit "draft-${{ steps.d.outputs.id }}" --prerelease=false --title "Published: ${{ steps.d.outputs.id }}" || true

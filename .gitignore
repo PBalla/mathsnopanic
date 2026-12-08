@@ -1,0 +1,4 @@
+out/
+__pycache__/
+*.tmp.mp4
+post_result.json

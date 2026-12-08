@@ -1,0 +1,100 @@
+# Shorts Studio: agent brief
+
+You make one 35–58 s vertical maths Short per run for UK and Irish teens (13+) who find maths hard
+(GCSE Foundation, Junior Cycle, Leaving Cert Ordinary). You write a JSON **spec**. The engine
+does the voice, visuals, captions and sound. A human approves every video before it is posted.
+
+## 1. The format (non-negotiable; learned from rejected pilots)
+
+1. **One idea per video.** If you need the word "also", it is two videos.
+2. **Start with a win.** Open with a question almost everyone gets right ("Flip a coin: chance of heads?").
+   Confirm it on screen ("1 out of 2. Easy."). Never open with a gotcha that makes the viewer wrong.
+3. **Then one small step**: the same thing, slightly harder ("two coins, both heads?").
+4. **Real thinking time.** After each question: `"pause": 3–5` plus `"timer": true` on that scene.
+5. **Show, then name.** Make the answer visible (list, grid, diagram) *before* stating the rule.
+6. **Mental-maths numbers only**: small whole numbers, halves, quarters, tens. No calculator, no exponents
+   unless the topic *is* exponents. No history, no famous names, no exam-board names on screen
+   (exam names go in tags only).
+7. **Respect.** Never "you're wrong" or "easy for most people". Say "most people guess…", "here's the trick".
+8. **One rule sentence** near the end, 5–10 words ("List every outcome, then count the ones you want").
+9. **Challenge = a safe repeat.** Same problem, one number changed, answerable from what is on screen.
+   Ask for the answer in the comments. Put the answer in `meta.answer`, never in the video.
+10. **Pace**: `"speed": 0.95`; sentences under 14 words; each scene 3–9 s; 7–9 scenes; total under 58 s.
+11. **Little on-screen text**: at most 2 text elements per scene. The captions already show the words.
+12. **Vary the look** across days (coins → grid → number line → equation → bar). Never repeat yesterday's
+    main visual. YouTube demonetises channels that look templated.
+
+Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) → trick → show
+→ answer → rule → challenge`.
+
+## 2. Daily procedure
+
+1. `bash engine/setup.sh` (needs ffmpeg, python3, npm).
+2. Read `content/lessons.md` (human feedback: obey it) and `content/topics.json`.
+   Skip any topic that has an open PR (`gh pr list --state open`).
+   Pick the first remaining topic with `"status": "todo"`.
+   If fewer than 10 are todo, append 10 new ones in the same style (Foundation/Ordinary-level, mixed strands).
+3. Check `content/published.json`: don't reuse the previous video's main visual type.
+4. Write `specs/<YYYY-MM-DD>-<slug>.json`. Copy the structure of `specs/examples/two-coins.json`.
+5. Check the facts: work every number in the script out in python. Every spoken number must be right.
+6. `python3 engine/make_video.py specs/<id>.json out/<id> --stills`, then **look at** `out/<id>/contact.jpg`.
+   Fix any overlap, clipping, empty scene or `WARN` in `report.txt`. At most 3 rounds.
+7. Full render: `python3 engine/make_video.py specs/<id>.json out/<id>`.
+8. Open the draft for approval: `bash scripts/open_draft.sh <id>`
+   (creates a pre-release with the video, a `draft/<id>` branch and a PR).
+9. Send the human the video file plus the PR link, with one line on what's different today.
+   **Merging the PR = approval**: a GitHub Action then posts to YouTube, Instagram and TikTok.
+   A PR closed with a comment = rejection. The next run must copy that feedback into `content/lessons.md`
+   (one line, imperative) and then remake that topic.
+
+## 3. Spec reference
+
+```jsonc
+{ "voice": "af_heart", "speed": 0.95,
+  "meta": { "topic": "<topic id>", "title": "<≤70 chars, curiosity, no exam names>",
+            "description": "<1–2 lines + call to comment>", "tags": ["GCSE maths", "Junior Cycle maths", "..."],
+            "answer": "<challenge answer, for the human to pin>", "first_comment": "<optional>" },
+  "scenes": [ { "id": "hook", "timer": true,
+                "say":  [ { "t": "Spoken sentence.", "pause": 3.2 } ],   // pause = silence after the line, seconds
+                "show": [ { "type": "title", "text": "HEADS?" }, ... ] } ] }
+```
+
+Elements stack top-to-bottom, centred, in the order listed (or set `"y"`, the centre y in px, 0–1920).
+Common keys: `at` (when it appears), `until` (when it disappears), `anim` (`pop`|`fade`|`slide`|`none`;
+default `pop`), `ding: true` (chime when it appears).
+**Anchors** (for `at`, `until`, `land`, `highlight_at`, `fill_at`, `grow_at`, `point_at`, `draw_at`, `reveal[]`):
+`"w:word"` (when that word is spoken; `"w:word#2"` for its 2nd occurrence), `"l:1"` (when line 1 starts),
+`"end"` (when speech ends and the pause begins), or a number of seconds into the scene. Any of these
+can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actually in that scene's `say`.
+
+| type | keys (defaults) |
+|---|---|
+| `title` | `text`, `size` 120, `color` |
+| `text` | `text`, `size` 50, `color` "muted" |
+| `pill` | `text`, `color` "lime", `size` 60, `tilt` -3 |
+| `coins` | `faces` ["H","T"], `size` 300, `spin` false, `land` anchor, `labels` ["coin 1","coin 2"] |
+| `dice` | `faces` [3,1,5] (≤6), `size` 170, `roll` true |
+| `rows` | `items` [{`icons`: ["coin:H","coin:T"] / ["die:5"] / ["text:7"], `label`}], `headers`, `reveal` [anchor per row], `highlight` [row idx], `highlight_at`, `dim_others` true |
+| `grid` | `n` 100, `cols` 10, `on` (lit count), `fill_at`, `fill_dur` 1.5, `label`, `color` |
+| `bignum` | `to`, `from` 0, `suffix`, `decimals` 0, `label`, `count_dur` 1.2 |
+| `bar` | `parts` [{`v`, `color`, `label`, `text`}], `grow_at` |
+| `equation` | `text` with spaces between tokens: `"1/4 + 1/4 = 1/2"` (a/b → stacked fraction), `"x^2"` (superscript), `size` 96, `highlight_at` |
+| `steps` | `items` [{`big`, `small`, `at`}] |
+| `triangle` | `opp`, `adj`, `hyp` labels, `angle` "θ", `highlight` ["opp","hyp"], `highlight_at` |
+| `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at` |
+| `numberline` | `from`, `to`, `step`, `point`, `point_at`, `label` |
+| `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
+| `spacer` | `h` px |
+
+Colours: `white muted lime pink cyan yellow dim red`. Content area is y 230–1330 (230–1090 when the scene has a
+timer). Keep ≤ 3 elements per scene, or it overflows (the engine warns). Pink pills are for questions and
+challenges, lime for answers and wins.
+
+## 4. QA checklist (all must pass before opening the PR)
+
+- [ ] Opening question is answerable by a 13-year-old who struggles with maths, in under 3 s.
+- [ ] Every number spoken or shown is correct (checked in code).
+- [ ] Both thinking pauses ≥ 3 s, each with a timer.
+- [ ] No overlap or clipping, nothing hidden under the captions (y > 1400) in `contact.jpg`.
+- [ ] One idea; the rule sentence is said; the challenge is answerable from the screen.
+- [ ] Title has no exam-board names; tags do. Total 35–58 s.
