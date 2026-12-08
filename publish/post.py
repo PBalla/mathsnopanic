@@ -98,12 +98,14 @@ def main():
         "instagram": {"type": "reel", "shouldShareToFeed": True, "isAiGenerated": ai},
         "tiktok": {"title": title, "isAiGenerated": ai},
     }
-    if d.get("first_comment"): meta["instagram"]["firstComment"] = d["first_comment"]
+    # firstComment needs a paid Buffer plan: deliberately not sent
     texts = {"youtube": caption, "instagram": caption, "tiktok": f"{title} {tags}"}
     if DRY:
         print("mode:", mode, due); print(json.dumps({"meta": meta, "texts": texts}, indent=1, ensure_ascii=False)); return
     org, chans = org_and_channels()
-    targets = [c for c in chans if c["service"].lower() in SERVICES and c["service"].lower() in d.get("platforms", SERVICES)]
+    only = {p.strip() for p in os.environ.get("ONLY_PLATFORMS", "").split(",") if p.strip()}
+    targets = [c for c in chans if c["service"].lower() in SERVICES and c["service"].lower() in d.get("platforms", SERVICES)
+               and (not only or c["service"].lower() in only)]
     print("channels:", [(c["service"], c["name"]) for c in targets])
     if len(targets) < 3: print("WARNING: expected 3 channels (youtube, instagram, tiktok)")
     aid = upload(video, org)

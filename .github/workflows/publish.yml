@@ -10,6 +10,10 @@ on:
       id:
         description: "Draft id to (re)post, e.g. 2026-12-09-two-coins, or \"inspect\" to check the Buffer connection"
         required: true
+      platforms:
+        description: "Optional: only these platforms, comma-separated (e.g. instagram)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -51,6 +55,7 @@ jobs:
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           POST_AT_LOCAL: ${{ vars.POST_AT_LOCAL }}
+          ONLY_PLATFORMS: ${{ inputs.platforms }}
         run: |
           pip install -q requests
           python publish/post.py "drafts/${{ steps.d.outputs.id }}.json" /tmp/v/video.mp4
