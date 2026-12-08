@@ -1,50 +1,56 @@
 #!/usr/bin/env bash
-# Open a draft for human approval: pre-release with the video, draft/<id> branch, PR.
-#   bash scripts/open_draft.sh <id>          (expects out/<id>/video.mp4 and specs/<id>.json)
-# Merge the PR = approve (GitHub Action posts it). Close the PR with a comment = reject.
+# Open a draft for human approval (REST-only; works from Claude cloud sessions).
+#   bash scripts/open_draft.sh <id>      expects out/<id>/video.mp4, out/<id>/contact.jpg, specs/<id>.json
+# - video + QA frames go on a throwaway orphan branch media/<id> (never merged; deleted after posting)
+# - spec + draft metadata go on branch draft/<id>, and a PR is opened against main
+# Merge the PR = approve (the GitHub Action posts it). Close the PR with a comment = reject.
 set -euo pipefail
-ID="$1"; OUT="out/$ID"
+ID="$1"; OUT="out/$ID"; REPO="${REPO:-$(git remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')}"
 mkdir -p drafts
 [ -f "$OUT/video.mp4" ] && [ -f "specs/$ID.json" ] || { echo "missing $OUT/video.mp4 or specs/$ID.json"; exit 1; }
 
-python3 - "$ID" <<'EOF'
+# 1) media branch (orphan commit built with plumbing, so the working tree is untouched)
+BV=$(git hash-object -w "$OUT/video.mp4"); BC=$(git hash-object -w "$OUT/contact.jpg")
+TREE=$(printf "100644 blob %s\tvideo.mp4\n100644 blob %s\tcontact.jpg\n" "$BV" "$BC" | git mktree)
+MC=$(git -c user.name="shorts-agent" -c user.email="shorts-agent@users.noreply.github.com" commit-tree "$TREE" -m "media for $ID")
+git -c push.negotiate=true push -q -f origin "$MC:refs/heads/media/$ID"
+
+# 2) draft metadata + PR body
+python3 - "$ID" "$REPO" <<'EOF'
 import json, sys
-i = sys.argv[1]; spec = json.load(open(f"specs/{i}.json")); meta = json.load(open(f"out/{i}/meta.json"))
-m = spec.get("meta", {})
+i, repo = sys.argv[1], sys.argv[2]
+spec = json.load(open(f"specs/{i}.json")); meta = json.load(open(f"out/{i}/meta.json")); m = spec.get("meta", {})
 draft = {"id": i, "title": m["title"], "description": m.get("description", ""), "tags": m.get("tags", []),
          "answer": m.get("answer", ""), "first_comment": m.get("first_comment", ""),
-         "platforms": ["youtube", "instagram", "tiktok"], "release_tag": f"draft-{i}", "duration": meta["duration"],
+         "platforms": ["youtube", "instagram", "tiktok"], "media_branch": f"media/{i}", "duration": meta["duration"],
          "ai_disclosure": True}
 json.dump(draft, open(f"drafts/{i}.json", "w"), indent=1, ensure_ascii=False)
 topics = json.load(open("content/topics.json"))
 for t in topics:
-    if t["id"] == m.get("topic"): t["status"] = "published"   # takes effect only if the PR is merged
+    if t["id"] == m.get("topic"): t["status"] = "published"      # only lands on main if the PR is merged
 json.dump(topics, open("content/topics.json", "w"), indent=1, ensure_ascii=False)
-d = draft
-body = f"""## 🎬 {d['title']}
+raw = f"https://github.com/{repo}/raw/media/{i}"
+body = f"""## 🎬 {draft['title']}
 
-**{d['duration']}s** · video: see release **`{d['release_tag']}`** (Assets → video.mp4) · QA frames: contact.jpg
+▶️ **[Watch video]({raw}/video.mp4)** ({draft['duration']}s) · 🖼 [QA frames]({raw}/contact.jpg)
 
-**Description:** {d['description']}
-**Tags:** {', '.join(d['tags'])}
-**Challenge answer (pin it in the comments after ~24h):** {d['answer']}
+**Description:** {draft['description']}
+**Tags:** {', '.join(draft['tags'])}
+**Challenge answer (pin as a comment ~24h after posting):** {draft['answer']}
 
 ---
-✅ **Merge** this PR to publish to YouTube Shorts, Instagram Reels and TikTok.
-❌ **Close** it with a comment saying what's wrong. The next run learns from it and remakes the topic.
+✅ **Merge** to publish to YouTube Shorts, Instagram Reels and TikTok (17:00 Irish time, or now if later).
+❌ **Close with a comment** saying what's wrong: the next run learns from it and remakes the topic.
 """
-open(f"out/{i}/pr_body.md", "w").write(body)
+json.dump({"title": f"🎬 {draft['title']}", "head": f"draft/{i}", "base": "main", "body": body}, open(f"out/{i}/pr.json", "w"))
 EOF
 
-TITLE=$(python3 -c "import json;print(json.load(open('drafts/$ID.json'))['title'])")
-git checkout -B "draft/$ID"
+# 3) draft branch + PR
+git checkout -q -B "draft/$ID"
 git add "specs/$ID.json" "drafts/$ID.json" content/topics.json content/lessons.md
-git commit -m "Draft: $TITLE" -q
-git push -u origin "draft/$ID" -q --force
-gh release delete "draft-$ID" -y --cleanup-tag 2>/dev/null || true
-gh release create "draft-$ID" "$OUT/video.mp4" "$OUT/contact.jpg" --prerelease --target "draft/$ID" \
-   --title "Draft: $TITLE" --notes "Pending approval. Merge the PR to publish."
-URL=$(gh pr create --base main --head "draft/$ID" --title "🎬 $TITLE" --body-file "$OUT/pr_body.md" 2>/dev/null \
-      || gh pr view "draft/$ID" --json url -q .url)
+git -c user.name="shorts-agent" -c user.email="shorts-agent@users.noreply.github.com" commit -q -m "Draft: $ID"
+git -c push.negotiate=true push -q -f -u origin "draft/$ID"
+URL=$(gh api "repos/$REPO/pulls" --input "$OUT/pr.json" -H "Content-Type: application/json" --jq .html_url 2>/dev/null \
+      || gh api "repos/$REPO/pulls?head=${REPO%%/*}:draft/$ID&state=open" --jq '.[0].html_url')
 echo "PR: $URL"
 git checkout -q main
