@@ -1,0 +1,298 @@
+{
+ "voice": "af_heart",
+ "speed": 0.92,
+ "meta": {
+  "topic": "order-of-operations-11plus",
+  "title": "2 + 3 × 4 = ? The one rule to remember 🧠",
+  "description": "Times before plus! An 11+ maths trick in under a minute. Try the challenge and comment your answer 👇",
+  "tags": [
+   "11 plus maths",
+   "11+ exam",
+   "KS2 maths",
+   "BODMAS",
+   "order of operations",
+   "mental maths"
+  ],
+  "answer": "11 (2 × 3 = 6 first, then 5 + 6 = 11)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "What's three times four?",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "3 × 4 = ?",
+     "size": 150,
+     "anim": "none"
+    },
+    {
+     "type": "rows",
+     "anim": "none",
+     "items": [
+      {
+       "icons": [
+        "text:●",
+        "text:●",
+        "text:●"
+       ],
+       "label": ""
+      },
+      {
+       "icons": [
+        "text:●",
+        "text:●",
+        "text:●"
+       ],
+       "label": ""
+      },
+      {
+       "icons": [
+        "text:●",
+        "text:●",
+        "text:●"
+       ],
+       "label": ""
+      },
+      {
+       "icons": [
+        "text:●",
+        "text:●",
+        "text:●"
+       ],
+       "label": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Twelve. Four rows of three. Easy.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "3 × 4 = 12",
+     "size": 96,
+     "tilt": 0,
+     "ding": true
+    },
+    {
+     "type": "rows",
+     "anim": "none",
+     "items": [
+      {
+       "icons": [
+        "text:●",
+        "text:●",
+        "text:●"
+       ],
+       "label": ""
+      },
+      {
+       "icons": [
+        "text:●",
+        "text:●",
+        "text:●"
+       ],
+       "label": ""
+      },
+      {
+       "icons": [
+        "text:●",
+        "text:●",
+        "text:●"
+       ],
+       "label": ""
+      },
+      {
+       "icons": [
+        "text:●",
+        "text:●",
+        "text:●"
+       ],
+       "label": ""
+      }
+     ]
+    },
+    {
+     "type": "pill",
+     "text": "EASY",
+     "color": "cyan",
+     "size": 56,
+     "at": "w:Easy-0.1",
+     "tilt": -4
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now try this one. Two plus three times four.",
+     "pause": 5.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "NOW TRY",
+     "color": "pink"
+    },
+    {
+     "type": "equation",
+     "text": "2 + 3 × 4 = ?",
+     "size": 130
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Lots of people say twenty. But there's a rule. Times comes first."
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "2 + 3 × 4",
+     "size": 130,
+     "anim": "none"
+    },
+    {
+     "type": "pill",
+     "text": "× BEFORE +",
+     "color": "yellow",
+     "at": "w:Times",
+     "ding": true
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "So first, three times four is twelve."
+    },
+    {
+     "t": "Then, two plus twelve is fourteen."
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "2 + 3 × 4",
+     "size": 110,
+     "anim": "none"
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "big": "3 × 4 = 12",
+       "small": "times first",
+       "at": "l:0"
+      },
+      {
+       "big": "2 + 12 = 14",
+       "small": "then plus",
+       "at": "l:1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "The answer is fourteen.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "2 + 3 × 4 = 14",
+     "size": 120,
+     "highlight_at": "w:fourteen"
+    },
+    {
+     "type": "pill",
+     "text": "14 ✓",
+     "size": 100,
+     "at": "w:fourteen",
+     "ding": true,
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "Remember. Times and divide, before plus and minus."
+    }
+   ],
+   "show": [
+    {
+     "type": "steps",
+     "items": [
+      {
+       "big": "× and ÷",
+       "small": "do these first",
+       "at": "w:Times"
+      },
+      {
+       "big": "+ and −",
+       "small": "then these",
+       "at": "w:plus"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Five plus two times three?"
+    },
+    {
+     "t": "Put your answer in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "YOUR TURN",
+     "color": "pink"
+    },
+    {
+     "type": "equation",
+     "text": "5 + 2 × 3 = ?",
+     "size": 120,
+     "at": "w:Five"
+    },
+    {
+     "type": "cta",
+     "at": "l:1"
+    }
+   ]
+  }
+ ]
+}
