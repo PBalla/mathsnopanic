@@ -53,14 +53,24 @@ def upload(video, org):
     r.raise_for_status()
     asset = r.json(); aid = asset.get("id") or (asset.get("asset") or {}).get("id")
     if not aid: sys.exit("upload returned no asset id")
+    s = str(asset.get("status", "")).lower()
     for _ in range(60):                                   # wait for Buffer to finish processing (up to ~10 min)
-        st = gql("query($i: AssetsInput!) { assets(input: $i) { id status } }", {"i": {"ids": [aid], "organizationId": org}})["assets"]
-        s = (st[0]["status"] if st else "").lower()
-        print("asset status:", s)
         if s and s not in ("pending", "processing", "uploading", "queued"): break
         time.sleep(10)
+        s = asset_status(aid, org); print("asset status:", s)
     if s in ("failed", "error"): sys.exit("Buffer could not process the video")
     return aid
+
+def asset_status(aid, org):
+    v = {"i": {"ids": [aid], "organizationId": org}}
+    for q in ("query($i: AssetsInput!) { assets(input: $i) { edges { node { id status } } } }",
+              "query($i: AssetsInput!) { assets(input: $i) { nodes { id status } } }"):
+        try:
+            a = gql(q, v)["assets"]
+            items = [e["node"] for e in a["edges"]] if "edges" in a else a["nodes"]
+            return (items[0]["status"] if items else "").lower()
+        except Exception as e: last = e
+    print("status query failed:", last); return "processing"
 
 def when():
     at = os.environ.get("POST_AT_LOCAL", "").strip()
