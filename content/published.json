@@ -16,5 +16,34 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-09-ten-percent",
+  "title": "15% of 80 in your head? Here's the trick 🧠",
+  "date": "2026-12-09",
+  "visuals": [
+   "bar",
+   "equation",
+   "rows",
+   "steps"
+  ],
+  "answer": "6 (10% of 40 = 4, 5% = 2, 4 + 2 = 6)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b1925b3a408a7127a8c9a74"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b1925bd8d93045528a819a0"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b1925bf8d93045528a81a59"
+    }
+   }
+  }
  }
 ]
