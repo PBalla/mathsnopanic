@@ -21,8 +21,10 @@ does the voice, visuals, captions and sound. A human approves every video before
    Ask for the answer in the comments. Put the answer in `meta.answer`, never in the video (no `first_comment`: paid Buffer feature).
 10. **Pace**: `"speed": 0.95`; sentences under 14 words; each scene 3–9 s; 7–9 scenes; total under 58 s.
 11. **Little on-screen text**: at most 2 text elements per scene. The captions already show the words.
-12. **Vary the look** across days (coins → grid → number line → equation → bar). Never repeat yesterday's
-    main visual. YouTube demonetises channels that look templated.
+12. **Vary the look** across days. Never repeat the previous video's main visual (coins → grid → number line →
+    equation → bar …) or its theme. Rotate `"theme"` in this order, continuing from the last entry in
+    `content/published.json`: neon → chalkboard → notebook → pop → clean → neon … YouTube demonetises channels
+    that look templated.
 
 Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) → trick → show
 → answer → rule → challenge`.
@@ -38,7 +40,7 @@ Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) 
    Skip topics with an open PR (`gh api "repos/PBalla/mathsnopanic/pulls?state=open"`).
    Pick the first remaining topic with `"status": "todo"`.
    If fewer than 10 are todo, append 10 new ones in the same style (Foundation/Ordinary-level, mixed strands).
-3. Check `content/published.json`: don't reuse the previous video's main visual type.
+3. Check `content/published.json`: use the next theme in the rotation and a different main visual from the last video.
 4. Write `specs/<YYYY-MM-DD>-<slug>.json`. Copy the structure of `specs/examples/two-coins.json`.
 5. Check the facts: work every number in the script out in python. Every spoken number must be right.
 6. `python3 engine/make_video.py specs/<id>.json out/<id> --stills`, then **look at** `out/<id>/contact.jpg`.
@@ -54,7 +56,7 @@ Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) 
 ## 3. Spec reference
 
 ```jsonc
-{ "voice": "af_heart", "speed": 0.95,
+{ "voice": "af_heart", "speed": 0.95, "theme": "chalkboard",   // neon | chalkboard | notebook | pop | clean
   "meta": { "topic": "<topic id>", "title": "<≤70 chars, curiosity, no exam names>",
             "description": "<1–2 lines + call to comment>", "tags": ["GCSE maths", "Junior Cycle maths", "..."],
             "answer": "<challenge answer, for the human to pin>", "first_comment": "<optional>" },
@@ -90,7 +92,8 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |
 
-Colours: `white muted lime pink cyan yellow dim red`. Content area is y 230–1330 (230–1090 when the scene has a
+Colours (theme-relative names; each theme maps them to its own palette): `white` = main text, `muted` = secondary
+text, `lime` = answers/wins, `pink` = questions/challenges, `cyan`, `yellow`, `dim`, `red`. Never hard-code RGB. Content area is y 230–1330 (230–1090 when the scene has a
 timer). Keep ≤ 3 elements per scene, or it overflows (the engine warns). Pink pills are for questions and
 challenges, lime for answers and wins.
 

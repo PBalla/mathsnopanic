@@ -20,20 +20,72 @@ CAPTION_Y = 1520
 # ------------------------------------------------------------------ fonts & colours
 _FONT_DIRS = ["/usr/share/fonts/opentype/inter/", "/usr/share/fonts/truetype/inter/",
               os.path.join(os.path.dirname(__file__), "fonts") + "/"]
+FONT_CACHE = os.environ.get("FONTS_DIR", os.path.expanduser("~/.cache/shorts-fonts"))
 _FALLBACK = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-_fc = {}
-def F(name, size):
-    k = (name, size)
-    if k not in _fc:
-        for d in _FONT_DIRS:
-            if os.path.exists(d + name): _fc[k] = ImageFont.truetype(d + name, size); break
-        else: _fc[k] = ImageFont.truetype(_FALLBACK, size)
-    return _fc[k]
-BLK, XB, BD, SB = "InterDisplay-Black.otf", "InterDisplay-ExtraBold.otf", "Inter-Bold.otf", "Inter-SemiBold.otf"
+BLK, XB, BD, SB = "black", "xbold", "bold", "semi"          # font roles; the theme maps them to files
+_fc, _cmaps = {}, {}
 
-BG = (14, 10, 36); CARD = (30, 24, 66); CARD2 = (44, 36, 92); DIM = (60, 54, 100)
-COL = {"white": (248, 248, 255), "muted": (160, 156, 200), "lime": (183, 243, 74), "pink": (255, 77, 141),
-       "cyan": (61, 220, 255), "yellow": (255, 210, 63), "dim": DIM, "red": (255, 92, 92), "bg": BG}
+def _inter_path(fname):
+    for d in _FONT_DIRS:
+        if os.path.exists(d + fname): return d + fname
+    alt = {"InterDisplay-Black.otf": "900", "InterDisplay-ExtraBold.otf": "800", "Inter-Bold.otf": "700", "Inter-SemiBold.otf": "600"}.get(fname, "700")
+    p = f"{FONT_CACHE}/inter/package/files/inter-latin-{alt}-normal.woff"
+    return p if os.path.exists(p) else _FALLBACK
+
+def _font_path(role):
+    spec = THEME["fonts"][role]
+    if spec[0] == "inter": return _inter_path(spec[1]), 1.0
+    p = f"{FONT_CACHE}/{spec[1]}/package/files/{spec[1]}-{spec[2]}.woff"
+    if not os.path.exists(p): print("font missing, using Inter:", p); return _inter_path(INTER[role][1]), 1.0
+    return p, THEME.get("size", 1.0)
+
+def _cmap(path):
+    if path not in _cmaps:
+        try:
+            from fontTools.ttLib import TTFont
+            _cmaps[path] = set(TTFont(path).getBestCmap())
+        except Exception: _cmaps[path] = None
+    return _cmaps[path]
+
+def F(role, size):
+    k = (role, size)
+    if k not in _fc:
+        path, mult = _font_path(role) if role in THEME["fonts"] else (_inter_path(role), 1.0)
+        f = ImageFont.truetype(path, max(8, int(size * mult))); f._path = path; f._role = role; f._size = size
+        _fc[k] = f
+    return _fc[k]
+
+def _ok(font, txt):
+    cm = _cmap(getattr(font, "_path", ""))
+    return cm is None or all(ord(c) in cm or c.isspace() for c in str(txt))
+
+def _fb(font, txt):
+    """Font that can draw txt: the themed font, or Inter at the same size if a glyph (e.g. ✓, θ) is missing."""
+    if font is None or not hasattr(font, "_role") or _ok(font, txt): return font
+    k = ("_fb", font._role, font._size)
+    if k not in _fc: _fc[k] = ImageFont.truetype(_inter_path(INTER[font._role][1]) if font._role in INTER else _FALLBACK, font._size)
+    return _fc[k]
+
+_orig_text, _orig_len = ImageDraw.ImageDraw.text, ImageDraw.ImageDraw.textlength
+def _text(self, xy, text, fill=None, font=None, *a, **kw): return _orig_text(self, xy, text, fill, _fb(font, text), *a, **kw)
+def _textlength(self, text, font=None, *a, **kw): return _orig_len(self, text, _fb(font, text), *a, **kw)
+ImageDraw.ImageDraw.text, ImageDraw.ImageDraw.textlength = _text, _textlength
+
+from themes import THEMES, INTER
+THEME = THEMES["neon"]; BG = CARD = CARD2 = DIM = DARK = (0, 0, 0); COL = {}; CAP = {}
+
+def apply_theme(name):
+    """Set palette, fonts and caption style for this render."""
+    global THEME, BG, CARD, CARD2, DIM, DARK, COL, CAP
+    if name not in THEMES: sys.exit(f"unknown theme '{name}'. Options: {', '.join(THEMES)}")
+    THEME = THEMES[name]; BG, CARD, CARD2, DIM, DARK = THEME["bg"], THEME["card"], THEME["card2"], THEME["dim"], THEME["dark"]
+    COL = dict(THEME["col"]); COL["dim"] = DIM; COL["bg"] = BG; CAP = THEME["cap"]
+    _fc.clear(); globals().get("_tc", {}).clear()
+apply_theme("neon")
+
+def ink_on(col):
+    """Readable text colour on top of an accent colour."""
+    r, g, b = col[:3]; return DARK if (0.299 * r + 0.587 * g + 0.114 * b) > 150 else (255, 255, 255)
 GOLD = ((236, 180, 46), (255, 226, 120), (120, 78, 0))
 SILV = ((176, 186, 206), (232, 238, 250), (60, 68, 92))
 def C(name, default="white"):
@@ -49,13 +101,7 @@ def mix(a, b, k): return tuple(int(a[i] + (b[i] - a[i]) * k) for i in range(3))
 
 # ------------------------------------------------------------------ background
 def make_bg():
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    img = np.zeros((H, W, 3), np.float32) + np.array(BG, np.float32)
-    for cx, cy, r, col, s in [(150, 250, 750, (120, 40, 200), .55), (980, 1500, 800, (255, 60, 140), .28), (900, 300, 500, (40, 120, 255), .3)]:
-        d = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r
-        img += np.clip(1 - d, 0, 1)[..., None] ** 2 * np.array(col, np.float32) * s
-    img[((xx % 54 < 3) & (yy % 54 < 3))] += 14
-    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+    return THEME["draw"](THEME).convert("RGB")
 
 # ------------------------------------------------------------------ voice
 def synth(spec, out):
@@ -118,7 +164,7 @@ def resolve(a, si, tl, default=None):
 
 # ------------------------------------------------------------------ drawing helpers
 def ctext(d, xy, txt, font, fill, anchor="mm", stroke=0):
-    d.text(xy, txt, font=font, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=(10, 6, 24))
+    d.text(xy, txt, font=font, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=CAP["stroke"])
 
 def wrap(txt, font, maxw):
     d = ImageDraw.Draw(Image.new("RGB", (1, 1))); words, lines, cur = txt.split(), [], ""
@@ -166,13 +212,14 @@ def die_tile(face, size, body=(248, 248, 255), pip=(20, 16, 40)):
     pad = 20; S = size + pad * 2
     t = Image.new("RGBA", (S, S), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
     d.rounded_rectangle([pad, pad + size * .06, pad + size, pad + size * 1.06], int(size * .2), fill=(0, 0, 0, 90))
-    d.rounded_rectangle([pad, pad, pad + size, pad + size], int(size * .2), fill=body + (255,))
+    d.rounded_rectangle([pad, pad, pad + size, pad + size], int(size * .2), fill=body + (255,), outline=DIM + (255,), width=max(2, size // 40))
     r = size * .09; c = pad + size / 2; o = size * .26
     for px, py in PIPS[int(face)]:
         d.ellipse([c + px * o - r, c + py * o - r, c + px * o + r, c + py * o + r], fill=pip + (255,))
     _tc[k] = t; return t
 
-def pill_tile(txt, col, fg=BG, size=60):
+def pill_tile(txt, col, fg=None, size=60):
+    fg = fg or ink_on(col)
     f = F(BLK, size); d0 = ImageDraw.Draw(Image.new("RGB", (1, 1)))
     w = int(d0.textlength(txt, font=f)) + 100; h = size + 56
     t = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(t)
@@ -242,7 +289,7 @@ def draw_el(im, e, T, cy, k):
         sz = e.get("size", 50); ls = wrap(e["text"], F(XB, sz), 900); y0 = cy - (len(ls) - 1) * sz * .65
         for i, l in enumerate(ls): ctext(d, (W / 2, y0 + i * sz * 1.3), l, F(XB, sz), C(e.get("color"), "muted"))
     elif t == "pill":
-        col = C(e.get("color"), "lime"); fg = COL["white"] if e.get("color") in ("pink", "red") else BG
+        col = C(e.get("color"), "lime"); fg = ink_on(col)
         paste(im, pill_tile(e["text"], col, fg, e.get("size", 60)), W / 2, cy, 1, e.get("tilt", -3))
     elif t == "coins":
         faces = e["faces"]; n = len(faces); r = e.get("size", 300) / 2 if n == 1 else min(e.get("size", 300) / 2, 400 / n)
@@ -252,7 +299,7 @@ def draw_el(im, e, T, cy, k):
             spin = None
             if e.get("spin") and (land is None or T < land): spin = T * (7.5 + i * .6) + i * 1.1
             coin(im, x, y, r, GOLD if i % 2 == 0 else SILV, f, spin)
-            if e.get("labels"): ctext(d, (x, y + r + 45), e["labels"][i], F(BD, 36), (GOLD if i % 2 == 0 else SILV)[1])
+            if e.get("labels"): ctext(d, (x, y + r + 45), e["labels"][i], F(BD, 36), COL["muted"])
     elif t == "dice":
         sz = e.get("size", 170); faces = e["faces"]
         for i, f in enumerate(faces):
@@ -268,13 +315,13 @@ def draw_el(im, e, T, cy, k):
         reveal = A.get("reveal") or [at] * len(items); hl_t = A.get("highlight_at"); hl = set(e.get("highlight", []))
         on = hl_t is not None and T >= hl_t; ncol = max(len(it.get("icons", [])) for it in items)
         if e.get("headers"):
-            for j, h in enumerate(e["headers"]): ctext(d, (320 + j * 170, y0 - 40), h, F(BD, 34), (GOLD if j % 2 == 0 else SILV)[1])
+            for j, h in enumerate(e["headers"]): ctext(d, (320 + j * 170, y0 - 40), h, F(BD, 34), COL["muted"])
         for i, it in enumerate(items):
             y = y0 + i * 150; kk = back((T - reveal[i] + .05) / .3)
             if kk <= 0:
                 d.rounded_rectangle([140, y, 940, y + 126], 30, outline=CARD2, width=3); continue
             lit = on and i in hl; dim = on and e.get("dim_others", True) and not lit
-            d.rounded_rectangle([140, y, 940, y + 126], 30, fill=(36, 64, 40) if lit else CARD, outline=COL["lime"] if lit else CARD2, width=5 if lit else 3)
+            d.rounded_rectangle([140, y, 940, y + 126], 30, fill=mix(CARD, COL["lime"], .22) if lit else CARD, outline=COL["lime"] if lit else CARD2, width=5 if lit else 3)
             ctext(d, (200, y + 63), str(i + 1), F(BLK, 42), COL["muted"])
             for j, ic in enumerate(it.get("icons", [])): icon(im, ic, 320 + j * 170, y + 63, 108 * kk, j)
             lx = 320 + ncol * 170 - 60 if ncol else 260
@@ -306,7 +353,7 @@ def draw_el(im, e, T, cy, k):
             w = (x1 - x0) * p["v"] / tot * g
             if w > 20:
                 d.rounded_rectangle([x, y, x + w, y + 120], 30, fill=C(p.get("color"), "lime"))
-                ctext(d, (x + w / 2, y + 60), p.get("text", f"{p['v']}%"), F(BLK, 52), BG if p.get("color", "lime") != "dim" else COL["white"])
+                ctext(d, (x + w / 2, y + 60), p.get("text", f"{p['v']}%"), F(BLK, 52), ink_on(C(p.get("color"), "lime")))
             if p.get("label") and g > .9: ctext(d, (x + w / 2, y + 160), p["label"], F(SB, 34), COL["muted"])
             x += w
     elif t == "equation":
@@ -320,7 +367,7 @@ def draw_el(im, e, T, cy, k):
             if kk <= 0: continue
             tile = Image.new("RGBA", (820, 220), (0, 0, 0, 0)); td = ImageDraw.Draw(tile); ac = C(it.get("color"), ["cyan", "lime", "yellow", "pink"][i % 4])
             td.rounded_rectangle([0, 0, 820, 220], 40, fill=CARD + (255,), outline=ac + (255,), width=5)
-            td.ellipse([40, 50, 160, 170], fill=ac + (255,)); td.text((100, 112), str(i + 1), font=F(BLK, 70), fill=BG, anchor="mm")
+            td.ellipse([40, 50, 160, 170], fill=ac + (255,)); td.text((100, 112), str(i + 1), font=F(BLK, 70), fill=ink_on(ac), anchor="mm")
             td.text((200, 85 if it.get("small") else 110), it["big"], font=F(BLK, 80), fill=COL["white"], anchor="lm")
             if it.get("small"): td.text((202, 160), it["small"], font=F(SB, 40), fill=COL["muted"], anchor="lm")
             paste(im, tile, W / 2, y0 + i * 250 + 110, kk)
@@ -369,7 +416,7 @@ def draw_el(im, e, T, cy, k):
             if e.get("label"): ctext(d, (x, cy - 70), e["label"], F(BLK, 52), COL["pink"])
     elif t == "cta":
         bob = math.sin(T * 6) * 12
-        paste(im, pill_tile(e.get("text", "COMMENT YOUR ANSWER"), COL["lime"], BG, 52), W / 2, cy - 30 + bob, 1, 0)
+        paste(im, pill_tile(e.get("text", "COMMENT YOUR ANSWER"), COL["lime"], None, 52), W / 2, cy - 30 + bob, 1, 0)
         d.polygon([(W / 2 - 36, cy + 40 + bob), (W / 2 + 36, cy + 40 + bob), (W / 2, cy + 95 + bob)], fill=COL["lime"])
 
 # ------------------------------------------------------------------ scene prep
@@ -428,7 +475,7 @@ def caption(im, T, caps):
         x = W / 2 - (sum(widths[i] for i in idxs) + sp * (len(idxs) - 1)) / 2
         for i in idxs:
             s, e, _ = grp[i]
-            d.text((x, y0 + li * 88), toks[i], font=f, fill=COL["lime"] if s <= T < e + .05 else COL["white"], anchor="lm", stroke_width=10, stroke_fill=(10, 6, 24))
+            d.text((x, y0 + li * 88), toks[i], font=f, fill=CAP["active"] if s <= T < e + .05 else CAP["fill"], anchor="lm", stroke_width=CAP["w"], stroke_fill=CAP["stroke"])
             x += widths[i] + sp
 
 def timer(im, T, a, b, label):
@@ -436,7 +483,7 @@ def timer(im, T, a, b, label):
     d = ImageDraw.Draw(im); dur = b - a; rem = b - T; n = max(1, math.ceil(rem - .05)); k = ease((T - a) / .25); cx, cy, r = W / 2, 1220, 95
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=mix(BG, CARD, k), outline=mix(BG, DIM, k), width=12)
     d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * clamp(rem / dur), fill=mix(BG, COL["yellow"], k), width=12)
-    ctext(d, (cx, cy + 4), str(n), F(BLK, 100), mix(BG, COL["white"], k)); ctext(d, (cx, cy + r + 48), label, F(XB, 40), mix(BG, COL["yellow"], k))
+    ctext(d, (cx, cy + 4), str(n), F(BLK, 100), mix(BG, COL["white"], k)); ctext(d, (cx, cy + r + 48), label, F(XB, 40), mix(BG, COL["white"], k))
 
 # ------------------------------------------------------------------ frame + render
 G = {}
@@ -460,7 +507,7 @@ def frame(si, T):
         if a < .999: layer.putalpha(layer.split()[3].point(lambda v: int(v * a)))
         im.paste(layer, (ox + int(dx), oy), layer)
     if "_timer" in sc: timer(im, T, *sc["_timer"], sc.get("timer_label", "have a think"))
-    d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 10], fill=(40, 34, 80)); d.rectangle([0, 0, int(W * T / tl["total"]), 10], fill=COL["lime"])
+    d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 10], fill=DIM); d.rectangle([0, 0, int(W * T / tl["total"]), 10], fill=COL["lime"])
     caption(im, T, caps)
     if si > 0:
         k = clamp((T - st) / 0.15)
@@ -468,6 +515,7 @@ def frame(si, T):
     return im
 
 def init_worker(spec, tl):
+    apply_theme(spec.get("theme", "neon"))
     G["spec"], G["tl"], G["bg"], G["caps"] = spec, tl, make_bg(), build_captions(tl)
 
 def render_scene(args):
@@ -543,6 +591,7 @@ def main():
     spec_path, out = sys.argv[1], sys.argv[2]; stills = "--stills" in sys.argv
     os.makedirs(f"{out}/scenes", exist_ok=True)
     spec = json.load(open(spec_path))
+    apply_theme(spec.get("theme", "neon"))
     for si, sc in enumerate(spec["scenes"]):
         if not sc.get("say"): sys.exit(f"scene {si} has no 'say' lines")
     tl = synth(spec, out)
