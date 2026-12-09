@@ -6,7 +6,7 @@
   "step": "2 coins: chance both heads?",
   "rule": "List every outcome, then count the ones you want.",
   "visual": "coins + rows",
-  "status": "todo",
+  "status": "published",
   "note": "Ready-made spec: specs/examples/two-coins.json"
  },
  {
@@ -16,7 +16,7 @@
   "step": "15% of 80?",
   "rule": "Find 10%, halve it for 5%, add them.",
   "visual": "bar + equation",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "spinner-quarters",
