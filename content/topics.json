@@ -34,7 +34,7 @@
   "step": "1 minus 3?",
   "rule": "Taking away past zero goes below zero.",
   "visual": "numberline",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "half-of-a-half",

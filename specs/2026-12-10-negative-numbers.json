@@ -1,0 +1,307 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "chalkboard",
+ "meta": {
+  "topic": "negative-numbers",
+  "title": "1 take away 3? Where do you land? ❄️",
+  "description": "Taking away past zero goes below zero. Try the challenge and comment your answer 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "negative numbers",
+   "number line",
+   "maths revision"
+  ],
+  "answer": "−3 (minus three): start at 1, step left 4 times: 0, −1, −2, −3"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "What's three take away one?",
+     "pause": 3.5
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "3 − 1 = ?",
+     "size": 140,
+     "anim": "none",
+     "y": 400
+    },
+    {
+     "type": "numberline",
+     "from": 0,
+     "to": 5,
+     "step": 1,
+     "point": 3,
+     "point_at": 0,
+     "label": "3",
+     "anim": "none",
+     "y": 750
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Two. Easy."
+    },
+    {
+     "t": "Start at three. Move one step left.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "= 2",
+     "size": 110,
+     "tilt": 0,
+     "ding": true,
+     "y": 450
+    },
+    {
+     "type": "numberline",
+     "from": 0,
+     "to": 5,
+     "step": 1,
+     "point": 3,
+     "point_at": 0,
+     "label": "3",
+     "anim": "none",
+     "y": 800,
+     "until": "w:Move"
+    },
+    {
+     "type": "numberline",
+     "from": 0,
+     "to": 5,
+     "step": 1,
+     "point": 2,
+     "point_at": 0,
+     "label": "2",
+     "anim": "none",
+     "y": 800,
+     "at": "w:Move"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now flip it. What's one take away three?",
+     "pause": 4.5
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "HARDER?",
+     "color": "pink"
+    },
+    {
+     "type": "title",
+     "text": "1 − 3 = ?",
+     "size": 140
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Don't panic. Use a number line."
+    },
+    {
+     "t": "Start at one."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "DON'T PANIC",
+     "color": "pink",
+     "y": 450
+    },
+    {
+     "type": "numberline",
+     "from": -3,
+     "to": 3,
+     "step": 1,
+     "point": 1,
+     "point_at": 0,
+     "label": "start",
+     "anim": "none",
+     "y": 800,
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Take away three. Step left three times."
+    },
+    {
+     "t": "Zero. Minus one. Minus two."
+    }
+   ],
+   "show": [
+    {
+     "type": "text",
+     "text": "3 steps left",
+     "size": 64,
+     "color": "white",
+     "y": 450,
+     "at": "w:Step"
+    },
+    {
+     "type": "numberline",
+     "from": -3,
+     "to": 3,
+     "step": 1,
+     "point": 1,
+     "point_at": 0,
+     "label": "1",
+     "anim": "none",
+     "y": 800,
+     "until": "w:Zero"
+    },
+    {
+     "type": "numberline",
+     "from": -3,
+     "to": 3,
+     "step": 1,
+     "point": 0,
+     "point_at": 0,
+     "label": "0",
+     "anim": "none",
+     "y": 800,
+     "at": "w:Zero",
+     "until": "w:one"
+    },
+    {
+     "type": "numberline",
+     "from": -3,
+     "to": 3,
+     "step": 1,
+     "point": -1,
+     "point_at": 0,
+     "label": "−1",
+     "anim": "none",
+     "y": 800,
+     "at": "w:one",
+     "until": "w:two"
+    },
+    {
+     "type": "numberline",
+     "from": -3,
+     "to": 3,
+     "step": 1,
+     "point": -2,
+     "point_at": 0,
+     "label": "−2",
+     "anim": "none",
+     "y": 800,
+     "at": "w:two"
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "So one take away three is minus two.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "1 − 3 = −2",
+     "size": 130,
+     "highlight_at": "w:minus"
+    },
+    {
+     "type": "pill",
+     "text": "BELOW ZERO",
+     "at": "w:minus",
+     "ding": true,
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "The rule. Taking away past zero goes below zero."
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "PAST ZERO",
+     "size": 120,
+     "at": "w:Taking"
+    },
+    {
+     "type": "title",
+     "text": "= BELOW ZERO",
+     "size": 120,
+     "color": "lime",
+     "at": "w:below"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. What's one take away four?"
+    },
+    {
+     "t": "Put your answer in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "YOUR TURN: 1 − 4 = ?",
+     "color": "pink",
+     "size": 70,
+     "y": 450
+    },
+    {
+     "type": "numberline",
+     "from": -4,
+     "to": 4,
+     "step": 1,
+     "point": 1,
+     "point_at": 0,
+     "label": "start",
+     "anim": "fade",
+     "at": "w:What's",
+     "y": 760
+    },
+    {
+     "type": "cta",
+     "at": "l:1",
+     "y": 1100
+    }
+   ]
+  }
+ ]
+}
