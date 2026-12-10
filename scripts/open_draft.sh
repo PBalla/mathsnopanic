@@ -39,7 +39,7 @@ body = f"""## 🎬 {draft['title']}
 **Challenge answer (pin as a comment ~24h after posting):** {draft['answer']}
 
 ---
-✅ **Merge** to publish to YouTube Shorts, Instagram Reels and TikTok (17:00 Irish time, or now if later).
+✅ **Merge** to publish to YouTube Shorts, Instagram Reels and TikTok (immediately on merge; set repo variable POST_AT_LOCAL=HH:MM to schedule instead).
 ❌ **Close with a comment** saying what's wrong: the next run learns from it and remakes the topic.
 """
 json.dump({"title": f"🎬 {draft['title']}", "head": f"draft/{i}", "base": "main", "body": body}, open(f"out/{i}/pr.json", "w"))
