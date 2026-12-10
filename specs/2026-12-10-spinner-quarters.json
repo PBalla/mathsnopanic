@@ -1,0 +1,93 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "chalkboard",
+ "meta": {
+  "topic": "spinner-quarters",
+  "title": "Spinner chance: 1 red part out of 4? 🎯",
+  "description": "Count the parts you want, then count all the equal parts. Try the challenge and comment your answer 👇",
+  "tags": ["GCSE maths", "GCSE Foundation", "Junior Cycle maths", "Leaving Cert Ordinary Level", "probability", "fractions", "maths revision"],
+  "answer": "3 out of 4 (three quarters): 3 red parts out of 4 equal parts"
+ },
+ "scenes": [
+  {
+   "id": "hook", "timer": true,
+   "say": [
+    {"t": "A spinner has two equal parts. One part is red."},
+    {"t": "What's the chance it lands on red?", "pause": 3.5}
+   ],
+   "show": [
+    {"type": "title", "text": "RED?", "size": 150, "anim": "none"},
+    {"type": "grid", "n": 2, "cols": 2, "cell": 260, "on": 1, "color": "red", "label": "red part", "anim": "none", "fill_dur": 0.8}
+   ]
+  },
+  {
+   "id": "win",
+   "say": [{"t": "One out of two. A half. Easy.", "pause": 1.0}],
+   "show": [
+    {"type": "pill", "text": "1 OUT OF 2", "size": 90, "tilt": 0, "ding": true},
+    {"type": "equation", "text": "1/2", "size": 230, "at": "w:half", "highlight_at": "w:half"}
+   ]
+  },
+  {
+   "id": "step", "timer": true,
+   "say": [
+    {"t": "Now four equal parts. Only one is red."},
+    {"t": "Chance of red?", "pause": 4.5}
+   ],
+   "show": [
+    {"type": "pill", "text": "HARDER?", "color": "pink"},
+    {"type": "grid", "n": 4, "cols": 2, "cell": 190, "on": 1, "color": "red", "label": "red part", "fill_at": "w:four", "fill_dur": 1.0}
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [{"t": "Don't panic. Count the red parts. Then count all the parts."}],
+   "show": [
+    {"type": "pill", "text": "DON'T PANIC", "color": "pink"},
+    {"type": "grid", "n": 4, "cols": 2, "cell": 190, "on": 1, "color": "red", "label": "red", "anim": "fade", "fill_at": "w:red", "fill_dur": 0.8},
+    {"type": "text", "text": "4 parts in total", "at": "w:all", "size": 60, "color": "white"}
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {"t": "One part is red."},
+    {"t": "Four parts altogether."}
+   ],
+   "show": [
+    {"type": "bignum", "to": 1, "from": 0, "label": "red part", "color": "red", "size": 200, "count_dur": 0.5},
+    {"type": "bignum", "to": 4, "from": 0, "label": "parts altogether", "color": "cyan", "size": 200, "at": "l:1", "count_dur": 0.8}
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [{"t": "So it's one out of four. A quarter.", "pause": 1.0}],
+   "show": [
+    {"type": "equation", "text": "1/4", "size": 240, "highlight_at": "w:quarter"},
+    {"type": "pill", "text": "1 OUT OF 4", "size": 80, "at": "w:quarter", "ding": true, "tilt": -2}
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [{"t": "The rule. Wanted parts over all the equal parts."}],
+   "show": [
+    {"type": "title", "text": "WANTED PARTS", "size": 110, "color": "lime", "at": "w:Wanted"},
+    {"type": "text", "text": "over", "size": 60},
+    {"type": "title", "text": "ALL EQUAL PARTS", "size": 110, "at": "w:all"}
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {"t": "Your turn. Four equal parts, but three are red."},
+    {"t": "Chance of red? Put your answer in the comments.", "pause": 2.2}
+   ],
+   "show": [
+    {"type": "pill", "text": "YOUR TURN", "color": "pink"},
+    {"type": "grid", "n": 4, "cols": 2, "cell": 170, "on": 3, "color": "red", "label": "red parts", "fill_at": "w:three", "fill_dur": 1.0},
+    {"type": "cta", "at": "l:1"}
+   ]
+  }
+ ]
+}

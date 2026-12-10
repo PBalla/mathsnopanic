@@ -25,7 +25,7 @@
   "step": "4 equal parts, 1 red: chance of red?",
   "rule": "Wanted parts over all equal parts.",
   "visual": "grid (4 cells)",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "negative-numbers",
