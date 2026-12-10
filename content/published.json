@@ -45,5 +45,33 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-10-negative-numbers",
+  "title": "1 take away 3? Where do you land? ❄️",
+  "date": "2026-12-10",
+  "visuals": [
+   "equation",
+   "numberline"
+  ],
+  "theme": "chalkboard",
+  "answer": "−3 (minus three): start at 1, step left 4 times: 0, −1, −2, −3",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b1a819c971a0e44b3dfa451"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b1a81a6d9fea6d038306a27"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b1a81a9d9fea6d038306a8f"
+    }
+   }
+  }
  }
 ]
