@@ -73,5 +73,34 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-11-half-of-a-half",
+  "title": "Half of a half of 8? Here's the easy way 🍕",
+  "date": "2026-12-11",
+  "visuals": [
+   "bar",
+   "equation",
+   "rows"
+  ],
+  "theme": "notebook",
+  "answer": "5 (half of 20 = 10, half of 10 = 5)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b1bce6bdbdd42ce3adb89df"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b1bce7571b62b5b57600a35"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b1bce7753133fb5cc3ec63e"
+    }
+   }
+  }
  }
 ]
