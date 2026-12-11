@@ -1,0 +1,304 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "clean",
+ "meta": {
+  "topic": "business-airport-parking",
+  "title": "Could you get rich parking cars at the airport? 🚗✈️",
+  "description": "We run the real numbers on an airport car park for one year: costs, break-even, profit and the risks. Simplified model, not financial advice. Would you run it? 👇",
+  "tags": [
+   "business ideas",
+   "side hustle",
+   "money maths",
+   "airport parking",
+   "how businesses make money",
+   "Ireland"
+  ],
+  "answer": ""
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Could you make money just by parking other people's cars?"
+    },
+    {
+     "t": "Let's run an airport car park for one year."
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "AIRPORT CAR PARK",
+     "size": 110,
+     "anim": "none"
+    },
+    {
+     "type": "pill",
+     "text": "1 YEAR. REAL NUMBERS.",
+     "color": "pink",
+     "at": "l:1"
+    },
+    {
+     "type": "grid",
+     "n": 60,
+     "cols": 10,
+     "cell": 70,
+     "on": 0,
+     "label": "",
+     "fill_at": 99,
+     "counter": false
+    }
+   ]
+  },
+  {
+   "id": "setup",
+   "say": [
+    {
+     "t": "Six hundred spaces, at ten euro a day."
+    },
+    {
+     "t": "Completely full, that's a hundred and eighty thousand euro a month.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "600 × €10 × 30 days",
+     "size": 76,
+     "anim": "none"
+    },
+    {
+     "type": "bignum",
+     "to": 180000,
+     "prefix": "€",
+     "commas": true,
+     "size": 170,
+     "at": "l:1",
+     "count_dur": 1.6,
+     "label": "per month, if every space is full"
+    }
+   ]
+  },
+  {
+   "id": "costs",
+   "say": [
+    {
+     "t": "But rent, shuttle buses and insurance cost forty three thousand a month."
+    },
+    {
+     "t": "And booking sites and ads take about a quarter of every sale."
+    }
+   ],
+   "show": [
+    {
+     "type": "steps",
+     "items": [
+      {
+       "big": "Rent €20k",
+       "small": "land near the airport",
+       "at": "w:rent",
+       "color": "pink"
+      },
+      {
+       "big": "Shuttles €18k",
+       "small": "2 vans, drivers 24/7",
+       "at": "w:shuttle",
+       "color": "pink"
+      },
+      {
+       "big": "Insurance €5k",
+       "small": "plus security",
+       "at": "w:insurance",
+       "color": "pink"
+      }
+     ]
+    },
+    {
+     "type": "pill",
+     "text": "Booking sites + ads: −26%",
+     "color": "pink",
+     "at": "l:1",
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": "breakeven",
+   "say": [
+    {
+     "t": "So you only break even when about one in three spaces is full.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "BREAK-EVEN",
+     "size": 96,
+     "anim": "none"
+    },
+    {
+     "type": "grid",
+     "n": 100,
+     "cols": 10,
+     "cell": 72,
+     "on": 32,
+     "fill_at": "w:break",
+     "fill_dur": 1.2,
+     "label": "spaces in 100 full",
+     "seed": 3
+    }
+   ]
+  },
+  {
+   "id": "growth",
+   "say": [
+    {
+     "t": "Month one, it's mostly empty, and you lose twenty three thousand."
+    },
+    {
+     "t": "From month four, you're in profit."
+    }
+   ],
+   "show": [
+    {
+     "type": "text",
+     "text": "% of spaces full, month by month",
+     "size": 46,
+     "anim": "none"
+    },
+    {
+     "type": "graph",
+     "fn": "min(70, 15 + (x - 1) * 7)",
+     "xrange": [
+      1,
+      12
+     ],
+     "yrange": [
+      0,
+      100
+     ],
+     "points": [
+      [
+       4,
+       36
+      ]
+     ],
+     "label": "% full",
+     "draw_dur": 2.5
+    },
+    {
+     "type": "text",
+     "text": "month 1  →  month 12",
+     "size": 40,
+     "anim": "none"
+    },
+    {
+     "type": "pill",
+     "text": "Profit from month 4",
+     "at": "l:1",
+     "ding": true
+    }
+   ]
+  },
+  {
+   "id": "result",
+   "say": [
+    {
+     "t": "If it fills seven in ten spaces, year one makes about two hundred and seventy eight thousand."
+    },
+    {
+     "t": "The setup cost is paid back in month fourteen.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "bignum",
+     "to": 277872,
+     "prefix": "€",
+     "commas": true,
+     "size": 150,
+     "count_dur": 2.0,
+     "label": "year 1 profit, if 7 in 10 spaces fill"
+    },
+    {
+     "type": "pill",
+     "text": "€350k back by month 14",
+     "color": "cyan",
+     "at": "l:1",
+     "tilt": -2,
+     "size": 54
+    }
+   ]
+  },
+  {
+   "id": "risks",
+   "say": [
+    {
+     "t": "The catch? You need planning permission, winters are quiet, and the airport can cut its own prices."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "THE RISKS",
+     "color": "pink"
+    },
+    {
+     "type": "steps",
+     "items": [
+      {
+       "big": "Planning",
+       "small": "no permission, no car park",
+       "at": "w:planning",
+       "color": "red"
+      },
+      {
+       "big": "Winter",
+       "small": "fewer holidays, empty spaces",
+       "at": "w:winters",
+       "color": "red"
+      },
+      {
+       "big": "Price war",
+       "small": "the airport cuts its prices",
+       "at": "w:airport",
+       "color": "red"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "verdict",
+   "say": [
+    {
+     "t": "Big money, but only at big scale. Would you run it? Comment yes or no.",
+     "pause": 1.8
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "BIG MONEY. BIG SCALE.",
+     "size": 92
+    },
+    {
+     "type": "cta",
+     "text": "WOULD YOU RUN IT?",
+     "at": "w:Would"
+    },
+    {
+     "type": "text",
+     "text": "Simplified model. Not financial advice.",
+     "size": 34,
+     "at": "w:Would"
+    }
+   ]
+  }
+ ]
+}
