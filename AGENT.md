@@ -87,13 +87,13 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `coins` | `faces` ["H","T"], `size` 300, `spin` false, `land` anchor, `labels` ["coin 1","coin 2"] |
 | `dice` | `faces` [3,1,5] (≤6), `size` 170, `roll` true |
 | `rows` | `items` [{`icons`: ["coin:H","coin:T"] / ["die:5"] / ["text:7"], `label`}], `headers`, `reveal` [anchor per row], `highlight` [row idx], `highlight_at`, `dim_others` true |
-| `grid` | `n` 100, `cols` 10, `on` (lit count), `fill_at`, `fill_dur` 1.5, `label`, `color` |
-| `bignum` | `to`, `from` 0, `suffix`, `decimals` 0, `label`, `count_dur` 1.2 |
+| `grid` | `n` 100, `cols` 10, `on` (lit count), `fill_at`, `fill_dur` 1.5, `label`, `color`, `counter` true |
+| `bignum` | `to`, `from` 0, `prefix` ("€"), `suffix`, `commas` false, `decimals` 0, `label`, `count_dur` 1.2 |
 | `bar` | `parts` [{`v`, `color`, `label`, `text`}], `grow_at` |
 | `equation` | `text` with spaces between tokens: `"1/4 + 1/4 = 1/2"` (a/b → stacked fraction), `"x^2"` (superscript), `size` 96, `highlight_at` |
 | `steps` | `items` [{`big`, `small`, `at`}] |
 | `triangle` | `opp`, `adj`, `hyp` labels, `angle` "θ", `highlight` ["opp","hyp"], `highlight_at` |
-| `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at` |
+| `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)", "min(70, 15+7*x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at` |
 | `numberline` | `from`, `to`, `step`, `point`, `point_at`, `point_from` (start value; default `from`), `point_dur` 0.5, `label`, `vertical` false (thermometer: `length` 640, `unit` "°", `color`) |
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |

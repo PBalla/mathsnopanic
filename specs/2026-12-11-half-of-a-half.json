@@ -1,0 +1,385 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "notebook",
+ "meta": {
+  "topic": "half-of-a-half",
+  "title": "Half of a half of 8? Here's the easy way 🍕",
+  "description": "Half of a half is a quarter. Try the challenge and comment your answer 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "fractions",
+   "halves and quarters",
+   "mental maths",
+   "maths revision"
+  ],
+  "answer": "5 (half of 20 = 10, half of 10 = 5)",
+  "challenge_type": "harder-start"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "What's half of eight?",
+     "pause": 3.5
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "HALF OF 8?",
+     "size": 130,
+     "anim": "none"
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 8,
+       "color": "cyan",
+       "text": "8"
+      }
+     ],
+     "anim": "none"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Four. Easy."
+    },
+    {
+     "t": "Cut eight into two equal parts.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "= 4",
+     "size": 110,
+     "tilt": 0,
+     "ding": true
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 4,
+       "color": "cyan",
+       "text": "4"
+      }
+     ],
+     "anim": "none",
+     "until": "w:Cut"
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 4,
+       "color": "lime",
+       "text": "4"
+      },
+      {
+       "v": 4,
+       "color": "dim",
+       "text": "4"
+      }
+     ],
+     "at": "w:Cut"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now. What's half of a half of eight?",
+     "pause": 4.5
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "ONE SMALL STEP",
+     "color": "pink"
+    },
+    {
+     "type": "title",
+     "text": "HALF OF A HALF OF 8?",
+     "size": 84
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Don't panic. Do one half at a time."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "DON'T PANIC",
+     "color": "pink",
+     "y": 330
+    },
+    {
+     "type": "text",
+     "text": "one half at a time",
+     "size": 64,
+     "color": "white",
+     "at": "w:one",
+     "y": 500
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 8,
+       "color": "cyan",
+       "text": "8"
+      }
+     ],
+     "y": 800
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Half of eight is four."
+    },
+    {
+     "t": "Half of four is two."
+    }
+   ],
+   "show": [
+    {
+     "type": "text",
+     "text": "8 → 4 → 2",
+     "size": 90,
+     "color": "white",
+     "at": "l:1",
+     "y": 500
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 4,
+       "color": "lime",
+       "text": "4"
+      },
+      {
+       "v": 4,
+       "color": "dim",
+       "text": "4"
+      }
+     ],
+     "until": "l:1",
+     "y": 800
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 2,
+       "color": "lime",
+       "text": "2"
+      },
+      {
+       "v": 2,
+       "color": "dim",
+       "text": "2"
+      },
+      {
+       "v": 4,
+       "color": "dim",
+       "text": "4"
+      }
+     ],
+     "at": "l:1",
+     "anim": "none",
+     "y": 800
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "So half of a half of eight is two.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "1/2 of 1/2 of 8 = 2",
+     "size": 110,
+     "highlight_at": "w:two"
+    },
+    {
+     "type": "pill",
+     "text": "= 2",
+     "at": "w:two",
+     "ding": true,
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "That's eight cut into four equal parts."
+    },
+    {
+     "t": "One part is called a quarter."
+    }
+   ],
+   "show": [
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 2,
+       "color": "lime",
+       "text": "2"
+      },
+      {
+       "v": 2,
+       "color": "dim",
+       "text": "2"
+      },
+      {
+       "v": 2,
+       "color": "dim",
+       "text": "2"
+      },
+      {
+       "v": 2,
+       "color": "dim",
+       "text": "2"
+      }
+     ],
+     "at": "l:0"
+    },
+    {
+     "type": "pill",
+     "text": "A QUARTER",
+     "at": "w:quarter",
+     "ding": true
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "The rule. Half of a half is a quarter."
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "HALF OF A HALF",
+     "size": 110,
+     "at": "w:Half"
+    },
+    {
+     "type": "title",
+     "text": "= A QUARTER",
+     "size": 110,
+     "color": "lime",
+     "at": "w:quarter"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "say": [
+    {
+     "t": "A pizza has eight slices."
+    },
+    {
+     "t": "You share half with a friend. Four left."
+    },
+    {
+     "t": "Then half of those with your brother. Two left."
+    }
+   ],
+   "show": [
+    {
+     "type": "rows",
+     "items": [
+      {
+       "icons": [
+        "text:8"
+       ],
+       "label": "slices"
+      },
+      {
+       "icons": [
+        "text:4"
+       ],
+       "label": "after one half"
+      },
+      {
+       "icons": [
+        "text:2"
+       ],
+       "label": "after half again"
+      }
+     ],
+     "reveal": [
+      "l:0",
+      "w:Four",
+      "w:Two"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. What's half of a half of twenty?"
+    },
+    {
+     "t": "Put your answer in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "YOUR TURN",
+     "color": "pink"
+    },
+    {
+     "type": "title",
+     "text": "HALF OF A HALF OF 20?",
+     "size": 84,
+     "at": "w:What's"
+    },
+    {
+     "type": "cta",
+     "at": "l:1"
+    }
+   ]
+  }
+ ]
+}

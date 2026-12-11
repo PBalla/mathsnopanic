@@ -267,7 +267,7 @@ def height(e):
     if t == "coins": return e.get("size", 300) + (60 if e.get("labels") else 0) + 20
     if t == "dice": return math.ceil(len(e["faces"]) / 3) * (e.get("size", 170) + 40)
     if t == "rows": return len(e["items"]) * 150 + (60 if e.get("headers") else 0)
-    if t == "grid": return math.ceil(e.get("n", 100) / e.get("cols", 10)) * e.get("cell", 75) + 190
+    if t == "grid": return math.ceil(e.get("n", 100) / e.get("cols", 10)) * e.get("cell", 75) + (190 if e.get("counter", True) else 20)
     if t == "bignum": return e.get("size", 220) * 1.1 + (60 if e.get("label") else 0)
     if t == "bar": return 230
     if t == "equation": return e.get("size", 96) * (2.0 if has_frac(e["text"]) else 1.25)
@@ -338,12 +338,14 @@ def draw_el(im, e, T, cy, k):
                 hit = i in onset; got += hit
                 d.rounded_rectangle([x, y, x + cell - 12, y + cell - 12], 14, fill=C(e.get("color"), "lime") if hit else DIM)
             else: d.rounded_rectangle([x, y, x + cell - 12, y + cell - 12], 14, outline=CARD2, width=3)
-        ctext(d, (W / 2 - 20, gy + rows * cell + 90), str(got), F(BLK, 130), C(e.get("color"), "lime"), anchor="rm")
-        ctext(d, (W / 2 + 10, gy + rows * cell + 90), e.get("label", ""), F(XB, 46), COL["white"], anchor="lm")
+        if e.get("counter", True):
+            ctext(d, (W / 2 - 20, gy + rows * cell + 90), str(got), F(BLK, 130), C(e.get("color"), "lime"), anchor="rm")
+            ctext(d, (W / 2 + 10, gy + rows * cell + 90), e.get("label", ""), F(XB, 46), COL["white"], anchor="lm")
     elif t == "bignum":
         sz = e.get("size", 220); v0, v1 = e.get("from", 0), e["to"]
         v = v0 + (v1 - v0) * ease(tt / e.get("count_dur", 1.2)); dec = e.get("decimals", 0)
-        ctext(d, (W / 2, cy - (30 if e.get("label") else 0)), f"{v:.{dec}f}{e.get('suffix', '')}", F(BLK, sz), C(e.get("color"), "lime"))
+        num = f"{v:,.{dec}f}" if e.get("commas") else f"{v:.{dec}f}"
+        ctext(d, (W / 2, cy - (30 if e.get("label") else 0)), f"{e.get('prefix', '')}{num}{e.get('suffix', '')}", F(BLK, sz), C(e.get("color"), "lime"))
         if e.get("label"): ctext(d, (W / 2, cy + sz * .55), e["label"], F(XB, 46), COL["muted"])
     elif t == "bar":
         parts = e["parts"]; tot = sum(p["v"] for p in parts); x0, x1, y = 120, 960, cy - 60
@@ -393,6 +395,7 @@ def draw_el(im, e, T, cy, k):
         if y0r < 0 < y1r: d.line([px(x0r, 0), px(x1r, 0)], fill=COL["muted"], width=4)
         if x0r < 0 < x1r: d.line([px(0, y0r), px(0, y1r)], fill=COL["muted"], width=4)
         env = {k: getattr(math, k) for k in ("sin", "cos", "tan", "sqrt", "log", "log10", "exp", "pi")}
+        env.update(min=min, max=max, abs=abs, round=round)
         prog = ease((T - A.get("draw_at", at)) / e.get("draw_dur", 1.2)); pts = []
         for i in range(int(300 * prog) + 1):
             x = x0r + (x1r - x0r) * i / 300
