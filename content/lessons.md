@@ -1,4 +1,7 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Say the maths area by name right after the answer ("This is called algebra."), with an on-screen pill (Prav, 2026-12-12).
+- End with 2 challenges: the usual one, then "Or try a harder one" with one notch more (for equations, use minus). Put both answers in meta.answer (Prav, 2026-12-12).
+- Don't trim the script to fit 58 s: 60 s+ is fine and wanted for monetisation (Prav, 2026-12-12).
 
 - #6 was a discarded re-post of negative-numbers (Prav kept the original live): don't remake it.
 - Name the concept right after the answer in 1–2 short lines ("Numbers below zero are called negative numbers."), never in the opening.
