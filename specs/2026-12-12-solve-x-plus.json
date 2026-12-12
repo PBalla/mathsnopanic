@@ -1,0 +1,356 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "pop",
+ "meta": {
+  "topic": "solve-x-plus",
+  "title": "x + 7 = 12? Find x without panicking 🔍",
+  "description": "This is algebra: do the opposite to both sides and x pops out. Try both challenges and comment your answers 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "algebra",
+   "solving equations",
+   "mental maths",
+   "maths revision"
+  ],
+  "answer": "7 and 12 (4 + x = 11 → x = 11 − 4 = 7; harder: x − 3 = 9 → add 3 to both sides, x = 9 + 3 = 12)",
+  "challenge_type": "missing-number"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Something plus two makes five."
+    },
+    {
+     "t": "What's the something?",
+     "pause": 3.5
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "? + 2 = 5",
+     "size": 150,
+     "anim": "none"
+    },
+    {
+     "type": "grid",
+     "n": 5,
+     "cols": 5,
+     "on": 2,
+     "seed": 4,
+     "cell": 150,
+     "color": "cyan",
+     "counter": false,
+     "fill_at": 0.3
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Three. Easy."
+    },
+    {
+     "t": "Three plus two makes five.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "? = 3",
+     "size": 110,
+     "tilt": 0,
+     "ding": true
+    },
+    {
+     "type": "equation",
+     "text": "3 + 2 = 5",
+     "size": 150,
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now swap the question mark for a letter."
+    },
+    {
+     "t": "x plus seven equals twelve. What's x?",
+     "pause": 4.5
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "ONE SMALL STEP",
+     "color": "pink"
+    },
+    {
+     "type": "equation",
+     "text": "x + 7 = 12",
+     "size": 150,
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Don't panic. The plus seven is in the way."
+    },
+    {
+     "t": "So take seven away from both sides."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "DON'T PANIC",
+     "color": "pink",
+     "y": 440
+    },
+    {
+     "type": "equation",
+     "text": "x + 7 = 12",
+     "size": 120,
+     "until": "l:1",
+     "y": 720
+    },
+    {
+     "type": "equation",
+     "text": "x + 7 − 7 = 12 − 7",
+     "size": 96,
+     "at": "l:1",
+     "anim": "fade",
+     "y": 720
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Here are twelve squares."
+    },
+    {
+     "t": "Seven of them are the plus seven."
+    },
+    {
+     "t": "The squares left over are x."
+    }
+   ],
+   "show": [
+    {
+     "type": "text",
+     "text": "12 squares",
+     "size": 72,
+     "color": "white",
+     "until": "l:1",
+     "y": 500
+    },
+    {
+     "type": "text",
+     "text": "take away the 7",
+     "size": 72,
+     "color": "white",
+     "at": "l:1",
+     "y": 500
+    },
+    {
+     "type": "grid",
+     "n": 12,
+     "cols": 6,
+     "on": 5,
+     "seed": 231,
+     "cell": 130,
+     "color": "lime",
+     "label": "left over = x",
+     "fill_at": "w:Seven",
+     "fill_dur": 1.2,
+     "y": 850
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "Twelve take away seven is five."
+    },
+    {
+     "t": "So x is five.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "x = 12 − 7",
+     "size": 130
+    },
+    {
+     "type": "pill",
+     "text": "x = 5",
+     "size": 110,
+     "at": "w:five#2",
+     "ding": true,
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "This is called algebra."
+    },
+    {
+     "t": "The letter x is the missing number."
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "x + 7 = 12",
+     "size": 110
+    },
+    {
+     "type": "pill",
+     "text": "ALGEBRA",
+     "size": 80,
+     "at": "w:algebra",
+     "ding": true
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "The rule. Do the opposite to both sides."
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "DO THE OPPOSITE",
+     "size": 110,
+     "at": "w:Do"
+    },
+    {
+     "type": "title",
+     "text": "TO BOTH SIDES",
+     "size": 110,
+     "color": "lime",
+     "at": "w:both"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "say": [
+    {
+     "t": "Your gran gives you seven euro."
+    },
+    {
+     "t": "Now you have twelve. How much before?"
+    },
+    {
+     "t": "Twelve take away seven. Five euro."
+    }
+   ],
+   "show": [
+    {
+     "type": "rows",
+     "items": [
+      {
+       "icons": [
+        "text:+7"
+       ],
+       "label": "from gran"
+      },
+      {
+       "icons": [
+        "text:12"
+       ],
+       "label": "you have now"
+      },
+      {
+       "icons": [
+        "text:5"
+       ],
+       "label": "you had before"
+      }
+     ],
+     "reveal": [
+      "l:0",
+      "w:twelve",
+      "w:Five"
+     ],
+     "highlight": [
+      2
+     ],
+     "highlight_at": "w:Five"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Four plus x equals eleven. What's x?"
+    },
+    {
+     "t": "Or try a harder one. x minus three equals nine."
+    },
+    {
+     "t": "Put both answers in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "4 + x = 11",
+     "size": 140,
+     "at": "w:Four",
+     "y": 420
+    },
+    {
+     "type": "pill",
+     "text": "OR TRY A HARDER ONE",
+     "color": "pink",
+     "size": 54,
+     "at": "w:harder",
+     "y": 650
+    },
+    {
+     "type": "equation",
+     "text": "x − 3 = 9",
+     "size": 140,
+     "at": "w:minus-0.4",
+     "y": 860
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:2",
+     "y": 1120
+    }
+   ]
+  }
+ ]
+}

@@ -52,7 +52,7 @@
   "step": "x + 7 = 12?",
   "rule": "Do the opposite to both sides.",
   "visual": "equation",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "solve-2x",
