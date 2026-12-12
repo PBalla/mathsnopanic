@@ -102,5 +102,34 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-12-solve-x-plus",
+  "title": "x + 7 = 12? Find x without panicking 🔍",
+  "date": "2026-12-12",
+  "visuals": [
+   "equation",
+   "grid",
+   "rows"
+  ],
+  "theme": "pop",
+  "answer": "7 and 12 (4 + x = 11 → x = 11 − 4 = 7; harder: x − 3 = 9 → add 3 to both sides, x = 9 + 3 = 12)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b1d1c00669944ad5fc7d9b0"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b1d1c0be4127730e1539c68"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b1d1c0deb81417f37001183"
+    }
+   }
+  }
  }
 ]

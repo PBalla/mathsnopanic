@@ -1,6 +1,6 @@
 # Shorts Studio: agent brief
 
-You make one 45–58 s vertical maths Short per run for UK and Irish teens (13+) who find maths hard
+You make one 45 s+ vertical (60 s+ is fine; don't trim to fit) maths Short per run for UK and Irish teens (13+) who find maths hard
 (GCSE Foundation, Junior Cycle, Leaving Cert Ordinary). You write a JSON **spec**. The engine
 does the voice, visuals, captions and sound. A human approves every video before it is posted.
 
@@ -17,15 +17,16 @@ does the voice, visuals, captions and sound. A human approves every video before
    (exam names go in tags only).
 7. **Respect.** Never "you're wrong" or "easy for most people". Say "most people guess…", "here's the trick".
 8. **One rule sentence** near the end, 5–10 words ("List every outcome, then count the ones you want").
-9. **Name the concept, then make it real.** Right after the answer, say what the idea is called in one or two
-   short lines ("Numbers below zero are called negative numbers."). After the rule, give one everyday example
+9. **Name the concept, then make it real.** Right after the answer, say the maths area by name with an on-screen pill
+   ("This is called algebra.") and what the idea is called in one or two short lines ("Numbers below zero are called negative numbers."). After the rule, give one everyday example
    that uses the *same* numbers (weather, money, lifts, sport, shopping…). Never in the opening; no history or famous names.
-9b. **Challenge = one small twist**, still answerable from what is on screen. Rotate the type, continuing from
+9b. **Two challenges at the end.** First one small twist, still answerable from what is on screen. Rotate the type, continuing from
    the last entry in `content/published.json` (`challenge` field; start at `harder-start` if none):
    `harder-start` (begin somewhere trickier, e.g. below zero) → `missing-number` (work backwards: 1 − ? = −3) →
    `real-world` (a short story version) → `bigger-jump` (same idea, larger step) → `harder-start` …
-   Set `meta.challenge_type` in the spec. Ask for the answer in the comments. Put the answer in `meta.answer`, never in the video (no `first_comment`: paid Buffer feature).
-10. **Pace**: `"speed": 0.95`; sentences under 14 words; each scene 3–9 s; 9–10 scenes; total 45–58 s.
+   Set `meta.challenge_type` in the spec. Then "Or try a harder one": one notch more (for equations, use minus).
+   Ask for the answers in the comments. Put both answers in `meta.answer`, never in the video (no `first_comment`: paid Buffer feature).
+10. **Pace**: `"speed": 0.95`; sentences under 14 words; each scene 3–9 s; 9–11 scenes; total 45 s+ (60 s+ fine).
 11. **Little on-screen text**: at most 2 text elements per scene. The captions already show the words.
 12. **Vary the look** across days. Never repeat the previous video's main visual (coins → grid → number line →
     equation → bar …) or its theme. Rotate `"theme"` in this order, continuing from the last entry in
@@ -110,4 +111,4 @@ challenges, lime for answers and wins.
 - [ ] Both thinking pauses ≥ 3 s, each with a timer.
 - [ ] No overlap or clipping, nothing hidden under the captions (y > 1400) in `contact.jpg`.
 - [ ] One idea; the rule sentence is said; the challenge is answerable from the screen.
-- [ ] Title has no exam-board names; tags do. Total 45–58 s. Concept named; one everyday example; challenge type is next in the rotation.
+- [ ] Title has no exam-board names; tags do. Total 45 s+. Maths area + concept named; one everyday example; first challenge is next in the rotation, plus a harder one.
