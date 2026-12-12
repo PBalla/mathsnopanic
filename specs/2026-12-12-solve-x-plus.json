@@ -5,7 +5,7 @@
  "meta": {
   "topic": "solve-x-plus",
   "title": "x + 7 = 12? Find x without panicking 🔍",
-  "description": "Do the opposite to both sides and x pops out. Try the challenge and comment your answer 👇",
+  "description": "This is algebra: do the opposite to both sides and x pops out. Try both challenges and comment your answers 👇",
   "tags": [
    "GCSE maths",
    "GCSE Foundation",
@@ -16,7 +16,7 @@
    "mental maths",
    "maths revision"
   ],
-  "answer": "7 (4 + x = 11, take 4 from both sides: x = 11 − 4 = 7)",
+  "answer": "7 and 12 (4 + x = 11 → x = 11 − 4 = 7; harder: x − 3 = 9 → add 3 to both sides, x = 9 + 3 = 12)",
   "challenge_type": "missing-number"
  },
  "scenes": [
@@ -215,7 +215,10 @@
    "id": "name",
    "say": [
     {
-     "t": "Finding x is called solving the equation."
+     "t": "This is called algebra."
+    },
+    {
+     "t": "The letter x is the missing number."
     }
    ],
    "show": [
@@ -226,9 +229,9 @@
     },
     {
      "type": "pill",
-     "text": "SOLVING THE EQUATION",
-     "size": 56,
-     "at": "w:solving",
+     "text": "ALGEBRA",
+     "size": 80,
+     "at": "w:algebra",
      "ding": true
     }
    ]
@@ -311,25 +314,41 @@
      "t": "Your turn. Four plus x equals eleven. What's x?"
     },
     {
-     "t": "Put your answer in the comments.",
+     "t": "Or try a harder one. x minus three equals nine."
+    },
+    {
+     "t": "Put both answers in the comments.",
      "pause": 2.2
     }
    ],
    "show": [
     {
+     "type": "equation",
+     "text": "4 + x = 11",
+     "size": 140,
+     "at": "w:Four",
+     "y": 420
+    },
+    {
      "type": "pill",
-     "text": "YOUR TURN",
-     "color": "pink"
+     "text": "OR TRY A HARDER ONE",
+     "color": "pink",
+     "size": 54,
+     "at": "w:harder",
+     "y": 650
     },
     {
      "type": "equation",
-     "text": "4 + x = 11",
-     "size": 150,
-     "at": "w:Four"
+     "text": "x − 3 = 9",
+     "size": 140,
+     "at": "w:minus-0.4",
+     "y": 860
     },
     {
      "type": "cta",
-     "at": "l:1"
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:2",
+     "y": 1120
     }
    ]
   }
