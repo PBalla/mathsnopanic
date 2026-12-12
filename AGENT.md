@@ -1,6 +1,6 @@
 # Shorts Studio: agent brief
 
-You make one 35–58 s vertical maths Short per run for UK and Irish teens (13+) who find maths hard
+You make one 45 s+ vertical (60 s+ is fine; don't trim to fit) maths Short per run for UK and Irish teens (13+) who find maths hard
 (GCSE Foundation, Junior Cycle, Leaving Cert Ordinary). You write a JSON **spec**. The engine
 does the voice, visuals, captions and sound. A human approves every video before it is posted.
 
@@ -17,9 +17,16 @@ does the voice, visuals, captions and sound. A human approves every video before
    (exam names go in tags only).
 7. **Respect.** Never "you're wrong" or "easy for most people". Say "most people guess…", "here's the trick".
 8. **One rule sentence** near the end, 5–10 words ("List every outcome, then count the ones you want").
-9. **Challenge = a safe repeat.** Same problem, one number changed, answerable from what is on screen.
-   Ask for the answer in the comments. Put the answer in `meta.answer`, never in the video (no `first_comment`: paid Buffer feature).
-10. **Pace**: `"speed": 0.95`; sentences under 14 words; each scene 3–9 s; 7–9 scenes; total under 58 s.
+9. **Name the concept, then make it real.** Right after the answer, say the maths area by name with an on-screen pill
+   ("This is called algebra.") and what the idea is called in one or two short lines ("Numbers below zero are called negative numbers."). After the rule, give one everyday example
+   that uses the *same* numbers (weather, money, lifts, sport, shopping…). Never in the opening; no history or famous names.
+9b. **Two challenges at the end.** First one small twist, still answerable from what is on screen. Rotate the type, continuing from
+   the last entry in `content/published.json` (`challenge` field; start at `harder-start` if none):
+   `harder-start` (begin somewhere trickier, e.g. below zero) → `missing-number` (work backwards: 1 − ? = −3) →
+   `real-world` (a short story version) → `bigger-jump` (same idea, larger step) → `harder-start` …
+   Set `meta.challenge_type` in the spec. Then "Or try a harder one": one notch more (for equations, use minus).
+   Ask for the answers in the comments. Put both answers in `meta.answer`, never in the video (no `first_comment`: paid Buffer feature).
+10. **Pace**: `"speed": 0.95`; sentences under 14 words; each scene 3–9 s; 9–11 scenes; total 45 s+ (60 s+ fine).
 11. **Little on-screen text**: at most 2 text elements per scene. The captions already show the words.
 12. **Vary the look** across days. Never repeat the previous video's main visual (coins → grid → number line →
     equation → bar …) or its theme. Rotate `"theme"` in this order, continuing from the last entry in
@@ -27,7 +34,7 @@ does the voice, visuals, captions and sound. A human approves every video before
     that look templated.
 
 Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) → trick → show
-→ answer → rule → challenge`.
+→ answer → name → rule → real world → challenge`.
 
 ## 2. Daily procedure
 
@@ -41,7 +48,7 @@ Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) 
    Pick the first remaining topic with `"status": "todo"`.
    If fewer than 10 are todo, append 10 new ones in the same style (Foundation/Ordinary-level, mixed strands).
 3. Check `content/published.json`: use the next theme in the rotation and a different main visual from the last video.
-4. Write `specs/<YYYY-MM-DD>-<slug>.json`. Copy the structure of `specs/examples/two-coins.json`.
+4. Write `specs/<YYYY-MM-DD>-<slug>.json`. Copy the structure of `specs/examples/negative-numbers-v2.json` (full format: name, real world, twist challenge).
 5. Check the facts: work every number in the script out in python. Every spoken number must be right.
 6. `python3 engine/make_video.py specs/<id>.json out/<id> --stills`, then **look at** `out/<id>/contact.jpg`.
    Fix any overlap, clipping, empty scene or `WARN` in `report.txt`. At most 3 rounds.
@@ -88,7 +95,7 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `steps` | `items` [{`big`, `small`, `at`}] |
 | `triangle` | `opp`, `adj`, `hyp` labels, `angle` "θ", `highlight` ["opp","hyp"], `highlight_at` |
 | `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)", "min(70, 15+7*x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at` |
-| `numberline` | `from`, `to`, `step`, `point`, `point_at`, `label` |
+| `numberline` | `from`, `to`, `step`, `point`, `point_at`, `point_from` (start value; default `from`), `point_dur` 0.5, `label`, `vertical` false (thermometer: `length` 640, `unit` "°", `color`) |
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |
 
@@ -104,4 +111,4 @@ challenges, lime for answers and wins.
 - [ ] Both thinking pauses ≥ 3 s, each with a timer.
 - [ ] No overlap or clipping, nothing hidden under the captions (y > 1400) in `contact.jpg`.
 - [ ] One idea; the rule sentence is said; the challenge is answerable from the screen.
-- [ ] Title has no exam-board names; tags do. Total 35–58 s.
+- [ ] Title has no exam-board names; tags do. Total 45 s+. Maths area + concept named; one everyday example; first challenge is next in the rotation, plus a harder one.
