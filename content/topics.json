@@ -70,7 +70,7 @@
   "step": "Area of a 4 by 5 rectangle?",
   "rule": "Area = rows times columns.",
   "visual": "grid",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "perimeter",

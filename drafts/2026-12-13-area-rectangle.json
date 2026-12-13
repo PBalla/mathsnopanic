@@ -1,0 +1,26 @@
+{
+ "id": "2026-12-13-area-rectangle",
+ "title": "How many squares fit inside? The fast way 🟩",
+ "description": "This is area: rows times columns, no counting one by one. Try both challenges and comment your answers 👇",
+ "tags": [
+  "GCSE maths",
+  "GCSE Foundation",
+  "Junior Cycle maths",
+  "Leaving Cert Ordinary Level",
+  "area",
+  "rectangles",
+  "geometry",
+  "times tables",
+  "maths revision"
+ ],
+ "answer": "30 and 48 (floor: 5 × 6 = 30 tiles; harder: patio 6 × 8 = 48 slabs)",
+ "first_comment": "",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "media_branch": "media/2026-12-13-area-rectangle",
+ "duration": 60.48,
+ "ai_disclosure": true
+}

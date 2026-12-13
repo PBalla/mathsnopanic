@@ -1,0 +1,339 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "clean",
+ "meta": {
+  "topic": "area-rectangle",
+  "title": "How many squares fit inside? The fast way 🟩",
+  "description": "This is area: rows times columns, no counting one by one. Try both challenges and comment your answers 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "area",
+   "rectangles",
+   "geometry",
+   "times tables",
+   "maths revision"
+  ],
+  "answer": "30 and 48 (floor: 5 × 6 = 30 tiles; harder: patio 6 × 8 = 48 slabs)",
+  "challenge_type": "real-world"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Two rows of three squares."
+    },
+    {
+     "t": "How many squares altogether?",
+     "pause": 3.5
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "HOW MANY?",
+     "size": 110
+    },
+    {
+     "type": "grid",
+     "n": 6,
+     "cols": 3,
+     "on": 6,
+     "cell": 170,
+     "color": "cyan",
+     "counter": false,
+     "fill_at": 0.2,
+     "fill_dur": 1.0
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Six. Easy."
+    },
+    {
+     "t": "Two rows of three makes six.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "6 SQUARES",
+     "size": 100,
+     "tilt": 0,
+     "ding": true
+    },
+    {
+     "type": "equation",
+     "text": "2 × 3 = 6",
+     "size": 140,
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now a bigger rectangle."
+    },
+    {
+     "t": "Four rows of five. How many squares inside?",
+     "pause": 4.5
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "ONE SMALL STEP",
+     "color": "pink"
+    },
+    {
+     "type": "grid",
+     "n": 20,
+     "cols": 5,
+     "on": 0,
+     "cell": 120,
+     "counter": false,
+     "fill_at": 0.2,
+     "fill_dur": 1.0,
+     "color": "cyan"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Here's the trick. Don't count one by one."
+    },
+    {
+     "t": "Count one row. Then times by the rows."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "DON'T COUNT ONE BY ONE",
+     "color": "pink",
+     "size": 54
+    },
+    {
+     "type": "equation",
+     "text": "rows × columns",
+     "size": 100,
+     "at": "l:1",
+     "anim": "fade"
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Each row has five squares."
+    },
+    {
+     "t": "Five, ten, fifteen, twenty."
+    }
+   ],
+   "show": [
+    {
+     "type": "text",
+     "text": "4 rows of 5",
+     "size": 72,
+     "color": "white"
+    },
+    {
+     "type": "grid",
+     "n": 20,
+     "cols": 5,
+     "on": 20,
+     "cell": 120,
+     "color": "lime",
+     "label": "squares",
+     "fill_at": "w:Five",
+     "fill_dur": 2.4
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "Four times five is twenty."
+    },
+    {
+     "t": "Twenty squares inside.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "4 × 5 = 20",
+     "size": 140
+    },
+    {
+     "type": "pill",
+     "text": "20 SQUARES",
+     "size": 100,
+     "at": "w:Twenty",
+     "ding": true,
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "This is called area."
+    },
+    {
+     "t": "Area is the space inside a shape."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "AREA",
+     "size": 110,
+     "at": "w:area",
+     "ding": true
+    },
+    {
+     "type": "text",
+     "text": "the space inside a shape",
+     "size": 60,
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "The rule. Area equals rows times columns."
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "AREA =",
+     "size": 120,
+     "at": "w:Area"
+    },
+    {
+     "type": "title",
+     "text": "ROWS × COLUMNS",
+     "size": 88,
+     "color": "lime",
+     "at": "w:rows"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "say": [
+    {
+     "t": "A chocolate bar has three rows of four pieces."
+    },
+    {
+     "t": "Three times four. Twelve pieces to share."
+    }
+   ],
+   "show": [
+    {
+     "type": "rows",
+     "items": [
+      {
+       "icons": [
+        "text:3"
+       ],
+       "label": "rows"
+      },
+      {
+       "icons": [
+        "text:4"
+       ],
+       "label": "pieces in a row"
+      },
+      {
+       "icons": [
+        "text:12"
+       ],
+       "label": "pieces in the bar"
+      }
+     ],
+     "reveal": [
+      "w:three",
+      "w:four",
+      "w:Twelve"
+     ],
+     "highlight": [
+      2
+     ],
+     "highlight_at": "w:Twelve"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. A floor is five tiles by six tiles."
+    },
+    {
+     "t": "How many tiles?"
+    },
+    {
+     "t": "Or try a harder one. A patio, six slabs by eight."
+    },
+    {
+     "t": "Put both answers in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "floor: 5 by 6",
+     "size": 110,
+     "at": "w:five",
+     "y": 420
+    },
+    {
+     "type": "pill",
+     "text": "OR TRY A HARDER ONE",
+     "color": "pink",
+     "size": 54,
+     "at": "w:harder",
+     "y": 650
+    },
+    {
+     "type": "equation",
+     "text": "patio: 6 by 8",
+     "size": 110,
+     "at": "w:patio",
+     "y": 860
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:3",
+     "y": 1120
+    }
+   ]
+  }
+ ]
+}
