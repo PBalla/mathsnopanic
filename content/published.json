@@ -131,5 +131,34 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-13-area-rectangle",
+  "title": "How many squares fit inside? The fast way 🟩",
+  "date": "2026-12-13",
+  "visuals": [
+   "equation",
+   "grid",
+   "rows"
+  ],
+  "theme": "clean",
+  "answer": "30 and 48 (floor: 5 × 6 = 30 tiles; harder: patio 6 × 8 = 48 slabs)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b1e78e74e5641fbccb773d6"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b1e78f24e5641fbccb774ab"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b1e78f474fb13340947cfcc"
+    }
+   }
+  }
  }
 ]
