@@ -340,6 +340,41 @@
    ],
    "show": [
     {
+     "type": "equation",
+     "text": "€3",
+     "size": 96,
+     "y": 470,
+     "at": "w:three",
+     "until": "w:five-0.2",
+     "anim": "pop"
+    },
+    {
+     "type": "equation",
+     "text": "€3 + €5",
+     "size": 96,
+     "y": 470,
+     "at": "w:five",
+     "until": "w:seven-0.2",
+     "anim": "none"
+    },
+    {
+     "type": "equation",
+     "text": "€3 + €5 + €7",
+     "size": 96,
+     "y": 470,
+     "at": "w:seven",
+     "until": "w:Fifteen-0.2",
+     "anim": "none"
+    },
+    {
+     "type": "equation",
+     "text": "€3 + €5 + €7 = €15",
+     "size": 96,
+     "y": 470,
+     "at": "w:Fifteen",
+     "anim": "none"
+    },
+    {
      "type": "rows",
      "items": [
       {
@@ -369,7 +404,8 @@
      "highlight": [
       2
      ],
-     "highlight_at": "w:average"
+     "highlight_at": "w:average",
+     "y": 880
     }
    ]
   },
