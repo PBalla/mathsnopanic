@@ -160,5 +160,34 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-14-mean-average",
+  "title": "Average of 3, 5 and 7? Do it in your head 🎯",
+  "date": "2026-12-14",
+  "visuals": [
+   "bar",
+   "equation",
+   "rows"
+  ],
+  "theme": "neon",
+  "answer": "20 and 5 (10 + 20 + 30 = 60, 60 ÷ 3 = 20; harder: 2 + 4 + 6 + 8 = 20, 20 ÷ 4 = 5)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b1fc3f5b1b8b7edcb54cebf"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b1fc400b1b8b7edcb54d1f9"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b1fc402e7bab4aa597908cf"
+    }
+   }
+  }
  }
 ]
