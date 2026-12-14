@@ -37,7 +37,15 @@
     {
      "type": "title",
      "text": "AVERAGE?",
-     "size": 120
+     "size": 120,
+     "at": "w:average"
+    },
+    {
+     "type": "text",
+     "text": "2 games",
+     "size": 64,
+     "color": "white",
+     "at": "w:Two"
     },
     {
      "type": "bar",
@@ -135,7 +143,7 @@
    "show": [
     {
      "type": "pill",
-     "text": "PUT THEM TOGETHER",
+     "text": "HERE'S THE TRICK",
      "color": "pink",
      "size": 56
     },
@@ -184,7 +192,8 @@
      "text": "share it out equally",
      "size": 64,
      "color": "white",
-     "y": 560
+     "y": 560,
+     "at": "w:share"
     },
     {
      "type": "bar",
@@ -247,8 +256,18 @@
    "show": [
     {
      "type": "equation",
+     "text": "15 ÷ 3",
+     "size": 140,
+     "until": "w:five",
+     "y": 560
+    },
+    {
+     "type": "equation",
      "text": "15 ÷ 3 = 5",
-     "size": 140
+     "size": 140,
+     "at": "w:five",
+     "anim": "none",
+     "y": 560
     },
     {
      "type": "pill",
@@ -391,7 +410,7 @@
      "type": "equation",
      "text": "2, 4, 6, 8",
      "size": 110,
-     "at": "w:Four",
+     "at": "w:two",
      "y": 860
     },
     {
