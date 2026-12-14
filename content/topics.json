@@ -88,7 +88,7 @@
   "step": "Average of 3, 5 and 7?",
   "rule": "Add them up, divide by how many.",
   "visual": "bar + equation",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "simplify-fractions",

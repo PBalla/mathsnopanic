@@ -1,0 +1,461 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "neon",
+ "meta": {
+  "topic": "mean-average",
+  "title": "Average of 3, 5 and 7? Do it in your head 🎯",
+  "description": "This is the mean: add them up, divide by how many. Try both challenges and comment your answers 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "mean",
+   "average",
+   "statistics",
+   "data handling",
+   "maths revision"
+  ],
+  "answer": "20 and 5 (10 + 20 + 30 = 60, 60 ÷ 3 = 20; harder: 2 + 4 + 6 + 8 = 20, 20 ÷ 4 = 5)",
+  "challenge_type": "bigger-jump"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Two games. You score two goals, then four."
+    },
+    {
+     "t": "What's your average per game?",
+     "pause": 3.5
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "AVERAGE?",
+     "size": 120,
+     "at": "w:average"
+    },
+    {
+     "type": "text",
+     "text": "2 games",
+     "size": 64,
+     "color": "white",
+     "at": "w:Two"
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 2,
+       "color": "cyan",
+       "text": "2",
+       "label": "game 1"
+      },
+      {
+       "v": 4,
+       "color": "yellow",
+       "text": "4",
+       "label": "game 2"
+      }
+     ],
+     "at": "w:two#2"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Three. Easy."
+    },
+    {
+     "t": "Six goals, shared over two games. Three each.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "3 A GAME",
+     "size": 100,
+     "tilt": 0,
+     "ding": true
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 3,
+       "color": "lime",
+       "text": "3"
+      },
+      {
+       "v": 3,
+       "color": "lime",
+       "text": "3"
+      }
+     ],
+     "at": "w:shared"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "One small step. Three games."
+    },
+    {
+     "t": "You score three, five and seven. What's the average?",
+     "pause": 4.5
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "ONE SMALL STEP",
+     "color": "pink"
+    },
+    {
+     "type": "title",
+     "text": "3, 5, 7",
+     "size": 150,
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Here's the trick. Put them all together."
+    },
+    {
+     "t": "Three plus five plus seven is fifteen."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "HERE'S THE TRICK",
+     "color": "pink",
+     "size": 56
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 3,
+       "color": "cyan",
+       "text": "3"
+      },
+      {
+       "v": 5,
+       "color": "yellow",
+       "text": "5"
+      },
+      {
+       "v": 7,
+       "color": "pink",
+       "text": "7"
+      }
+     ],
+     "at": "w:together"
+    },
+    {
+     "type": "equation",
+     "text": "3 + 5 + 7 = 15",
+     "size": 110,
+     "at": "w:fifteen"
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Now share fifteen equally over three games."
+    },
+    {
+     "t": "Five each."
+    }
+   ],
+   "show": [
+    {
+     "type": "text",
+     "text": "share it out equally",
+     "size": 64,
+     "color": "white",
+     "y": 560,
+     "at": "w:share"
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 3,
+       "color": "cyan",
+       "text": "3"
+      },
+      {
+       "v": 5,
+       "color": "yellow",
+       "text": "5"
+      },
+      {
+       "v": 7,
+       "color": "pink",
+       "text": "7"
+      }
+     ],
+     "anim": "none",
+     "until": "w:Five",
+     "y": 760
+    },
+    {
+     "type": "bar",
+     "parts": [
+      {
+       "v": 5,
+       "color": "lime",
+       "text": "5"
+      },
+      {
+       "v": 5,
+       "color": "lime",
+       "text": "5"
+      },
+      {
+       "v": 5,
+       "color": "lime",
+       "text": "5"
+      }
+     ],
+     "at": "w:Five",
+     "y": 760
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "Fifteen divided by three is five."
+    },
+    {
+     "t": "Your average is five goals a game.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "15 ÷ 3",
+     "size": 140,
+     "until": "w:five",
+     "y": 560
+    },
+    {
+     "type": "equation",
+     "text": "15 ÷ 3 = 5",
+     "size": 140,
+     "at": "w:five",
+     "anim": "none",
+     "y": 560
+    },
+    {
+     "type": "pill",
+     "text": "AVERAGE = 5",
+     "size": 100,
+     "at": "w:average",
+     "ding": true,
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "This is called the mean."
+    },
+    {
+     "t": "It's the most common kind of average."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "THE MEAN",
+     "size": 110,
+     "at": "w:mean",
+     "ding": true
+    },
+    {
+     "type": "text",
+     "text": "the most common kind of average",
+     "size": 50,
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "The rule. Add them up, then divide by how many."
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "ADD THEM UP",
+     "size": 110,
+     "at": "w:Add"
+    },
+    {
+     "type": "title",
+     "text": "÷ HOW MANY",
+     "size": 110,
+     "color": "lime",
+     "at": "w:divide"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "say": [
+    {
+     "t": "Lunch costs three euro, five euro, then seven euro."
+    },
+    {
+     "t": "Fifteen euro over three days. Five euro a day on average."
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "€3",
+     "size": 96,
+     "y": 470,
+     "at": "w:three",
+     "until": "w:five-0.2",
+     "anim": "pop"
+    },
+    {
+     "type": "equation",
+     "text": "€3 + €5",
+     "size": 96,
+     "y": 470,
+     "at": "w:five",
+     "until": "w:seven-0.2",
+     "anim": "none"
+    },
+    {
+     "type": "equation",
+     "text": "€3 + €5 + €7",
+     "size": 96,
+     "y": 470,
+     "at": "w:seven",
+     "until": "w:Fifteen-0.2",
+     "anim": "none"
+    },
+    {
+     "type": "equation",
+     "text": "€3 + €5 + €7 = €15",
+     "size": 96,
+     "y": 470,
+     "at": "w:Fifteen",
+     "anim": "none"
+    },
+    {
+     "type": "rows",
+     "items": [
+      {
+       "icons": [
+        "text:€15"
+       ],
+       "label": "spent in total"
+      },
+      {
+       "icons": [
+        "text:3"
+       ],
+       "label": "days"
+      },
+      {
+       "icons": [
+        "text:€5"
+       ],
+       "label": "a day on average"
+      }
+     ],
+     "reveal": [
+      "w:Fifteen",
+      "w:days",
+      "w:Five#2"
+     ],
+     "highlight": [
+      2
+     ],
+     "highlight_at": "w:average",
+     "y": 880
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Scores of ten, twenty and thirty."
+    },
+    {
+     "t": "What's the average?"
+    },
+    {
+     "t": "Or try a harder one. Four games: two, four, six and eight."
+    },
+    {
+     "t": "Put both answers in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "10, 20, 30",
+     "size": 110,
+     "at": "w:ten",
+     "y": 420
+    },
+    {
+     "type": "pill",
+     "text": "OR TRY A HARDER ONE",
+     "color": "pink",
+     "size": 54,
+     "at": "w:harder",
+     "y": 650
+    },
+    {
+     "type": "equation",
+     "text": "2, 4, 6, 8",
+     "size": 110,
+     "at": "w:two",
+     "y": 860
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:3",
+     "y": 1120
+    }
+   ]
+  }
+ ]
+}
