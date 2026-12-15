@@ -1,0 +1,354 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "chalkboard",
+ "meta": {
+  "topic": "sohcahtoa-sin",
+  "title": "3 over 5? You just did trigonometry 📐",
+  "description": "Sine is opposite over hypotenuse. Try both challenges and comment your answers 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "trigonometry",
+   "SOHCAHTOA",
+   "sine",
+   "right-angled triangles",
+   "maths revision"
+  ],
+  "answer": "4/5 and 5/13 (sin = opposite ÷ hypotenuse: 4 over 5; harder: 5 over 13)",
+  "challenge_type": "harder-start"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Here's a triangle with one angle marked."
+    },
+    {
+     "t": "Which side is across from the angle, not touching it?",
+     "pause": 3.5
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "WHICH SIDE?",
+     "size": 100,
+     "at": "w:Which"
+    },
+    {
+     "type": "triangle",
+     "angle": "θ",
+     "opp": "A",
+     "adj": "B",
+     "hyp": "C",
+     "at": "l:0"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Side A. Easy."
+    },
+    {
+     "t": "It's the only side not touching the angle.",
+     "pause": 0.6
+    },
+    {
+     "t": "We call it the opposite side.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "A = OPPOSITE",
+     "size": 90,
+     "tilt": 0,
+     "ding": true,
+     "at": "w:opposite"
+    },
+    {
+     "type": "triangle",
+     "angle": "θ",
+     "opp": "A",
+     "adj": "B",
+     "hyp": "C",
+     "highlight": [
+      "opp"
+     ],
+     "highlight_at": "l:0",
+     "anim": "none"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "One small step. Opposite is three, longest is five."
+    },
+    {
+     "t": "Opposite over longest. What fraction?",
+     "pause": 4.0
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "ONE SMALL STEP",
+     "color": "pink"
+    },
+    {
+     "type": "triangle",
+     "angle": "θ",
+     "opp": "3",
+     "adj": "",
+     "hyp": "5",
+     "at": "w:three"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Here's the trick. Opposite goes on top."
+    },
+    {
+     "t": "The longest side goes on the bottom."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "HERE'S THE TRICK",
+     "color": "pink",
+     "size": 56
+    },
+    {
+     "type": "rows",
+     "items": [
+      {
+       "icons": [
+        "text:3"
+       ],
+       "label": "opposite: on top"
+      },
+      {
+       "icons": [
+        "text:5"
+       ],
+       "label": "longest: on the bottom"
+      }
+     ],
+     "reveal": [
+      "w:top",
+      "w:bottom"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Three on top, five on the bottom."
+    },
+    {
+     "t": "Three over five.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "triangle",
+     "angle": "θ",
+     "opp": "3",
+     "adj": "",
+     "hyp": "5",
+     "highlight": [
+      "opp",
+      "hyp"
+     ],
+     "highlight_at": "w:Three"
+    },
+    {
+     "type": "equation",
+     "text": "3/5",
+     "size": 110,
+     "at": "w:Three#2",
+     "ding": true
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "That fraction has a name."
+    },
+    {
+     "t": "It's the sine of the angle. Sine is three fifths.",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "sin θ = 3/5",
+     "size": 120,
+     "at": "w:sine"
+    },
+    {
+     "type": "pill",
+     "text": "SINE = 3/5",
+     "size": 96,
+     "at": "w:fifths",
+     "ding": true,
+     "tilt": -2
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "This is called trigonometry."
+    },
+    {
+     "t": "And the longest side is the hypotenuse."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "TRIGONOMETRY",
+     "size": 100,
+     "at": "w:trigonometry",
+     "ding": true
+    },
+    {
+     "type": "text",
+     "text": "longest side = hypotenuse",
+     "size": 60,
+     "color": "white",
+     "at": "w:hypotenuse"
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "The rule. Sine is opposite over hypotenuse."
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "SIN =",
+     "size": 120,
+     "at": "w:Sine"
+    },
+    {
+     "type": "title",
+     "text": "OPPOSITE ÷ HYPOTENUSE",
+     "size": 90,
+     "color": "lime",
+     "at": "w:opposite"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "say": [
+    {
+     "t": "A ladder is five metres long."
+    },
+    {
+     "t": "It reaches three metres up a wall."
+    },
+    {
+     "t": "Sine of the angle at the ground? Three over five."
+    }
+   ],
+   "show": [
+    {
+     "type": "triangle",
+     "angle": "θ",
+     "opp": "3 m",
+     "adj": "",
+     "hyp": "5 m",
+     "at": "l:0",
+     "highlight": [
+      "opp",
+      "hyp"
+     ],
+     "highlight_at": "w:Sine"
+    },
+    {
+     "type": "equation",
+     "text": "sin θ = 3/5",
+     "size": 100,
+     "at": "w:Three"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Opposite is four, hypotenuse is five."
+    },
+    {
+     "t": "What's the sine?"
+    },
+    {
+     "t": "Or try a harder one. Opposite five, hypotenuse thirteen."
+    },
+    {
+     "t": "Put both answers in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "OPP 4, HYP 5",
+     "size": 90,
+     "at": "w:four",
+     "y": 420
+    },
+    {
+     "type": "pill",
+     "text": "OR TRY A HARDER ONE",
+     "color": "pink",
+     "size": 54,
+     "at": "w:harder",
+     "y": 650
+    },
+    {
+     "type": "title",
+     "text": "OPP 5, HYP 13",
+     "size": 90,
+     "at": "w:thirteen-0.6",
+     "y": 860
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:3",
+     "y": 1120
+    }
+   ]
+  }
+ ]
+}
