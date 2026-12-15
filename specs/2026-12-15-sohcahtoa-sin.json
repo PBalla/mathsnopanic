@@ -17,7 +17,7 @@
    "right-angled triangles",
    "maths revision"
   ],
-  "answer": "4/5 and 5/13 (sin = opposite ÷ hypotenuse: 4 over 5; harder: 5 over 13)",
+  "answer": "4/5 and 6 m (sin = opposite ÷ hypotenuse = 4/5; harder: height ÷ 10 = 3/5, so height = 3/5 of 10 m = 6 m)",
   "challenge_type": "harder-start"
  },
  "scenes": [
@@ -282,23 +282,27 @@
    ],
    "show": [
     {
-     "type": "triangle",
+     "type": "ladder",
+     "wall": "wall",
+     "ratio": 0.6,
+     "len": "5 m",
+     "height": "3 m",
      "angle": "θ",
-     "opp": "3 m",
-     "adj": "",
-     "hyp": "5 m",
-     "at": "l:0",
+     "person": true,
+     "grow_at": "l:0",
      "highlight": [
-      "opp",
-      "hyp"
+      "len",
+      "height"
      ],
-     "highlight_at": "w:Sine"
+     "highlight_at": "w:Sine",
+     "y": 700
     },
     {
      "type": "equation",
      "text": "sin θ = 3/5",
      "size": 100,
-     "at": "w:Three"
+     "at": "w:Three",
+     "y": 1180
     }
    ]
   },
@@ -310,9 +314,43 @@
     },
     {
      "t": "What's the sine?"
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "YOUR TURN",
+     "color": "pink"
     },
     {
-     "t": "Or try a harder one. Opposite five, hypotenuse thirteen."
+     "type": "title",
+     "text": "OPP 4, HYP 5",
+     "size": 100,
+     "at": "w:four"
+    },
+    {
+     "type": "title",
+     "text": "SIN = ?",
+     "size": 110,
+     "color": "lime",
+     "at": "w:sine"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one."
+    },
+    {
+     "t": "A ten metre ladder leans on a building."
+    },
+    {
+     "t": "Sine of the angle is three fifths."
+    },
+    {
+     "t": "How high up the building does it reach?"
     },
     {
      "t": "Put both answers in the comments.",
@@ -321,32 +359,32 @@
    ],
    "show": [
     {
-     "type": "title",
-     "text": "OPP 4, HYP 5",
-     "size": 90,
-     "at": "w:four",
-     "y": 420
-    },
-    {
      "type": "pill",
-     "text": "OR TRY A HARDER ONE",
+     "text": "HARDER: SIN = 3/5",
      "color": "pink",
-     "size": 54,
-     "at": "w:harder",
-     "y": 650
+     "size": 64,
+     "at": "w:Sine",
+     "y": 300
     },
     {
-     "type": "title",
-     "text": "OPP 5, HYP 13",
-     "size": 90,
-     "at": "w:thirteen-0.6",
-     "y": 860
+     "type": "ladder",
+     "wall": "building",
+     "ratio": 0.6,
+     "len": "10 m",
+     "height": "? m",
+     "angle": "θ",
+     "grow_at": "w:ladder",
+     "highlight": [
+      "height"
+     ],
+     "highlight_at": "w:high",
+     "y": 760
     },
     {
      "type": "cta",
      "text": "COMMENT BOTH ANSWERS",
-     "at": "l:3",
-     "y": 1120
+     "at": "l:4",
+     "y": 1210
     }
    ]
   }
