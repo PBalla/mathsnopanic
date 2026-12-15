@@ -131,5 +131,93 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-13-area-rectangle",
+  "title": "How many squares fit inside? The fast way 🟩",
+  "date": "2026-12-13",
+  "visuals": [
+   "equation",
+   "grid",
+   "rows"
+  ],
+  "theme": "clean",
+  "answer": "30 and 48 (floor: 5 × 6 = 30 tiles; harder: patio 6 × 8 = 48 slabs)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b1e78e74e5641fbccb773d6"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b1e78f24e5641fbccb774ab"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b1e78f474fb13340947cfcc"
+    }
+   }
+  }
+ },
+ {
+  "id": "2026-12-14-mean-average",
+  "title": "Average of 3, 5 and 7? Do it in your head 🎯",
+  "date": "2026-12-14",
+  "visuals": [
+   "bar",
+   "equation",
+   "rows"
+  ],
+  "theme": "neon",
+  "answer": "20 and 5 (10 + 20 + 30 = 60, 60 ÷ 3 = 20; harder: 2 + 4 + 6 + 8 = 20, 20 ÷ 4 = 5)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b1fc3f5b1b8b7edcb54cebf"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b1fc400b1b8b7edcb54d1f9"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b1fc402e7bab4aa597908cf"
+    }
+   }
+  }
+ },
+ {
+  "id": "2026-12-15-sohcahtoa-sin",
+  "title": "3 over 5? You just did trigonometry 📐",
+  "date": "2026-12-15",
+  "visuals": [
+   "equation",
+   "ladder",
+   "rows",
+   "triangle"
+  ],
+  "theme": "chalkboard",
+  "answer": "4/5 and 6 m (sin = opposite ÷ hypotenuse = 4/5; harder: height ÷ 10 = 3/5, so height = 3/5 of 10 m = 6 m)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b21186486da2d3c366721a9"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b21186edb2b2670abc60ec7"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b211871db2b2670abc60eca"
+    }
+   }
+  }
  }
 ]

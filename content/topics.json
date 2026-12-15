@@ -70,7 +70,7 @@
   "step": "Area of a 4 by 5 rectangle?",
   "rule": "Area = rows times columns.",
   "visual": "grid",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "perimeter",
@@ -88,7 +88,7 @@
   "step": "Average of 3, 5 and 7?",
   "rule": "Add them up, divide by how many.",
   "visual": "bar + equation",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "simplify-fractions",
@@ -106,7 +106,7 @@
   "step": "sin θ when opposite is 3 and hypotenuse is 5?",
   "rule": "Sin is opposite over hypotenuse.",
   "visual": "triangle",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "pythagoras-345",

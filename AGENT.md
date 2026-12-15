@@ -19,12 +19,14 @@ does the voice, visuals, captions and sound. A human approves every video before
 8. **One rule sentence** near the end, 5–10 words ("List every outcome, then count the ones you want").
 9. **Name the concept, then make it real.** Right after the answer, say the maths area by name with an on-screen pill
    ("This is called algebra.") and what the idea is called in one or two short lines ("Numbers below zero are called negative numbers."). After the rule, give one everyday example
-   that uses the *same* numbers (weather, money, lifts, sport, shopping…). Never in the opening; no history or famous names.
+   that uses the *same* numbers, and draw it (thermometer, ladder/building, shop, map, lift…), never the same abstract
+   diagram again. Never in the opening; no history or famous names.
 9b. **Two challenges at the end.** First one small twist, still answerable from what is on screen. Rotate the type, continuing from
    the last entry in `content/published.json` (`challenge` field; start at `harder-start` if none):
    `harder-start` (begin somewhere trickier, e.g. below zero) → `missing-number` (work backwards: 1 − ? = −3) →
-   `real-world` (a short story version) → `bigger-jump` (same idea, larger step) → `harder-start` …
-   Set `meta.challenge_type` in the spec. Then "Or try a harder one": one notch more (for equations, use minus).
+   `bigger-jump` (same idea, larger step) → `harder-start` … (plain numbers are fine for this one)
+   Set `meta.challenge_type` in the spec. Then "Or try a harder one": one notch more, as an illustrated real-world find-the-missing-value question
+   (for equations, use minus).
    Ask for the answers in the comments. Put both answers in `meta.answer`, never in the video (no `first_comment`: paid Buffer feature).
 10. **Pace**: `"speed": 0.95`; sentences under 14 words; each scene 3–9 s; 9–11 scenes; total 45 s+ (60 s+ fine).
 11. **Little on-screen text**: at most 2 text elements per scene. The captions already show the words.
@@ -95,6 +97,7 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `steps` | `items` [{`big`, `small`, `at`}] |
 | `triangle` | `opp`, `adj`, `hyp` labels, `angle` "θ", `highlight` ["opp","hyp"], `highlight_at` |
 | `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)", "min(70, 15+7*x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at` |
+| `ladder` | real-world right triangle: `wall` "wall"\|"building", `ratio` (height/length) 0.6, `len`, `height` ("? m" for a question), `angle`, `person` false, `grow_at` (ladder swings up), `highlight` ["len","height"], `highlight_at`; ~600 px tall |
 | `numberline` | `from`, `to`, `step`, `point`, `point_at`, `point_from` (start value; default `from`), `point_dur` 0.5, `label`, `vertical` false (thermometer: `length` 640, `unit` "°", `color`) |
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |
