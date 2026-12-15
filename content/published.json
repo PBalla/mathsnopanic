@@ -189,5 +189,35 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-15-sohcahtoa-sin",
+  "title": "3 over 5? You just did trigonometry 📐",
+  "date": "2026-12-15",
+  "visuals": [
+   "equation",
+   "ladder",
+   "rows",
+   "triangle"
+  ],
+  "theme": "chalkboard",
+  "answer": "4/5 and 6 m (sin = opposite ÷ hypotenuse = 4/5; harder: height ÷ 10 = 3/5, so height = 3/5 of 10 m = 6 m)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b21186486da2d3c366721a9"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b21186edb2b2670abc60ec7"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b211871db2b2670abc60eca"
+    }
+   }
+  }
  }
 ]
