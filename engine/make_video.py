@@ -273,6 +273,7 @@ def height(e):
     if t == "equation": return e.get("size", 96) * (2.0 if has_frac(e["text"]) else 1.25)
     if t == "steps": return len(e["items"]) * 250
     if t == "triangle": return 560
+    if t == "ladder": return 600
     if t == "graph": return 640
     if t == "numberline": return 230
     if t == "cta": return 200
@@ -373,6 +374,56 @@ def draw_el(im, e, T, cy, k):
             td.text((200, 85 if it.get("small") else 110), it["big"], font=F(BLK, 80), fill=COL["white"], anchor="lm")
             if it.get("small"): td.text((202, 160), it["small"], font=F(SB, 40), fill=COL["muted"], anchor="lm")
             paste(im, tile, W / 2, y0 + i * 250 + 110, kk)
+    elif t == "ladder":
+        # real-world right triangle: wall/building on the left, ladder leaning on it, ground below.
+        # keys: wall "wall"|"building", ratio (height/length, default 0.6), len, height, angle labels,
+        #       highlight ["len","height"], highlight_at, grow_at (ladder swings up from the ground), person true
+        r = float(e.get("ratio", 0.6)); th = math.asin(clamp(r, .05, .98))
+        gy = cy + 270; wx = 330; Lp = min(820, 520 / r)                    # ground y, wall face x, ladder length px
+        hl = A.get("highlight_at"); on = hl is not None and T >= hl; hs = set(e.get("highlight", []))
+        top = gy - Lp * math.sin(th); bld = e.get("wall", "wall") == "building"
+        wl = 110 if bld else 170; wtop = (cy - 300) if bld else max(cy - 300, top - 60)
+        d.rectangle([wl, wtop, wx, gy], fill=CARD, outline=COL["white"], width=6)
+        if bld:                                                            # windows
+            for yy in range(int(wtop) + 40, int(gy) - 70, 95):
+                for xx in (wl + 30, wl + 125):
+                    d.rectangle([xx, yy, xx + 60, yy + 55], fill=mix(CARD, COL["yellow"], .55), outline=CARD2, width=3)
+            d.rectangle([wl + 70, gy - 90, wl + 150, gy], fill=CARD2)
+        else:                                                              # bricks
+            for i, yy in enumerate(range(int(gy) - 40, int(wtop), -40)):
+                d.line([(wl, yy), (wx, yy)], fill=CARD2, width=3)
+                for xx in range(wl + (0 if i % 2 else 40), wx, 80): d.line([(xx, yy), (xx, yy + 40)], fill=CARD2, width=3)
+            d.rectangle([wl, wtop, wx, gy], outline=COL["white"], width=6)
+        d.line([(60, gy), (1020, gy)], fill=COL["muted"], width=6)
+        for xx in range(80, 1020, 46): d.line([(xx, gy + 6), (xx - 22, gy + 30)], fill=COL["dim"], width=3)
+        g = A.get("grow_at"); ph = th * (ease((T - g) / 1.1) if g is not None else 1)
+        fx = wx + Lp * math.cos(th); tx, ty = fx - Lp * math.cos(ph), gy - Lp * math.sin(ph)
+        lit = on and "len" in hs; lc = COL["lime"] if lit else COL["yellow"]
+        ux, uy = (tx - fx) / Lp, (ty - gy) / Lp; nx, ny = -uy * 24, ux * 24
+        for sgn in (1, -1): d.line([(fx + sgn * nx, gy + sgn * ny), (tx + sgn * nx, ty + sgn * ny)], fill=lc, width=12 if lit else 9)
+        for k in range(1, int(Lp / 62)):
+            px_, py_ = fx + ux * k * 62, gy + uy * k * 62
+            d.line([(px_ + nx, py_ + ny), (px_ - nx, py_ - ny)], fill=lc, width=6)
+        if e.get("angle") and ph > .05:
+            d.arc([fx - 130, gy - 130, fx + 130, gy + 130], 180, 180 + math.degrees(ph), fill=COL["cyan"], width=6)
+            ctext(d, (fx - 185, gy - 42), e["angle"], F(BLK, 54), COL["cyan"])
+        done = ph >= th - 1e-3
+        if e.get("len") and done:
+            ctext(d, ((fx + tx) / 2 + 95, (gy + ty) / 2 - 40), e["len"], F(BLK, 64), lc, stroke=6)
+        if e.get("height") and done:
+            lit = on and "height" in hs; hc = COL["lime"] if lit else COL["pink"]; ax = wx + 45
+            d.line([(ax, top + 8), (ax, gy - 8)], fill=hc, width=8 if lit else 6)
+            d.polygon([(ax - 18, top + 30), (ax + 18, top + 30), (ax, top + 4)], fill=hc)
+            d.polygon([(ax - 18, gy - 30), (ax + 18, gy - 30), (ax, gy - 4)], fill=hc)
+            ctext(d, (ax + 30, (top + gy) / 2), e["height"], F(BLK, 64), hc, anchor="lm", stroke=6)
+        if e.get("person") and done:                                       # stick figure halfway up
+            k = .55; px_, py_ = fx + ux * Lp * k, gy + uy * Lp * k; pc = COL["white"]
+            hx, hy = px_ + 40, py_ - 150
+            d.ellipse([hx - 26, hy - 26, hx + 26, hy + 26], outline=pc, width=6)
+            d.line([(hx, hy + 26), (px_ + 25, py_ - 40)], fill=pc, width=7)
+            d.line([(px_ + 25, py_ - 40), (px_ - 10, py_ + 5)], fill=pc, width=7)
+            d.line([(px_ + 25, py_ - 40), (px_ + 40, py_ + 8)], fill=pc, width=7)
+            d.line([(hx, hy + 60), (hx - 40, hy + 85)], fill=pc, width=7)
     elif t == "triangle":
         # right angle at bottom-left (B), angle θ at bottom-right (A)
         Bx, By = 230, cy + 210; Ax, Ay = 850, cy + 210; Cx, Cy = 230, cy - 230
