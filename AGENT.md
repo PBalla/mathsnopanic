@@ -88,6 +88,7 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `steps` | `items` [{`big`, `small`, `at`}] |
 | `triangle` | `opp`, `adj`, `hyp` labels, `angle` "θ", `highlight` ["opp","hyp"], `highlight_at` |
 | `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)", "min(70, 15+7*x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at` |
+| `ladder` | real-world right triangle: `wall` "wall"\|"building", `ratio` (height/length) 0.6, `len`, `height` ("? m" for a question), `angle`, `person` false, `grow_at` (ladder swings up), `highlight` ["len","height"], `highlight_at`; ~600 px tall |
 | `numberline` | `from`, `to`, `step`, `point`, `point_at`, `label` |
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |
