@@ -219,5 +219,35 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-16-straight-line-graph",
+  "title": "Where does this line cross? The 1-second trick 📈",
+  "date": "2026-12-16",
+  "visuals": [
+   "equation",
+   "graph",
+   "rows",
+   "taxi"
+  ],
+  "theme": "notebook",
+  "answer": "5 and €4 (crosses at 5, so y = 2x + 5; harder: 3 km × €2 = €6, €10 − €6 = €4 starting fee)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b22622215afc7cfb0abf9ff"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b22622c49a8613af8307c69"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b22622e2991220855a0bffe"
+    }
+   }
+  }
  }
 ]
