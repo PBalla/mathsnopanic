@@ -68,7 +68,7 @@ Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) 
 Elements stack top-to-bottom, centred, in the order listed (or set `"y"`, the centre y in px, 0–1920).
 Common keys: `at` (when it appears), `until` (when it disappears), `anim` (`pop`|`fade`|`slide`|`none`;
 default `pop`), `ding: true` (chime when it appears).
-**Anchors** (for `at`, `until`, `land`, `highlight_at`, `fill_at`, `grow_at`, `point_at`, `draw_at`, `reveal[]`):
+**Anchors** (for `at`, `until`, `land`, `highlight_at`, `fill_at`, `grow_at`, `point_at`, `draw_at`, `drive_at`, `reveal[]`):
 `"w:word"` (when that word is spoken; `"w:word#2"` for its 2nd occurrence), `"l:1"` (when line 1 starts),
 `"end"` (when speech ends and the pause begins), or a number of seconds into the scene. Any of these
 can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actually in that scene's `say`.
@@ -87,8 +87,9 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `equation` | `text` with spaces between tokens: `"1/4 + 1/4 = 1/2"` (a/b → stacked fraction), `"x^2"` (superscript), `size` 96, `highlight_at` |
 | `steps` | `items` [{`big`, `small`, `at`}] |
 | `triangle` | `opp`, `adj`, `hyp` labels, `angle` "θ", `highlight` ["opp","hyp"], `highlight_at` |
-| `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)", "min(70, 15+7*x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at` |
+| `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)", "min(70, 15+7*x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at`, `ticks` [xstep, ystep] (numbers the axes + x/y names) |
 | `ladder` | real-world right triangle: `wall` "wall"\|"building", `ratio` (height/length) 0.6, `len`, `height` ("? m" for a question), `angle`, `person` false, `grow_at` (ladder swings up), `highlight` ["len","height"], `highlight_at`; ~600 px tall |
+| `taxi` | real-world fare: taxi on a road + fare meter. `fare` ("€3", "€?" turns pink), `km` (text under the meter), `meter_label` "FARE", `drive_at` (car rolls in), `highlight_at` (meter turns lime); ~420 px tall |
 | `numberline` | `from`, `to`, `step`, `point`, `point_at`, `label` |
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |
