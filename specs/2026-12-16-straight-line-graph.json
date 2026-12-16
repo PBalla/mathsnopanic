@@ -1,0 +1,390 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "notebook",
+ "meta": {
+  "topic": "straight-line-graph",
+  "title": "Where does this line cross? The 1-second trick 📈",
+  "description": "The number on its own tells you where a straight line crosses. Try both challenges and comment your answers 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "straight line graphs",
+   "y = mx + c",
+   "y-intercept",
+   "algebra",
+   "maths revision"
+  ],
+  "answer": "5 and €4 (crosses at 5, so y = 2x + 5; harder: 3 km × €2 = €6, €10 − €6 = €4 starting fee)",
+  "challenge_type": "missing-number"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Here's a rule. y equals two times x."
+    },
+    {
+     "t": "When x is one, what's y?",
+     "pause": 3.5
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "y = 2x",
+     "size": 110
+    },
+    {
+     "type": "graph",
+     "fn": "2*x",
+     "xrange": [
+      -1,
+      4
+     ],
+     "yrange": [
+      -1,
+      9
+     ],
+     "ticks": [
+      1,
+      2
+     ],
+     "draw_at": "w:two"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Two. Easy."
+    },
+    {
+     "t": "Two times one is two.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "y = 2",
+     "size": 90,
+     "tilt": -2,
+     "ding": true
+    },
+    {
+     "type": "graph",
+     "fn": "2*x",
+     "xrange": [
+      -1,
+      4
+     ],
+     "yrange": [
+      -1,
+      9
+     ],
+     "ticks": [
+      1,
+      2
+     ],
+     "points": [
+      [
+       1,
+       2
+      ]
+     ],
+     "anim": "none",
+     "draw_dur": 0.01
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "One small step. y equals two x, plus one."
+    },
+    {
+     "t": "Where does this line cross the y axis?"
+    },
+    {
+     "t": "Hint: on the y axis, x is zero.",
+     "pause": 4.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "y = 2x + 1",
+     "size": 110
+    },
+    {
+     "type": "graph",
+     "fn": "2*x+1",
+     "xrange": [
+      -1,
+      4
+     ],
+     "yrange": [
+      -1,
+      9
+     ],
+     "ticks": [
+      1,
+      2
+     ],
+     "draw_at": "w:line"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Here's the trick. Put x equals zero."
+    },
+    {
+     "t": "Two times zero is zero."
+    },
+    {
+     "t": "Zero plus one is one."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "HERE'S THE TRICK",
+     "color": "pink",
+     "size": 56
+    },
+    {
+     "type": "rows",
+     "items": [
+      {
+       "label": "x = 0"
+      },
+      {
+       "label": "2 × 0 = 0"
+      },
+      {
+       "label": "0 + 1 = 1"
+      }
+     ],
+     "reveal": [
+      "w:zero",
+      "w:Two",
+      "w:plus"
+     ],
+     "highlight": [
+      2
+     ],
+     "highlight_at": "w:one#2",
+     "dim_others": false
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Now look. The line crosses the y axis at one.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "graph",
+     "fn": "2*x+1",
+     "xrange": [
+      -1,
+      4
+     ],
+     "yrange": [
+      -1,
+      9
+     ],
+     "ticks": [
+      1,
+      2
+     ],
+     "points": [
+      [
+       0,
+       1
+      ]
+     ],
+     "draw_dur": 0.8
+    },
+    {
+     "type": "pill",
+     "text": "CROSSES AT 1",
+     "size": 80,
+     "ding": true,
+     "at": "w:one"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "And one is the number on its own."
+    },
+    {
+     "t": "This is called a straight-line graph.",
+     "pause": 0.4
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "y = 2x + 1",
+     "size": 120,
+     "highlight_at": "w:own"
+    },
+    {
+     "type": "pill",
+     "text": "STRAIGHT-LINE GRAPH",
+     "size": 80,
+     "ding": true,
+     "at": "w:straight-line"
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "The rule. The number on its own is where it crosses.",
+     "pause": 0.5
+    }
+   ],
+   "show": [
+    {
+     "type": "title",
+     "text": "NUMBER ON ITS OWN",
+     "size": 90,
+     "at": "w:number"
+    },
+    {
+     "type": "title",
+     "text": "= WHERE IT CROSSES",
+     "size": 84,
+     "color": "lime",
+     "at": "w:crosses"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "say": [
+    {
+     "t": "A taxi costs three euro to get in."
+    },
+    {
+     "t": "Then two euro for every kilometre."
+    },
+    {
+     "t": "At zero kilometres, the meter says three euro. That's where its line crosses."
+    }
+   ],
+   "show": [
+    {
+     "type": "taxi",
+     "fare": "€3",
+     "km": "0 km",
+     "drive_at": "l:0",
+     "highlight_at": "w:meter"
+    },
+    {
+     "type": "equation",
+     "text": "cost = 2 × km + 3",
+     "size": 84,
+     "at": "w:Then"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. A line crosses the y axis at five."
+    },
+    {
+     "t": "y equals two x, plus what?"
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "YOUR TURN",
+     "color": "pink"
+    },
+    {
+     "type": "title",
+     "text": "CROSSES AT 5",
+     "size": 100,
+     "at": "w:five"
+    },
+    {
+     "type": "equation",
+     "text": "y = 2x + ?",
+     "size": 120,
+     "color": "pink",
+     "at": "w:plus"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one."
+    },
+    {
+     "t": "A taxi charges two euro a kilometre, plus a starting fee."
+    },
+    {
+     "t": "Three kilometres costs ten euro."
+    },
+    {
+     "t": "What's the starting fee?"
+    },
+    {
+     "t": "Put both answers in the comments.",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "€2 PER KM + FEE?",
+     "color": "pink",
+     "size": 64,
+     "at": "w:charges",
+     "y": 300
+    },
+    {
+     "type": "taxi",
+     "fare": "€10",
+     "km": "3 km",
+     "drive_at": "w:taxi",
+     "highlight_at": "w:ten",
+     "y": 700
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:4",
+     "y": 1210
+    }
+   ]
+  }
+ ]
+}
