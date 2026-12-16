@@ -275,6 +275,7 @@ def height(e):
     if t == "triangle": return 560
     if t == "ladder": return 600
     if t == "graph": return 640
+    if t == "taxi": return 420
     if t == "numberline": return e.get("length", 640) + 220 if e.get("vertical") else 230
     if t == "cta": return 200
     if t == "spacer": return e.get("h", 40)
@@ -456,7 +457,46 @@ def draw_el(im, e, T, cy, k):
         if len(pts) > 1: d.line(pts, fill=C(e.get("color"), "cyan"), width=10, joint="curve")
         for p in e.get("points", []):
             if prog >= 1: q = px(*p); d.ellipse([q[0] - 16, q[1] - 16, q[0] + 16, q[1] + 16], fill=COL["pink"])
-        if e.get("label"): ctext(d, (L + 10, Tt + 40), e["label"], F(BLK, 52), C(e.get("color"), "cyan"), anchor="lm")
+        if e.get("ticks"):                                                  # [xstep, ystep]: number the axes
+            xs, ys = e["ticks"]; fx0, fy0 = px(0, 0)
+            ax_y = fy0 if y0r < 0 < y1r else B; ax_x = fx0 if x0r < 0 < x1r else L
+            v = math.ceil(x0r / xs) * xs
+            while v <= x1r + 1e-9:
+                if abs(v) > 1e-9: q = px(v, 0); d.line([(q[0], ax_y - 10), (q[0], ax_y + 10)], fill=COL["muted"], width=4); ctext(d, (q[0], ax_y + 40), f"{v:g}", F(BD, 42), COL["muted"])
+                v += xs
+            v = math.ceil(y0r / ys) * ys
+            while v <= y1r + 1e-9:
+                if abs(v) > 1e-9: q = px(0, v); d.line([(ax_x - 10, q[1]), (ax_x + 10, q[1])], fill=COL["muted"], width=4); ctext(d, (ax_x - 22, q[1]), f"{v:g}", F(BD, 42), COL["muted"], anchor="rm")
+                v += ys
+            if e.get("axis_names", True):
+                ctext(d, (R + 4, ax_y - 34), "x", F(BLK, 44), COL["muted"]); ctext(d, (ax_x + 34, Tt + 6), "y", F(BLK, 44), COL["muted"])
+        if e.get("label"): ctext(d, (R - 10, Tt + 40), e["label"], F(BLK, 52), C(e.get("color"), "cyan"), anchor="rm") if e.get("ticks") else ctext(d, (L + 10, Tt + 40), e["label"], F(BLK, 52), C(e.get("color"), "cyan"), anchor="lm")
+    elif t == "taxi":
+        # real-world fare: a taxi on a road with a fare meter. keys: fare ("€3" / "€?"), km (text under the meter),
+        #   meter_label ("FARE"), drive_at (car rolls in from the left), highlight_at (meter turns lime; pink if fare has "?")
+        g = A.get("drive_at"); kk = ease((T - g) / 1.4) if g is not None else 1
+        ry = cy + 150; carx = 330 - (1 - kk) * 420                      # road y, car centre x
+        d.line([(40, ry + 62), (1040, ry + 62)], fill=COL["muted"], width=6)
+        off = (T * 260 if g is not None and 0 < T - g < 1.4 else 0) % 120
+        for xx in range(40 - int(off), 1040, 120): d.line([(xx, ry + 100), (xx + 60, ry + 100)], fill=COL["dim"], width=6)
+        yc = COL["yellow"]; ink = COL["white"]
+        d.rounded_rectangle([carx - 200, ry - 95, carx + 200, ry + 15], 34, fill=yc, outline=ink, width=6)
+        d.polygon([(carx - 120, ry - 95), (carx - 75, ry - 175), (carx + 85, ry - 175), (carx + 135, ry - 95)], fill=yc, outline=ink)
+        d.line([(carx - 120, ry - 95), (carx - 75, ry - 175), (carx + 85, ry - 175), (carx + 135, ry - 95)], fill=ink, width=6)
+        d.polygon([(carx - 106, ry - 103), (carx - 70, ry - 165), (carx - 8, ry - 165), (carx - 8, ry - 103)], fill=CARD2, outline=ink)
+        d.polygon([(carx + 8, ry - 103), (carx + 8, ry - 165), (carx + 80, ry - 165), (carx + 120, ry - 103)], fill=CARD2, outline=ink)
+        d.rounded_rectangle([carx - 55, ry - 222, carx + 65, ry - 177], 10, fill=CARD, outline=ink, width=4)
+        ctext(d, (carx + 5, ry - 199), "TAXI", F(BLK, 34), ink)
+        d.rectangle([carx - 200, ry - 55, carx + 200, ry - 38], fill=ink)
+        for wx_ in (carx - 115, carx + 115):
+            d.ellipse([wx_ - 50, ry - 35, wx_ + 50, ry + 65], fill=ink); d.ellipse([wx_ - 20, ry - 5, wx_ + 20, ry + 35], fill=CARD2)
+        mx0, mx1, my0, my1 = 620, 1000, cy - 200, cy - 10
+        hl = A.get("highlight_at"); on = hl is not None and T >= hl; q = "?" in str(e.get("fare", ""))
+        mc = COL["pink"] if q else (COL["lime"] if on else COL["white"])
+        d.rounded_rectangle([mx0, my0, mx1, my1], 30, fill=CARD, outline=mc, width=8 if on or q else 5)
+        ctext(d, ((mx0 + mx1) / 2, my0 + 38), e.get("meter_label", "FARE"), F(BD, 34), COL["muted"])
+        ctext(d, ((mx0 + mx1) / 2, my0 + 118), str(e.get("fare", "")), F(BLK, 96), mc)
+        if e.get("km"): ctext(d, ((mx0 + mx1) / 2, my1 + 50), e["km"], F(BLK, 52), COL["cyan"])
     elif t == "numberline" and e.get("vertical"):          # upright line, drawn as a thermometer (positive at the top)
         a, b = e.get("from", 0), e.get("to", 10); st = e.get("step", 1); L = e.get("length", 640)
         y0, y1 = cy + L / 2 - 60, cy - L / 2 - 60; xc = W / 2 - 40; unit = e.get("unit", "")
@@ -498,7 +538,7 @@ def prepare(spec, tl):
         for e in els:
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
-            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at"):
+            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
