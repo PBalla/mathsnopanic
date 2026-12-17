@@ -276,6 +276,7 @@ def height(e):
     if t == "ladder": return 600
     if t == "graph": return 640
     if t == "taxi": return 420
+    if t == "share": return 520
     if t == "numberline": return e.get("length", 640) + 220 if e.get("vertical") else 230
     if t == "cta": return 200
     if t == "spacer": return e.get("h", 40)
@@ -497,6 +498,45 @@ def draw_el(im, e, T, cy, k):
         ctext(d, ((mx0 + mx1) / 2, my0 + 38), e.get("meter_label", "FARE"), F(BD, 34), COL["muted"])
         ctext(d, ((mx0 + mx1) / 2, my0 + 118), str(e.get("fare", "")), F(BLK, 96), mc)
         if e.get("km"): ctext(d, ((mx0 + mx1) / 2, my1 + 50), e["km"], F(BLK, 52), COL["cyan"])
+    elif t == "share":
+        # real-world sharing: items (sweets or € coins) dealt into named bags, round-robin by ratio parts.
+        # keys: counts [4, 8], parts [1, 2] (deal order; default equal), names ["Sam", "Ali"], item "sweet"|"coin",
+        #   deal_at (dealing starts), deal_dur 1.6, totals (text under each bag; default the count; "?" turns pink and
+        #   hides that bag's items), highlight_at (bags turn lime)
+        counts = e["counts"]; k = len(counts); parts = e.get("parts", [1] * k); names = e.get("names", [""] * k)
+        totals = e.get("totals", [str(c) for c in counts]); item = e.get("item", "sweet")
+        order, left = [], list(counts)
+        while any(left):
+            for i in range(k):
+                for _ in range(parts[i]):
+                    if left[i] > 0: order.append(i); left[i] -= 1
+        g = A.get("deal_at"); dur = e.get("deal_dur", 1.6); N = max(1, len(order))
+        hl = A.get("highlight_at"); on = hl is not None and T >= hl
+        bw = min(440, 900 / k - 40); top, bot = cy - 170, cy + 150; seen = [0] * k
+        pal = [COL["pink"], COL["yellow"], COL["cyan"], COL["lime"]]
+        for i in range(k):
+            bx = W / 2 + (i - (k - 1) / 2) * (bw + 50); q = "?" in str(totals[i])
+            bc = COL["pink"] if q else (COL["lime"] if on else COL["white"])
+            ctext(d, (bx, top - 50), names[i], F(BLK, 56), COL["white"])
+            d.rounded_rectangle([bx - bw / 2, top, bx + bw / 2, bot], 40, fill=CARD, outline=bc, width=8 if on or q else 5)
+            d.line([(bx - bw / 2 + 30, top + 26), (bx + bw / 2 - 30, top + 26)], fill=CARD2, width=6)
+            if q: ctext(d, (bx, (top + bot) / 2), "?", F(BLK, 170), COL["pink"])
+            ctext(d, (bx, bot + 62), str(totals[i]), F(BLK, 76), bc)
+        for j, i in enumerate(order):
+            if "?" in str(totals[i]): continue
+            tj = g + dur * j / N if g is not None else at; kk = back((T - tj) / .25)
+            n_i = seen[i]; seen[i] += 1
+            if kk <= 0: continue
+            cols = 4 if counts[i] > 6 else 3; r_, c_ = divmod(n_i, cols); rows_ = math.ceil(counts[i] / cols)
+            bx = W / 2 + (i - (k - 1) / 2) * (bw + 50); sp = min(90, (bw - 40) / cols)
+            x = bx + (c_ - (cols - 1) / 2) * sp; y = (top + bot) / 2 + 14 + (r_ - (rows_ - 1) / 2) * 76
+            rr = 24 * kk
+            if item == "coin": paste(im, coin_tile("€", 32, GOLD), x, y, kk)
+            else:
+                cl = pal[(n_i + i) % 4]
+                d.polygon([(x - rr, y), (x - rr * 1.7, y - rr * .6), (x - rr * 1.7, y + rr * .6)], fill=cl)
+                d.polygon([(x + rr, y), (x + rr * 1.7, y - rr * .6), (x + rr * 1.7, y + rr * .6)], fill=cl)
+                d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=cl, outline=COL["white"], width=3)
     elif t == "numberline" and e.get("vertical"):          # upright line, drawn as a thermometer (positive at the top)
         a, b = e.get("from", 0), e.get("to", 10); st = e.get("step", 1); L = e.get("length", 640)
         y0, y1 = cy + L / 2 - 60, cy - L / 2 - 60; xc = W / 2 - 40; unit = e.get("unit", "")
@@ -538,7 +578,7 @@ def prepare(spec, tl):
         for e in els:
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
-            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at"):
+            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
