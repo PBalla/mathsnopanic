@@ -249,5 +249,35 @@
     }
    }
   }
+ },
+ {
+  "id": "2026-12-17-ratio-sharing",
+  "title": "Share 12 sweets 1 to 2? The 3-step trick 🍬",
+  "date": "2026-12-17",
+  "visuals": [
+   "bar",
+   "equation",
+   "rows",
+   "share"
+  ],
+  "theme": "pop",
+  "answer": "€6 and €12; harder: 16 sweets (12 ÷ 3 = 4 per part, so Sam gets 4, and 4 + 12 = 16)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b23be0ce1fca623e6b899a3"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b23be17e1fca623e6b89ebe"
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b23be1dc4a09de3c85aca27"
+    }
+   }
+  }
  }
 ]
