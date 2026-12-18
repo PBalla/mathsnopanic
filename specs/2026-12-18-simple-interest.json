@@ -1,0 +1,76 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "clean",
+ "meta": {
+  "topic": "simple-interest",
+  "title": "€100 in the bank for 3 years: how much do you get? 💶",
+  "description": "Simple interest is the same amount every year. Try both challenges and comment your answers 👇",
+  "tags": ["GCSE maths", "GCSE Foundation", "Junior Cycle maths", "Leaving Cert Ordinary Level", "simple interest", "interest", "financial maths", "money maths", "maths revision"],
+  "answer": "€50 (€10 a year × 5 years); harder: 3 years (10% of €200 = €20 a year; €260 − €200 = €60; €60 ÷ €20 = 3)",
+  "challenge_type": "bigger-jump"
+ },
+ "scenes": [
+  {"id": "hook", "timer": true,
+   "say": [{"t": "You save one hundred euro."}, {"t": "The bank adds ten percent each year."}, {"t": "How much does it add after one year?", "pause": 3.5}],
+   "show": [
+    {"type": "pill", "text": "10% A YEAR", "color": "pink", "size": 70},
+    {"type": "savings", "label": "SAVINGS", "start": "€100", "years": ["?"]}
+   ]},
+  {"id": "win",
+   "say": [{"t": "Ten euro. Nice."}, {"t": "Ten percent of a hundred is ten.", "pause": 0.6}],
+   "show": [
+    {"type": "savings", "label": "SAVINGS", "start": "€100", "years": ["+€10"], "drop_at": "w:Ten", "drop_dur": 0.4},
+    {"type": "pill", "text": "+€10", "size": 80, "ding": true, "at": "w:Nice"}
+   ]},
+  {"id": "step", "timer": true,
+   "say": [{"t": "One small step. Leave it for three years."}, {"t": "The bank adds ten euro every year."}, {"t": "How much interest in total?", "pause": 4.0}],
+   "show": [
+    {"type": "pill", "text": "3 YEARS", "color": "pink", "size": 70},
+    {"type": "savings", "label": "SAVINGS", "start": "€100", "years": ["?", "?", "?"], "total": "€?", "at": "w:three"}
+   ]},
+  {"id": "trick",
+   "say": [{"t": "Here's the trick. It's the same every year."}, {"t": "Ten euro, then ten, then ten again."}],
+   "show": [
+    {"type": "pill", "text": "HERE'S THE TRICK", "color": "pink", "size": 56},
+    {"type": "rows", "items": [{"label": "Year 1:  + €10"}, {"label": "Year 2:  + €10"}, {"label": "Year 3:  + €10"}],
+     "reveal": ["w:Ten", "w:then", "w:again"], "dim_others": false}
+   ]},
+  {"id": "show",
+   "say": [{"t": "Ten, three times, is thirty euro.", "pause": 0.8}],
+   "show": [
+    {"type": "bar", "parts": [{"v": 10, "color": "cyan", "text": "€10", "label": "Year 1"}, {"v": 10, "color": "yellow", "text": "€10", "label": "Year 2"}, {"v": 10, "color": "lime", "text": "€10", "label": "Year 3"}], "grow_at": "w:Ten"},
+    {"type": "equation", "text": "€10 × 3 = €30", "size": 100, "at": "w:thirty", "highlight_at": "w:thirty"}
+   ]},
+  {"id": "answer",
+   "say": [{"t": "Thirty euro of interest."}, {"t": "So you have one hundred and thirty euro."}, {"t": "This is called simple interest.", "pause": 0.5}],
+   "show": [
+    {"type": "savings", "label": "SAVINGS", "start": "€100", "years": ["+€10", "+€10", "+€10"], "total": "€130", "drop_at": 0.1, "drop_dur": 1.2, "highlight_at": "w:hundred"},
+    {"type": "pill", "text": "SIMPLE INTEREST", "size": 72, "ding": true, "at": "w:simple"}
+   ]},
+  {"id": "rule",
+   "say": [{"t": "The rule. Simple interest is the same amount every year.", "pause": 0.6}],
+   "show": [
+    {"type": "title", "text": "SAME AMOUNT", "size": 100, "at": "w:same"},
+    {"type": "title", "text": "EVERY YEAR", "size": 100, "color": "lime", "at": "w:every"}
+   ]},
+  {"id": "world",
+   "say": [{"t": "It works for loans too."}, {"t": "Borrow a hundred euro for a bike, at ten percent."}, {"t": "You owe ten euro more each year."}, {"t": "After three years, you pay back a hundred and thirty."}],
+   "show": [
+    {"type": "savings", "kind": "bike", "label": "LOAN", "start": "€100", "years": ["+€10", "+€10", "+€10"], "total": "pay back €130", "drop_at": "w:owe", "drop_dur": 1.5, "highlight_at": "w:back"}
+   ]},
+  {"id": "challenge",
+   "say": [{"t": "Your turn. One hundred euro, ten percent, for five years."}, {"t": "How much interest altogether?"}],
+   "show": [
+    {"type": "pill", "text": "YOUR TURN", "color": "pink"},
+    {"type": "savings", "label": "SAVINGS", "start": "€100", "years": ["+€10", "+€10", "+€10", "+€10", "+€10"], "total": "interest: €?", "drop_at": "w:five", "drop_dur": 1.2}
+   ]},
+  {"id": "harder",
+   "say": [{"t": "Or try a harder one."}, {"t": "You borrow two hundred euro for a bike, at ten percent."}, {"t": "You pay back two hundred and sixty."}, {"t": "How many years did it take?"}, {"t": "Put both answers in the comments.", "pause": 2.2}],
+   "show": [
+    {"type": "pill", "text": "10% A YEAR", "color": "pink", "size": 64, "at": "w:bike", "y": 300},
+    {"type": "savings", "kind": "bike", "label": "LOAN", "start": "€200", "years": [], "note": "? years", "total": "pay back €260", "y": 720},
+    {"type": "cta", "text": "COMMENT BOTH ANSWERS", "at": "l:4", "y": 1210}
+   ]}
+ ]
+}
