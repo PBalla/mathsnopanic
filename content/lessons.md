@@ -1,4 +1,5 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Don't re-post videos that missed YouTube (Buffer's 1-Short-per-24 h limit); leave them on Instagram/TikTok only (Prav, 2026-12-18).
 - Make the everyday example and the harder challenge real-world AND illustrated (ladder/building, shop, map, lift…), never the same abstract diagram again; easy challenge can stay plain numbers, harder one = a real-world find-the-missing-value question. Use or add engine elements (e.g. `ladder`) to draw it (Prav, 2026-12-15).
 - Say the maths area by name right after the answer ("This is called algebra."), with an on-screen pill (Prav, 2026-12-12).
 - End with 2 challenges: the usual one, then "Or try a harder one" with one notch more (for equations, use minus). Put both answers in meta.answer (Prav, 2026-12-12).
