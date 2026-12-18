@@ -277,6 +277,7 @@ def height(e):
     if t == "graph": return 640
     if t == "taxi": return 420
     if t == "share": return 520
+    if t == "savings": return 520
     if t == "numberline": return e.get("length", 640) + 220 if e.get("vertical") else 230
     if t == "cta": return 200
     if t == "spacer": return e.get("h", 40)
@@ -537,6 +538,59 @@ def draw_el(im, e, T, cy, k):
                 d.polygon([(x - rr, y), (x - rr * 1.7, y - rr * .6), (x - rr * 1.7, y + rr * .6)], fill=cl)
                 d.polygon([(x + rr, y), (x + rr * 1.7, y - rr * .6), (x + rr * 1.7, y + rr * .6)], fill=cl)
                 d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=cl, outline=COL["white"], width=3)
+    elif t == "savings":
+        # real-world money over time: a piggy bank (savings) or a bike (loan) on the left, one coin per year on the right.
+        # keys: kind "piggy"|"bike", start (text on the piggy / price tag on the bike), years ["+€10", ...] (label per
+        #   year; "?" turns that year pink and hides its coin), label (small text above, e.g. "SAVINGS"), total (text
+        #   under the object; "?" turns pink), note (big pink text on the right when years is empty, e.g. "? years"), drop_at (coins drop in year by year), drop_dur 1.5, highlight_at (total lime)
+        years = e.get("years", []); n = max(1, len(years)); kind = e.get("kind", "piggy")
+        hl = A.get("highlight_at"); on = hl is not None and T >= hl
+        ox, oy = 290, cy - 40; ink = COL["white"]
+        if e.get("label"): ctext(d, (ox, cy - 235), e["label"], F(BD, 38), COL["muted"])
+        if kind == "bike":
+            bc = COL["cyan"]; rh, fh = (ox - 125, oy + 55), (ox + 125, oy + 55); ped = (ox - 10, oy + 55)
+            seat, post = (ox - 55, oy - 55), (ox + 85, oy - 60)
+            for h_ in (rh, fh):
+                d.ellipse([h_[0] - 82, h_[1] - 82, h_[0] + 82, h_[1] + 82], outline=ink, width=10)
+                d.ellipse([h_[0] - 8, h_[1] - 8, h_[0] + 8, h_[1] + 8], fill=ink)
+            for a_, b_ in ((rh, seat), (seat, ped), (ped, rh), (seat, post), (post, ped), (post, fh)): d.line([a_, b_], fill=bc, width=12)
+            d.rounded_rectangle([seat[0] - 40, seat[1] - 26, seat[0] + 34, seat[1] - 8], 9, fill=ink)
+            d.line([(post[0], post[1]), (post[0] + 12, post[1] - 38)], fill=bc, width=10)
+            d.line([(post[0] - 10, post[1] - 40), (post[0] + 48, post[1] - 40)], fill=ink, width=10)
+            d.ellipse([ped[0] - 18, ped[1] - 18, ped[0] + 18, ped[1] + 18], outline=ink, width=6)
+            if e.get("start"):                                              # price tag
+                tf = F(BLK, 60); tw = d.textlength(str(e["start"]), font=tf) + 60; ty = cy - 170
+                d.rounded_rectangle([ox - tw / 2, ty - 42, ox + tw / 2, ty + 42], 20, fill=CARD, outline=COL["yellow"], width=5)
+                ctext(d, (ox, ty + 2), str(e["start"]), tf, COL["yellow"])
+        else:
+            body = mix(CARD, COL["pink"], .55); bx0, bx1, by0, by1 = ox - 165, ox + 140, oy - 115, oy + 105
+            for lx in (ox - 110, ox - 40, ox + 30, ox + 90):
+                d.rounded_rectangle([lx - 22, by1 - 40, lx + 22, by1 + 40], 12, fill=body, outline=ink, width=5)
+            d.arc([bx0 - 55, oy - 45, bx0 + 5, oy + 15], 90, 400, fill=ink, width=6)            # tail
+            d.polygon([(ox + 40, by0 + 22), (ox + 70, by0 - 48), (ox + 110, by0 + 30)], fill=body, outline=ink)
+            d.ellipse([bx0, by0, bx1, by1], fill=body, outline=ink, width=6)
+            d.ellipse([bx1 - 30, oy - 40, bx1 + 45, oy + 40], fill=mix(body, COL["pink"], .4), outline=ink, width=6)  # snout
+            for ny_ in (oy - 14, oy + 14): d.ellipse([bx1 + 2, ny_ - 7, bx1 + 16, ny_ + 7], fill=ink)
+            d.ellipse([ox + 72, oy - 62, ox + 90, oy - 44], fill=ink)                      # eye
+            d.rounded_rectangle([ox - 70, by0 + 14, ox + 10, by0 + 28], 7, fill=DARK if sum(body) > 380 else ink)  # slot
+            if e.get("start"): ctext(d, (ox - 25, oy + 18), str(e["start"]), F(BLK, 64), ink_on(body))
+        if e.get("total") is not None:
+            q = "?" in str(e["total"]); tc = COL["pink"] if q else (COL["lime"] if on else ink)
+            tf = F(BLK, 84); tx_ = max(ox, d.textlength(str(e["total"]), font=tf) / 2 + 70)    # keep long totals on screen
+            ctext(d, (tx_, cy + 205), str(e["total"]), tf, tc)
+        x0, x1 = 560, 1030; sp = min(150, (x1 - x0) / n); fs = 40 if n <= 3 else 32; r_ = 50 if n <= 3 else 40
+        g = A.get("drop_at"); dur = e.get("drop_dur", 1.5)
+        if years: d.polygon([(500, cy - 20), (535, cy - 42), (535, cy + 2)], fill=COL["muted"]); d.line([(530, cy - 20), (552, cy - 20)], fill=COL["muted"], width=6)
+        elif e.get("note"): ctext(d, (790, cy - 20), str(e["note"]), F(BLK, 84), COL["pink"])   # e.g. "? years"
+        for j, lab in enumerate(years):
+            x = x0 + sp * (j + .5); q = "?" in str(lab); lc = COL["pink"] if q else COL["lime"]
+            ctext(d, (x, cy + 75), f"Year {j + 1}", F(BD, fs - 6), COL["muted"])
+            d.ellipse([x - r_, cy - 20 - r_, x + r_, cy - 20 + r_], outline=CARD2, width=4)
+            if q:
+                ctext(d, (x, cy - 20), "?", F(BLK, int(r_ * 1.3)), COL["pink"]); ctext(d, (x, cy - 110), "?", F(BLK, fs), lc); continue
+            tj = g + dur * j / n if g is not None else at; kk = ease((T - tj) / .35)
+            if kk <= 0: continue
+            paste(im, coin_tile("€", r_, GOLD), x, cy - 20 - 260 * (1 - kk)); ctext(d, (x, cy - 110), str(lab), F(BLK, fs), lc)
     elif t == "numberline" and e.get("vertical"):          # upright line, drawn as a thermometer (positive at the top)
         a, b = e.get("from", 0), e.get("to", 10); st = e.get("step", 1); L = e.get("length", 640)
         y0, y1 = cy + L / 2 - 60, cy - L / 2 - 60; xc = W / 2 - 40; unit = e.get("unit", "")
@@ -578,7 +632,7 @@ def prepare(spec, tl):
         for e in els:
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
-            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at"):
+            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
@@ -706,6 +760,10 @@ def sfx_mix(spec, tl, out):
                 if key in e["_t"]: ev.append((e["_t"][key], ding if e.get("ding_on_highlight", True) else pop, .6))
             for r in e["_t"].get("reveal", []): ev.append((r, pop, .55))
             for r in e["_t"].get("steps", []): ev.append((r, pop, .5))
+            if e["type"] == "savings" and "drop_at" in e["_t"]:
+                ys = e.get("years", [])
+                for j, lab in enumerate(ys):
+                    if "?" not in str(lab): ev.append((e["_t"]["drop_at"] + e.get("drop_dur", 1.5) * j / max(1, len(ys)) + .3, pop, .5))
             if e["type"] == "dice" and e.get("roll", True):
                 for i in range(len(e["faces"])): ev.append((e["_at"] + .6 + .3 * i, clack, .7))
         if "_timer" in sc:
