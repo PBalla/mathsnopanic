@@ -90,7 +90,7 @@ def when():
     if slot <= now + datetime.timedelta(minutes=10): return "shareNow", None
     return "customScheduled", slot.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
-YT_GAP = datetime.timedelta(minutes=int(os.environ.get("YT_GAP_MIN", "1450") or 0))
+YT_GAP = datetime.timedelta(minutes=int(os.environ.get("YT_GAP_MIN") or 1450))   # unset or empty repo variable -> default; "0" disables
 PUBLISHED = os.environ.get("PUBLISHED_JSON", "content/published.json")
 
 def iso(t): return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
