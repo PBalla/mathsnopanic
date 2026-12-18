@@ -241,14 +241,16 @@
    "youtube": {
     "post": {
      "id": "6b22622c49a8613af8307c69"
-    }
+    },
+    "error": "Buffer: daily publishing limit reached (Free plan = 1 YouTube Short per rolling 24 h)"
    },
    "instagram": {
     "post": {
      "id": "6b22622e2991220855a0bffe"
     }
    }
-  }
+  },
+  "youtube_at": "2026-12-16T10:04:40.000Z"
  },
  {
   "id": "2026-12-17-ratio-sharing",
@@ -278,7 +280,8 @@
      "id": "6b23be1dc4a09de3c85aca27"
     }
    }
-  }
+  },
+  "youtube_at": "2026-12-17T10:49:11.000Z"
  },
  {
   "id": "2026-12-18-simple-interest",
@@ -301,13 +304,15 @@
    "youtube": {
     "post": {
      "id": "6b2509d4d38ef6b539327eb1"
-    }
+    },
+    "error": "Buffer: daily publishing limit reached (Free plan = 1 YouTube Short per rolling 24 h)"
    },
    "instagram": {
     "post": {
      "id": "6b2509d547b7af460678d891"
     }
    }
-  }
+  },
+  "youtube_at": "2026-12-18T10:24:32.000Z"
  }
 ]
