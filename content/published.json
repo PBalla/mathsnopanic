@@ -239,16 +239,16 @@
     }
    },
    "youtube": {
-    "post": {
-     "id": "6b22622c49a8613af8307c69"
-    }
+    "message": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.",
+    "mode": "shareNow"
    },
    "instagram": {
     "post": {
      "id": "6b22622e2991220855a0bffe"
     }
    }
-  }
+  },
+  "youtube_at": "2026-12-18T11:37:49.000Z"
  },
  {
   "id": "2026-12-17-ratio-sharing",
@@ -278,6 +278,39 @@
      "id": "6b23be1dc4a09de3c85aca27"
     }
    }
-  }
+  },
+  "youtube_at": "2026-12-17T10:49:11.000Z"
+ },
+ {
+  "id": "2026-12-18-simple-interest",
+  "title": "€100 in the bank for 3 years: how much do you get? 💶",
+  "date": "2026-12-18",
+  "visuals": [
+   "bar",
+   "equation",
+   "rows",
+   "savings"
+  ],
+  "theme": "clean",
+  "answer": "€50 (€10 a year × 5 years); harder: 3 years (10% of €200 = €20 a year; €260 − €200 = €60; €60 ÷ €20 = 3)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b2509caca3630c14d775d46"
+    }
+   },
+   "youtube": {
+    "post": {
+     "id": "6b2509d4d38ef6b539327eb1"
+    },
+    "error": "Buffer: daily publishing limit reached (Free plan = 1 YouTube Short per rolling 24 h)"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b2509d547b7af460678d891"
+    }
+   }
+  },
+  "youtube_at": "2026-12-18T10:24:32.000Z"
  }
 ]
