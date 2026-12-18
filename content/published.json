@@ -239,10 +239,8 @@
     }
    },
    "youtube": {
-    "post": {
-     "id": "6b22622c49a8613af8307c69"
-    },
-    "error": "Buffer: daily publishing limit reached (Free plan = 1 YouTube Short per rolling 24 h)"
+    "message": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.",
+    "mode": "shareNow"
    },
    "instagram": {
     "post": {
@@ -250,7 +248,7 @@
     }
    }
   },
-  "youtube_at": "2026-12-16T10:04:40.000Z"
+  "youtube_at": "2026-12-18T11:37:49.000Z"
  },
  {
   "id": "2026-12-17-ratio-sharing",
