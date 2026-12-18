@@ -11,7 +11,8 @@ log = json.load(open("content/published.json"))
 entry = next((e for e in log if e["id"] == d["id"]), None)
 if entry is None:
     entry = {"id": d["id"], "title": d["title"], "date": datetime.date.today().isoformat(),
-             "visuals": sorted(set(main_visuals)), "theme": spec.get("theme", "neon"), "answer": d.get("answer", ""), "result": {}}
+             "visuals": sorted(set(main_visuals)), "theme": spec.get("theme", "neon"), "answer": d.get("answer", ""),
+             "challenge": spec.get("meta", {}).get("challenge_type", ""), "result": {}}
     log.append(entry)
 entry.setdefault("result", {}).update(res.get("results", {}))
 if res.get("youtube_at"): entry["youtube_at"] = res["youtube_at"]
