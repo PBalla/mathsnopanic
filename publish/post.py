@@ -90,7 +90,7 @@ def when():
     if slot <= now + datetime.timedelta(minutes=10): return "shareNow", None
     return "customScheduled", slot.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
-YT_GAP = datetime.timedelta(minutes=int(os.environ.get("YT_GAP_MIN", "1450") or 0))
+YT_GAP = datetime.timedelta(minutes=int(os.environ.get("YT_GAP_MIN") or 1450))   # unset/empty -> 24h10m; "0" disables
 PUBLISHED = os.environ.get("PUBLISHED_JSON", "content/published.json")
 
 def iso(t): return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
@@ -182,7 +182,7 @@ def main():
     for c in targets:
         svc = c["service"].lower(); m, du = mode, due
         if svc == "youtube":
-            m, du, t = youtube_when(mode, due); due_by["youtube_at"] = iso(t)
+            m, du, t = youtube_when(mode, due)
             if du: print(f"youtube: Buffer Free allows 1 Short per rolling 24 h -> scheduled for {du} (UTC)")
         inp = {"channelId": c["id"], "text": texts[svc], "schedulingType": "automatic", "mode": m,
                "assets": [{"video": {"id": aid}}], "metadata": {svc: meta[svc]}}
@@ -195,6 +195,7 @@ def main():
         if du: res["dueAt"] = du
         print(svc, "->", res); results[svc] = res
         if not res.get("post"): failed.append(svc)
+        elif svc == "youtube": due_by["youtube_at"] = iso(t)     # only a post Buffer accepted counts toward its limit
     # Buffer accepts a post first and publishes it a little later: wait for the real outcome of immediate posts
     pending = {s_: r["post"]["id"] for s_, r in results.items() if r.get("post") and r["mode"] == "shareNow"}
     for _ in range(int(os.environ.get("STATUS_WAIT_POLLS", "24"))):          # up to ~6 min
