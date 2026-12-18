@@ -142,7 +142,7 @@
   "step": "Same for 3 years, simple interest?",
   "rule": "Simple interest is the same amount every year.",
   "visual": "bar",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "compound-interest",
