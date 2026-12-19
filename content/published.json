@@ -312,5 +312,44 @@
    }
   },
   "youtube_at": "2026-12-18T10:24:32.000Z"
+ },
+ {
+  "id": "2026-12-19-speed-distance-time",
+  "title": "60 km in 2 hours: how fast is the car going? 🚗",
+  "date": "2026-12-19",
+  "visuals": [
+   "bar",
+   "bignum",
+   "equation",
+   "numberline",
+   "rows",
+   "taxi"
+  ],
+  "theme": "neon",
+  "answer": "60 km/h (120 km ÷ 2 hours); harder: 120 km (40 km each hour × 3 hours)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b267387d0c4ec9f2a5b8154"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b26739187352906be2091a6"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b267394d0c4ec9f2a5b86b8"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "youtube_at": "2026-12-19T12:07:45.000Z"
  }
 ]
