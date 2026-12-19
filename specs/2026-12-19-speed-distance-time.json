@@ -1,0 +1,77 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "neon",
+ "meta": {
+  "topic": "speed-distance-time",
+  "title": "60 km in 2 hours: how fast is the car going? 🚗",
+  "description": "Speed is distance divided by time. Try both challenges and comment your answers 👇",
+  "tags": ["GCSE maths", "GCSE Foundation", "Junior Cycle maths", "Junior Cycle science", "Leaving Cert Ordinary Level", "speed distance time", "speed", "maths revision", "science maths"],
+  "answer": "60 km/h (120 km ÷ 2 hours); harder: 120 km (40 km each hour × 3 hours)",
+  "challenge_type": "harder-start"
+ },
+ "scenes": [
+  {"id": "hook", "timer": true,
+   "say": [{"t": "A car drives sixty kilometres."}, {"t": "It takes one hour."}, {"t": "How fast is it going?", "pause": 3.5}],
+   "show": [
+    {"type": "pill", "text": "60 km IN 1 HOUR", "color": "pink", "size": 70},
+    {"type": "numberline", "from": 0, "to": 60, "step": 10, "point": 60, "point_at": "w:drives", "label": "1 hour"}
+   ]},
+  {"id": "win",
+   "say": [{"t": "Sixty kilometres per hour. Nice."}, {"t": "Sixty kilometres in each hour.", "pause": 0.6}],
+   "show": [
+    {"type": "bignum", "to": 60, "label": "km per hour", "count_dur": 1.0},
+    {"type": "pill", "text": "60 km/h", "size": 80, "ding": true, "at": "w:Nice"}
+   ]},
+  {"id": "step", "timer": true,
+   "say": [{"t": "One small step. Now it takes two hours."}, {"t": "Same sixty kilometres."}, {"t": "How fast is it going now?", "pause": 4.0}],
+   "show": [
+    {"type": "pill", "text": "60 km IN 2 HOURS", "color": "pink", "size": 70},
+    {"type": "numberline", "from": 0, "to": 60, "step": 10, "point": 60, "point_at": "w:two", "label": "2 hours"}
+   ]},
+  {"id": "trick",
+   "say": [{"t": "Here's the trick. Split the trip into equal hours."}, {"t": "Thirty in hour one. Thirty in hour two."}],
+   "show": [
+    {"type": "pill", "text": "HERE'S THE TRICK", "color": "pink", "size": 56},
+    {"type": "rows", "items": [{"label": "Hour 1:  30 km"}, {"label": "Hour 2:  30 km"}],
+     "reveal": ["w:Thirty", "w:Thirty#2"], "dim_others": false}
+   ]},
+  {"id": "show",
+   "say": [{"t": "Sixty kilometres, shared by two hours."}, {"t": "That's thirty each hour.", "pause": 0.8}],
+   "show": [
+    {"type": "bar", "parts": [{"v": 30, "color": "cyan", "text": "30 km", "label": "Hour 1"}, {"v": 30, "color": "lime", "text": "30 km", "label": "Hour 2"}], "grow_at": "w:shared"},
+    {"type": "equation", "text": "60 ÷ 2 = 30", "size": 110, "at": "w:thirty", "highlight_at": "w:thirty"}
+   ]},
+  {"id": "answer",
+   "say": [{"t": "Thirty kilometres per hour."}, {"t": "This is called speed, distance and time.", "pause": 0.5}],
+   "show": [
+    {"type": "bignum", "to": 30, "label": "km per hour", "count_dur": 1.0},
+    {"type": "pill", "text": "SPEED, DISTANCE, TIME", "size": 58, "ding": true, "at": "w:called"}
+   ]},
+  {"id": "rule",
+   "say": [{"t": "The rule. Speed is distance divided by time.", "pause": 0.6}],
+   "show": [
+    {"type": "title", "text": "SPEED =", "size": 110, "at": "w:Speed"},
+    {"type": "title", "text": "DISTANCE ÷ TIME", "size": 92, "color": "lime", "at": "w:distance"}
+   ]},
+  {"id": "world",
+   "say": [{"t": "Real life. A taxi is stuck in traffic."}, {"t": "It drives sixty kilometres to the airport, in two hours."}, {"t": "Sixty divided by two. Thirty kilometres per hour."}],
+   "show": [
+    {"type": "pill", "text": "STUCK IN TRAFFIC", "color": "yellow", "size": 60},
+    {"type": "taxi", "fare": "30", "meter_label": "KM PER HOUR", "km": "60 km, 2 hours", "drive_at": "w:drives", "highlight_at": "w:Thirty"}
+   ]},
+  {"id": "challenge",
+   "say": [{"t": "Your turn. A car drives one hundred and twenty kilometres."}, {"t": "It takes two hours. How fast is it going?"}],
+   "show": [
+    {"type": "pill", "text": "YOUR TURN", "color": "pink"},
+    {"type": "numberline", "from": 0, "to": 120, "step": 20, "point": 120, "point_at": "w:drives", "label": "2 hours"}
+   ]},
+  {"id": "harder",
+   "say": [{"t": "Or try a harder one."}, {"t": "A taxi goes forty kilometres each hour."}, {"t": "It drives for three hours."}, {"t": "How far does it go?"}, {"t": "Put both answers in the comments.", "pause": 2.2}],
+   "show": [
+    {"type": "pill", "text": "HOW FAR?", "color": "pink", "size": 64, "at": "w:far", "y": 300},
+    {"type": "taxi", "fare": "40", "meter_label": "KM PER HOUR", "km": "3 hours: ? km", "drive_at": "w:drives", "y": 760},
+    {"type": "cta", "text": "COMMENT BOTH ANSWERS", "at": "l:4", "y": 1210}
+   ]}
+ ]
+}

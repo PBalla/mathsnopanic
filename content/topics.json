@@ -169,7 +169,7 @@
   "step": "60 km in 2 hours: speed?",
   "rule": "Speed is distance divided by time.",
   "visual": "equation + numberline",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "density",
