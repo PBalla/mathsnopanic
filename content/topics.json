@@ -223,7 +223,7 @@
   "step": "How many 2s multiply to make 16?",
   "rule": "A log counts how many times you multiply.",
   "visual": "rows + equation",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "angles-straight-line",
