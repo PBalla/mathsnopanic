@@ -351,5 +351,46 @@
    }
   },
   "youtube_at": "2026-12-19T12:07:45.000Z"
+ },
+ {
+  "id": "2026-12-20-log-intro",
+  "title": "How many 2s make 16? You just did logs 🔢",
+  "date": "2026-12-20",
+  "visuals": [
+   "bignum",
+   "equation",
+   "grid",
+   "rows",
+   "savings"
+  ],
+  "theme": "chalkboard",
+  "answer": "5 (log₂ 32 = 5, because 2 × 2 × 2 × 2 × 2 = 32); harder: 3 years (€3 → €6 → €12 → €24)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b27afa5544619e160fe5447"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b27afb0ba690c34a13a58f2"
+    },
+    "mode": "shareNow",
+    "status": "error",
+    "error": {
+     "message": "The daily posting limit for this channel has been reached! Please try reducing the amount of times per day in your schedule and try again later."
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b27afb18853afb10b252a48"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "youtube_at": "2026-12-20T10:36:31.000Z"
  }
 ]
