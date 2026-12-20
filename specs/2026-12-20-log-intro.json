@@ -1,0 +1,78 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "chalkboard",
+ "meta": {
+  "topic": "log-intro",
+  "title": "How many 2s make 16? You just did logs 🔢",
+  "description": "A log counts how many times you multiply. Try both challenges and comment your answers 👇",
+  "tags": ["GCSE maths", "Junior Cycle maths", "Leaving Cert Ordinary Level", "Leaving Cert maths", "logarithms", "logs", "indices", "doubling", "maths revision"],
+  "answer": "5 (2 × 2 × 2 × 2 × 2 = 32, five twos); harder: 3 years (€3 → €6 → €12 → €24)",
+  "challenge_type": "missing-number"
+ },
+ "scenes": [
+  {"id": "hook", "timer": true,
+   "say": [{"t": "Quick one."}, {"t": "What is two times two times two?", "pause": 3.5}],
+   "show": [
+    {"type": "pill", "text": "QUICK ONE", "color": "pink", "size": 70},
+    {"type": "equation", "text": "2 × 2 × 2 = ?", "size": 120, "at": "w:What"}
+   ]},
+  {"id": "win",
+   "say": [{"t": "Eight. Nice."}, {"t": "Two, four, eight.", "pause": 0.6}],
+   "show": [
+    {"type": "bignum", "to": 8, "label": "2 × 2 × 2", "count_dur": 0.8},
+    {"type": "pill", "text": "NICE", "size": 80, "ding": true, "at": "w:Nice"}
+   ]},
+  {"id": "step", "timer": true,
+   "say": [{"t": "One small step. Now flip it round."}, {"t": "How many twos multiply to make sixteen?", "pause": 4.0}],
+   "show": [
+    {"type": "pill", "text": "HOW MANY 2s?", "color": "pink", "size": 70},
+    {"type": "title", "text": "? TWOS = 16", "size": 130, "at": "w:How"}
+   ]},
+  {"id": "trick",
+   "say": [{"t": "Here's the trick. Keep doubling, and count."}, {"t": "Two. Four. Eight. Sixteen.", "pause": 0.6}],
+   "show": [
+    {"type": "pill", "text": "HERE'S THE TRICK", "color": "pink", "size": 56},
+    {"type": "rows", "items": [{"label": "2"}, {"label": "2 × 2 = 4"}, {"label": "2 × 2 × 2 = 8"}, {"label": "2 × 2 × 2 × 2 = 16"}],
+     "reveal": ["w:Two", "w:Four", "w:Eight", "w:Sixteen"], "dim_others": false}
+   ]},
+  {"id": "show",
+   "say": [{"t": "Sixteen is two times two times two times two."}, {"t": "Count them. Four twos.", "pause": 0.6}],
+   "show": [
+    {"type": "equation", "text": "2 × 2 × 2 × 2 = 16", "size": 100, "highlight_at": "w:Four"},
+    {"type": "pill", "text": "4 TWOS", "size": 80, "ding": true, "at": "w:Four"}
+   ]},
+  {"id": "answer",
+   "say": [{"t": "The answer is four."}, {"t": "This is called a logarithm. Log for short.", "pause": 0.5}],
+   "show": [
+    {"type": "bignum", "to": 4, "label": "twos make 16", "count_dur": 0.8},
+    {"type": "pill", "text": "LOGARITHMS", "size": 72, "ding": true, "at": "w:called"}
+   ]},
+  {"id": "rule",
+   "say": [{"t": "The rule. A log counts how many times you multiply.", "pause": 0.6}],
+   "show": [
+    {"type": "title", "text": "A LOG COUNTS", "size": 110, "at": "w:log"},
+    {"type": "title", "text": "HOW MANY TIMES YOU MULTIPLY", "size": 84, "color": "lime", "at": "w:how"}
+   ]},
+  {"id": "world",
+   "say": [{"t": "Real life. Fold a sheet of paper in half, four times."}, {"t": "Open it up. Sixteen boxes."}, {"t": "Every fold doubles them. Four folds, four twos."}],
+   "show": [
+    {"type": "pill", "text": "FOLD IT 4 TIMES", "color": "yellow", "size": 60},
+    {"type": "grid", "n": 16, "cols": 4, "cell": 120, "on": 16, "fill_at": "w:Open", "fill_dur": 1.2, "label": "boxes", "color": "cyan"}
+   ]},
+  {"id": "challenge",
+   "say": [{"t": "Your turn. How many twos multiply to make thirty-two?"}],
+   "show": [
+    {"type": "pill", "text": "YOUR TURN", "color": "pink"},
+    {"type": "title", "text": "? TWOS = 32", "size": 130, "color": "pink", "at": "w:How"},
+    {"type": "text", "text": "Hint: 16 was 4 twos", "size": 50}
+   ]},
+  {"id": "harder",
+   "say": [{"t": "Or try a harder one."}, {"t": "A magic piggy bank doubles your money every year."}, {"t": "You put in three euro."}, {"t": "How many years until you have twenty-four euro?"}, {"t": "Put both answers in the comments.", "pause": 2.2}],
+   "show": [
+    {"type": "pill", "text": "DOUBLES EVERY YEAR", "color": "pink", "size": 64, "at": "w:doubles", "y": 300},
+    {"type": "savings", "label": "PIGGY BANK", "start": "€3", "years": [], "note": "? years", "total": "€24", "y": 720},
+    {"type": "cta", "text": "COMMENT BOTH ANSWERS", "at": "l:4", "y": 1210}
+   ]}
+ ]
+}
