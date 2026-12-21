@@ -71,13 +71,21 @@ export const Short: React.FC<ShortProps> = (p) => {
     ]).then((fs) => { fs.forEach((x) => (document as any).fonts.add(x)); continueRender(h); });
   }, [h]);
   const sfx = React.useMemo(() => {
-    const out: React.ReactNode[] = [];
+    const ev: {at: number; src: string; vol: number}[] = [];
     p.scenes.forEach((sc, si) => {
-      if (si > 0) out.push(<Sfx key={'w' + si} at={sc.start - 0.15} src="whoosh" vol={0.3} />);
-      sc.show.forEach((e) => out.push(...sfxFor(e)));
-      if (sc.timer) for (let i = 0; i < Math.floor(sc.timer[1] - sc.timer[0]); i++) out.push(<Sfx key={`tm${si}-${i}`} at={sc.timer[0] + 0.1 + i} src="tick" vol={0.6} />);
+      if (si > 0) ev.push({at: sc.start - 0.15, src: 'whoosh', vol: 0.22});
+      sc.show.forEach((e) => ev.push(...sfxFor(e)));
+      if (sc.timer) for (let i = 0; i < Math.floor(sc.timer[1] - sc.timer[0]); i++) ev.push({at: sc.timer[0] + 0.1 + i, src: 'tick', vol: 0.45});
     });
-    return out;
+    ev.sort((a, b) => a.at - b.at);
+    // thin out: never two effects within 0.35 s (spinner ticks may run at 0.06 s), dings at most one per second
+    const kept: typeof ev = []; let lastAny = -9, lastDing = -9;
+    for (const x of ev) {
+      if (x.src === 'ding') { if (x.at - lastDing < 1.0) continue; lastDing = x.at; }
+      else if (x.src !== 'tick' && x.at - lastAny < 0.35) continue;
+      kept.push(x); lastAny = x.at;
+    }
+    return kept.map((x, i) => <Sfx key={i} at={x.at} src={x.src} vol={x.vol} />);
   }, [p]);
   return (
     <AbsoluteFill style={{fontFamily: FONT}}>

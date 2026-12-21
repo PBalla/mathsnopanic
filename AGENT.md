@@ -26,8 +26,9 @@ blur, springy motion, camera push-ins, whip transitions. A human approves every 
 10. **Two challenges at the end**: the safe one (same problem, one number changed, answerable from the screen), then
     "Or try a harder one" (a real-world find-the-missing-value question, drawn). Ask for answers in the comments; both answers go
     in `meta.answer`, never in the video. Rotate `meta.challenge_type`: harder-start → missing-number → real-world → bigger-jump.
-11. **Pace**: `"speed": 0.95`; sentences under 14 words; scenes 3–9 s; at most 3 elements and 2 text elements per scene.
-12. **Variety**: never reuse the previous video's main picture type. The look is one house style (no themes any more).
+11. **Sound**: the renderer adds one effect per picture moment and none while the voice counts or lists; don't add `ding: true` to more than one element per scene.
+12. **Pace**: `"speed": 0.95`; sentences under 14 words; scenes 3–9 s; at most 3 elements and 2 text elements per scene.
+13. **Variety**: never reuse the previous video's main picture type. The look is one house style (no themes any more).
 
 ## 2. Story formats (rotate daily; this is what we A/B test)
 

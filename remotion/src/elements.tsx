@@ -502,23 +502,22 @@ export const REGISTRY: Record<string, React.FC<P>> = {
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
-// sound design per element
-export const sfxFor = (e: El): React.ReactNode[] => {
-  const out: React.ReactNode[] = []; const k = (s: string) => `${e.type}-${e.at}-${s}`;
-  if (e.ding) out.push(<Sfx key={k('d')} at={e.at} src="ding" vol={0.6} />);
-  else if ((e.anim ?? 'pop') === 'pop' && !['text', 'spacer'].includes(e.type)) out.push(<Sfx key={k('p')} at={e.at} src="pop" vol={0.4} />);
-  if (e.A.highlight_at !== undefined) out.push(<Sfx key={k('h')} at={e.A.highlight_at} src="ding" vol={0.5} />);
-  (e.A.reveal || []).forEach((r: number, i: number) => out.push(<Sfx key={k('r' + i)} at={r} src="pop" vol={0.5} />));
-  if (e.type === 'spinner') spinTicks(e).forEach((x, i) => out.push(<Sfx key={k('t' + i)} at={x} src="tick" vol={0.45} />));
+// sound design per element: ONE sound per picture moment. No sound for things the voice is already counting or
+// listing (reveal numbers, each sweet/coin/year dropping in): the voice is the rhythm. Short.tsx then thins out
+// anything closer than 0.35 s (dings: 1 s).
+export type SfxEv = {at: number; src: string; vol: number};
+export const sfxFor = (e: El): SfxEv[] => {
+  const out: SfxEv[] = []; const add = (at: number, src: string, vol: number) => { if (at !== undefined && !isNaN(at)) out.push({at, src, vol}); };
+  if (e.ding) add(e.at, 'ding', 0.55);
+  else if ((e.anim ?? 'pop') === 'pop' && !['text', 'spacer', 'title'].includes(e.type)) add(e.at, 'pop', 0.3);
+  if (e.A.highlight_at !== undefined) add(e.A.highlight_at, 'ding', 0.45);
+  if (e.type === 'spinner') spinTicks(e).forEach((x) => add(x, 'tick', 0.35));          // the wheel's own clicks
   if (e.type === 'bag') {
-    if (e.A.fill_at !== undefined) e.sweets.forEach((_: any, i: number) => out.push(<Sfx key={k('f' + i)} at={e.A.fill_at + ((e.fill_dur ?? 1.2) * i) / e.sweets.length + 0.28} src="pop" vol={0.45} />));
-    if (e.A.shake_at !== undefined) [0, 0.2, 0.4].forEach((d, i) => out.push(<Sfx key={k('s' + i)} at={e.A.shake_at + d} src="thud" vol={0.5} />));
-    if (e.A.pick_at !== undefined) { out.push(<Sfx key={k('pr')} at={e.A.pick_at} src="rise" vol={0.4} />); out.push(<Sfx key={k('pl')} at={e.A.pick_at + 0.9} src="ding" vol={0.6} />); }
+    if (e.A.shake_at !== undefined) add(e.A.shake_at, 'thud', 0.45);
+    if (e.A.pick_at !== undefined) add(e.A.pick_at + 0.9, 'ding', 0.55);                  // one reward when the sweet lands
   }
-  if (e.type === 'choice' && e.A.reveal_at !== undefined) out.push(<Sfx key={k('cr')} at={e.A.reveal_at} src="ding" vol={0.65} />);
-  if (e.type === 'dice' && e.roll !== false) e.faces.forEach((_: any, i: number) => out.push(<Sfx key={k('dc' + i)} at={e.at + 0.6 + 0.3 * i} src="thud" vol={0.5} />));
-  if (e.type === 'savings' && (e.years || []).length) e.years.forEach((_: any, j: number) => out.push(<Sfx key={k('y' + j)} at={(e.A.drop_at ?? e.at) + ((e.drop_dur ?? 1.5) * j) / e.years.length + 0.2} src="pop" vol={0.45} />));
-  if (e.type === 'share' && e.A.deal_at !== undefined) { const n = e.counts.reduce((a: number, b: number) => a + b, 0); for (let j = 0; j < Math.min(n, 16); j++) out.push(<Sfx key={k('sh' + j)} at={e.A.deal_at + ((e.deal_dur ?? 1.6) * j) / n} src="tick" vol={0.4} />); }
-  if (e.type === 'taxi' && e.A.drive_at !== undefined) out.push(<Sfx key={k('tx')} at={e.A.drive_at} src="whoosh" vol={0.4} />);
+  if (e.type === 'choice' && e.A.reveal_at !== undefined) add(e.A.reveal_at, 'ding', 0.6);
+  if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
+  if (e.type === 'taxi' && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
   return out;
 };
