@@ -1,0 +1,65 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "notebook",
+ "meta": {
+  "topic": "spinner-quarters",
+  "title": "4 equal parts, 1 is red: what's the chance? \ud83c\udfaf",
+  "description": "One red part out of four equal parts: P(red) = 1/4. Count the parts you want, over all the equal parts. Try both challenges and comment your answers \ud83d\udc47",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "probability",
+   "chance",
+   "spinner",
+   "fractions",
+   "maths revision"
+  ],
+  "answer": "1/3 (1 red sweet out of 3); harder: 2 red sweets (a quarter of 8 = 2)",
+  "challenge_type": "real-world"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Spin it! Two equal halves, red and blue."
+    },
+    {
+     "t": "What's the chance it lands on red?",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "text",
+     "text": "x"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "say": [
+    {
+     "t": "Real life. Four sweets in a jar. One is red."
+    },
+    {
+     "t": "Close your eyes and pick one."
+    },
+    {
+     "t": "One in four chance it's red. A quarter.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "text",
+     "text": "x"
+    }
+   ]
+  }
+ ]
+}
