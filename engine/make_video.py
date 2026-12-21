@@ -278,7 +278,7 @@ def height(e):
     if t == "taxi": return 420
     if t == "share": return 520
     if t == "savings": return 520
-    if t == "numberline": return 230
+    if t == "numberline": return e.get("length", 640) + 220 if e.get("vertical") else 230
     if t == "cta": return 200
     if t == "spacer": return e.get("h", 40)
     raise ValueError("unknown element type " + t)
@@ -591,6 +591,22 @@ def draw_el(im, e, T, cy, k):
             tj = g + dur * j / n if g is not None else at; kk = ease((T - tj) / .35)
             if kk <= 0: continue
             paste(im, coin_tile("€", r_, GOLD), x, cy - 20 - 260 * (1 - kk)); ctext(d, (x, cy - 110), str(lab), F(BLK, fs), lc)
+    elif t == "numberline" and e.get("vertical"):          # upright line, drawn as a thermometer (positive at the top)
+        a, b = e.get("from", 0), e.get("to", 10); st = e.get("step", 1); L = e.get("length", 640)
+        y0, y1 = cy + L / 2 - 60, cy - L / 2 - 60; xc = W / 2 - 40; unit = e.get("unit", "")
+        yv = lambda v: y0 + (v - a) / (b - a) * (y1 - y0)
+        d.rounded_rectangle([xc - 34, y1 - 50, xc + 34, y0 + 30], 34, outline=COL["white"], width=6)
+        d.ellipse([xc - 58, y0 + 10, xc + 58, y0 + 126], outline=COL["white"], width=6)
+        v = a
+        while v <= b + 1e-9:
+            y = yv(v); d.line([(xc + 34, y), (xc + 64, y)], fill=COL["white"], width=5)
+            ctext(d, (xc + 84, y), f"{v:g}".replace("-", "\u2212") + unit, F(BD, 40), COL["muted"], anchor="lm"); v += st
+        if "point" in e:
+            p0 = e.get("point_from", a); kk = ease((T - A.get("point_at", at)) / e.get("point_dur", .5))
+            pv = p0 + (e["point"] - p0) * kk; y = yv(pv); col = C(e.get("color"), "pink")
+            d.rounded_rectangle([xc - 18, y, xc + 18, y0 + 40], 18, fill=col)      # mercury column
+            d.ellipse([xc - 46, y0 + 22, xc + 46, y0 + 114], fill=col)
+            if e.get("label"): ctext(d, (xc - 70, y), e["label"], F(BLK, 56), col, anchor="rm")
     elif t == "numberline":
         a, b = e.get("from", 0), e.get("to", 10); st = e.get("step", 1); x0, x1 = 120, 960
         d.line([(x0, cy), (x1, cy)], fill=COL["white"], width=6)
@@ -599,7 +615,7 @@ def draw_el(im, e, T, cy, k):
             x = x0 + (v - a) / (b - a) * (x1 - x0); d.line([(x, cy - 18), (x, cy + 18)], fill=COL["white"], width=5)
             ctext(d, (x, cy + 60), f"{v:g}", F(BD, 36), COL["muted"]); v += st
         if "point" in e:
-            kk = ease((T - A.get("point_at", at)) / .5); pv = a + (e["point"] - a) * kk
+            p0 = e.get("point_from", a); kk = ease((T - A.get("point_at", at)) / e.get("point_dur", .5)); pv = p0 + (e["point"] - p0) * kk
             x = x0 + (pv - a) / (b - a) * (x1 - x0); d.ellipse([x - 24, cy - 24, x + 24, cy + 24], fill=COL["pink"])
             if e.get("label"): ctext(d, (x, cy - 70), e["label"], F(BLK, 52), COL["pink"])
     elif t == "cta":
