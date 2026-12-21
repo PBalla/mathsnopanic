@@ -1,4 +1,5 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Draw what you say: when the script names an object (spinner, bag of sweets, ladder…), show that exact object and make it act out the words (spins, gets picked, gets counted); never a generic bar/box/list standing in, and vary the illustrations between videos (Prav, 2026-12-21, #20).
 - When you name a concept that has its own notation, show the notation and read it out with what it means ("log₂ 16 = 4: how many 2s make 16? Four."), and add one short line on where it's used in real life (Prav, 2026-12-20, #19).
 - Don't re-post videos that missed YouTube (Buffer's 1-Short-per-24 h limit); leave them on Instagram/TikTok only (Prav, 2026-12-18).
 - Make the everyday example and the harder challenge real-world AND illustrated (ladder/building, shop, map, lift…), never the same abstract diagram again; easy challenge can stay plain numbers, harder one = a real-world find-the-missing-value question. Use or add engine elements (e.g. `ladder`) to draw it (Prav, 2026-12-15).
