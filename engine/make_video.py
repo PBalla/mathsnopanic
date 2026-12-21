@@ -281,6 +281,7 @@ def height(e):
     if t == "numberline": return 230
     if t == "spinner": return e.get("size", 520) + 70
     if t == "bag": return 560
+    if t == "phone": return 790
     if t == "cta": return 200
     if t == "spacer": return e.get("h", 40)
     raise ValueError("unknown element type " + t)
@@ -641,37 +642,108 @@ def draw_el(im, e, T, cy, k):
         d.polygon([(tx, ty), (tx - 62 * math.cos(a) + 30 * nx, ty - 62 * math.sin(a) + 30 * ny), (tx - 62 * math.cos(a) - 30 * nx, ty - 62 * math.sin(a) - 30 * ny)], fill=dk)
         d.ellipse([cx - 34, cyy - 34, cx + 34, cyy + 34], fill=dk); d.ellipse([cx - 14, cyy - 14, cx + 14, cyy + 14], fill=COL["white"])
     elif t == "bag":
-        # real-world bag of sweets with chosen colours; one can be picked out.
+        # real-world bag of sweets with chosen colours; it can be closed, shaken, and a hand can reach in and pick one.
         # keys: sweets ["red","cyan",...] (one colour per sweet; "?" = unknown sweet), label (above), total (text under;
-        #   "?" turns it pink), fill_at (sweets drop in one by one), fill_dur 1.2, pick (index), pick_at (that sweet lifts out),
-        #   highlight (colour name), highlight_at (sweets of that colour get a lime ring)
+        #   "?" turns it pink), fill_at (sweets drop in one by one), fill_dur 1.2, highlight (colour) + highlight_at (lime ring),
+        #   hide_at (front flap slides up: contents hidden), shake_at (bag wobbles 0.7 s, rattle sound),
+        #   pick (index) + hand_at (a hand reaches in and pulls that sweet out, ding) or pick_at (sweet floats out, no hand)
         sw = e["sweets"]; n = len(sw); bw, bh = 540, 400; top = cy - bh / 2 + 10; bot = top + bh
         hl = A.get("highlight_at"); on = hl is not None and T >= hl
+        sh = A.get("shake_at"); ang = 0.0
+        if sh is not None and 0 <= T - sh < .7: ang = math.sin((T - sh) * 38) * 7 * (1 - (T - sh) / .7)
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)) if abs(ang) > .05 else im; dd = ImageDraw.Draw(lay)
         if e.get("label"): ctext(d, (W / 2, top - 90), e["label"], F(BLK, 58), COL["white"])
+        bag_c = mix(CARD, COL["yellow"], .25); rim_c = mix(CARD, COL["yellow"], .45)
+        def xl(y): return W / 2 - bw / 2 + 30 * (y - top - 40) / (bot - top - 40)
         body = [(W / 2 - bw / 2, top + 40), (W / 2 + bw / 2, top + 40), (W / 2 + bw / 2 - 30, bot), (W / 2 - bw / 2 + 30, bot)]
-        d.polygon([(x + 10, y + 16) for x, y in body], fill=mix(BG, (0, 0, 0), .15))
-        d.polygon(body, fill=mix(CARD, COL["yellow"], .25), outline=COL["white"], width=6)
-        d.rectangle([W / 2 - bw / 2 - 10, top, W / 2 + bw / 2 + 10, top + 52], fill=mix(CARD, COL["yellow"], .45), outline=COL["white"], width=6)
+        dd.polygon([(x + 10, y + 16) for x, y in body], fill=mix(BG, (0, 0, 0), .15))
+        dd.polygon(body, fill=bag_c, outline=COL["white"], width=6)
+        dd.rectangle([W / 2 - bw / 2 - 10, top, W / 2 + bw / 2 + 10, top + 52], fill=rim_c, outline=COL["white"], width=6)
         for zx in range(int(W / 2 - bw / 2), int(W / 2 + bw / 2), 36):
-            d.polygon([(zx, top), (zx + 18, top - 16), (zx + 36, top)], fill=mix(CARD, COL["yellow"], .45))
+            dd.polygon([(zx, top), (zx + 18, top - 16), (zx + 36, top)], fill=rim_c)
         cols = 4 if n > 6 else (n if n <= 4 else 3); rows_ = math.ceil(n / cols); sp = 118
-        fa = A.get("fill_at"); dur = e.get("fill_dur", 1.2); pk = e.get("pick"); pa = A.get("pick_at")
+        fa = A.get("fill_at"); dur = e.get("fill_dur", 1.2); pk = e.get("pick"); pa = A.get("pick_at"); ha = A.get("hand_at")
+        def sweet(dr, x, y, c, kk, ring=False):
+            unk = c == "?"; cl = DIM if unk else C(c); rr = 38 * kk
+            dr.polygon([(x - rr, y), (x - rr * 1.75, y - rr * .65), (x - rr * 1.75, y + rr * .65)], fill=cl)
+            dr.polygon([(x + rr, y), (x + rr * 1.75, y - rr * .65), (x + rr * 1.75, y + rr * .65)], fill=cl)
+            dr.ellipse([x - rr, y - rr, x + rr, y + rr], fill=cl, outline=COL["white"], width=4)
+            if unk: ctext(dr, (x, y + 2), "?", F(BLK, max(8, int(40 * kk))), COL["white"])
+            if ring: dr.ellipse([x - rr * 1.5, y - rr * 1.5, x + rr * 1.5, y + rr * 1.5], outline=COL["lime"], width=8)
+        held = None
         for i, c in enumerate(sw):
             r_, c_ = divmod(i, cols); nrow = min(cols, n - r_ * cols)
             x = W / 2 + (c_ - (nrow - 1) / 2) * sp; y = (top + 52 + bot) / 2 + (r_ - (rows_ - 1) / 2) * 110
             kk = back((T - (fa + dur * i / max(1, n))) / .3) if fa is not None else 1
             if kk <= 0.02: continue
+            if pk == i and ha is not None and T - ha >= .8: held = c; continue
             if pk == i and pa is not None:
                 q = ease((T - pa) / .7); y = y + (top + 5 - y) * q; x = x + (W / 2 - x) * q; kk = kk * (1 + .7 * q)
-            unk = c == "?"; cl = DIM if unk else C(c)
-            rr = 38 * kk
-            d.polygon([(x - rr, y), (x - rr * 1.75, y - rr * .65), (x - rr * 1.75, y + rr * .65)], fill=cl)
-            d.polygon([(x + rr, y), (x + rr * 1.75, y - rr * .65), (x + rr * 1.75, y + rr * .65)], fill=cl)
-            d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=cl, outline=COL["white"], width=4)
-            if unk: ctext(d, (x, y + 2), "?", F(BLK, max(8, int(40 * kk))), COL["white"])
-            if on and c == e.get("highlight"): d.ellipse([x - rr * 1.5, y - rr * 1.5, x + rr * 1.5, y + rr * 1.5], outline=COL["lime"], width=8)
+            sweet(dd, x, y, c, kk, on and c == e.get("highlight"))
+        # hand: comes down from above, dips into the bag, comes back up holding the sweet
+        hy = None
+        if ha is not None and T >= ha:
+            r = T - ha
+            if r < .5: hy = (top - 330) + (top + 90 - (top - 330)) * ease(r / .5)
+            elif r < .8: hy = top + 90
+            else: hy = (top + 90) + (top - 190 - (top + 90)) * ease((r - .8) / .6)
+        def hand(dr, hy):
+            hx = W / 2 + 20; skin = (238, 190, 150); ink = DARK
+            dr.line([(hx + 140, hy - 520), (hx + 10, hy - 70)], fill=COL["cyan"], width=74)      # sleeve
+            dr.ellipse([hx - 62, hy - 92, hx + 62, hy + 28], fill=skin, outline=ink, width=5)     # palm
+            for k in range(4):                                                                    # fingers, pointing down
+                fx = hx - 48 + k * 32
+                dr.rounded_rectangle([fx - 13, hy - 10, fx + 13, hy + 58 - abs(k - 1.5) * 8], 13, fill=skin, outline=ink, width=4)
+            dr.rounded_rectangle([hx + 46, hy - 60, hx + 78, hy - 8], 14, fill=skin, outline=ink, width=4)  # thumb
+        # front flap hides the contents
+        hd = A.get("hide_at"); flap_top = None
+        if hd is not None and T >= hd:
+            k = ease((T - hd) / .45); flap_top = bot - (bot - (top + 46)) * k
+            fp = [(xl(flap_top), flap_top), (W - xl(flap_top), flap_top), (W / 2 + bw / 2 - 30, bot), (W / 2 - bw / 2 + 30, bot)]
+            if hy is not None and hy > top: hand(dd, hy)
+            dd.polygon(fp, fill=mix(bag_c, COL["yellow"], .2), outline=COL["white"], width=6)
+            if k > .9: ctext(dd, (W / 2, (top + bot) / 2 + 30), "?", F(BLK, 150), mix(bag_c, COL["muted"], .6))
+            if hy is not None and hy <= top: hand(dd, hy)
+        elif hy is not None: hand(dd, hy)
+        if held is not None and hy is not None: sweet(dd, W / 2 + 4, hy + 78, held, 1.25, T - ha > 1.4)
+        if lay is not im:
+            lay = lay.rotate(ang, center=(W / 2, bot), resample=Image.BICUBIC); im.alpha_composite(lay)
         if e.get("total"):
             q = "?" in str(e["total"]); ctext(d, (W / 2, bot + 62), e["total"], F(BLK, 70), COL["pink"] if q else (COL["lime"] if on else COL["white"]))
+    elif t == "phone":
+        # real-world phone weather app: rain cloud with falling drops, a big % badge, and a row of cloud slots where
+        # only `rain` of `slots` are raining (acts out "1 in 4").
+        # keys: percent "25%", label "chance of rain", slots 4, rain 1, fill_at (slots appear one by one, badge counts up)
+        pw, ph = 440, 760; x0, y0 = W / 2 - pw / 2, cy - ph / 2; skin = mix(CARD, COL["cyan"], .10)
+        d.rounded_rectangle([x0 + 10, y0 + 18, x0 + pw + 10, y0 + ph + 18], 64, fill=mix(BG, (0, 0, 0), .18))
+        d.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], 64, fill=DARK)
+        d.rounded_rectangle([x0 + 18, y0 + 18, x0 + pw - 18, y0 + ph - 18], 48, fill=skin)
+        d.rounded_rectangle([W / 2 - 60, y0 + 30, W / 2 + 60, y0 + 54], 12, fill=DARK)
+        ctext(d, (W / 2, y0 + 100), "WEATHER", F(BLK, 40), COL["muted"])
+        def cloud(cx_, cy_, s, raining, col=None):
+            cc = col or mix(CARD, COL["muted"], .35)
+            if raining:
+                for j in range(5):
+                    dx = (j - 2) * 26 * s; ph_ = ((T * 1.6 + j * .37) % 1.0)
+                    yy = cy_ + 30 * s + ph_ * 70 * s
+                    d.line([(cx_ + dx, yy), (cx_ + dx - 6 * s, yy + 22 * s)], fill=COL["cyan"], width=max(3, int(7 * s)))
+            d.ellipse([cx_ - 70 * s, cy_ - 20 * s, cx_ - 10 * s, cy_ + 40 * s], fill=cc)
+            d.ellipse([cx_ - 40 * s, cy_ - 55 * s, cx_ + 40 * s, cy_ + 25 * s], fill=cc)
+            d.ellipse([cx_ + 5 * s, cy_ - 30 * s, cx_ + 70 * s, cy_ + 35 * s], fill=cc)
+            d.rounded_rectangle([cx_ - 70 * s, cy_ + 5 * s, cx_ + 70 * s, cy_ + 40 * s], int(17 * s), fill=cc)
+        cloud(W / 2, y0 + 230, 1.3, True)
+        fa = A.get("fill_at", at); g = ease((T - fa) / 1.0)
+        pct = e.get("percent", "25%"); m = re.match(r"(\d+)(.*)", pct)
+        txt = f"{int(round(int(m.group(1)) * g))}{m.group(2)}" if m else pct
+        ctext(d, (W / 2, y0 + 410), txt, F(BLK, 120), COL["cyan"])
+        ctext(d, (W / 2, y0 + 490), e.get("label", "chance of rain"), F(XB, 38), COL["white"])
+        ns, nr = e.get("slots", 4), e.get("rain", 1); gap = (pw - 80) / ns
+        for j in range(ns):
+            kk = back((T - (fa + .25 * j)) / .3)
+            if kk <= .05: continue
+            sx = x0 + 40 + gap * (j + .5); sy = y0 + 600
+            d.rounded_rectangle([sx - gap / 2 + 6, sy - 60, sx + gap / 2 - 6, sy + 90], 18, fill=CARD, outline=COL["lime"] if j < nr else CARD2, width=5 if j < nr else 3)
+            cloud(sx, sy, .5 * kk, j < nr, None if j < nr else mix(CARD, COL["muted"], .15))
     elif t == "cta":
         bob = math.sin(T * 6) * 12
         paste(im, pill_tile(e.get("text", "COMMENT YOUR ANSWER"), COL["lime"], None, 52), W / 2, cy - 30 + bob, 1, 0)
@@ -686,7 +758,7 @@ def prepare(spec, tl):
         for e in els:
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
-            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at"):
+            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "hand_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
@@ -822,6 +894,11 @@ def sfx_mix(spec, tl, out):
                 g0, sd = e["_t"]["spin_at"], e.get("spin_dur", 2.2); tt_ = 0.0
                 while tt_ < sd * .92:
                     ev.append((g0 + tt_, tick, .9)); tt_ += 0.045 + 0.30 * (tt_ / sd) ** 2
+            if e["type"] == "bag" and "shake_at" in e["_t"]:
+                for j in range(4): ev.append((e["_t"]["shake_at"] + .15 * j, clack, .6))
+            if e["type"] == "bag" and "hand_at" in e["_t"]: ev.append((e["_t"]["hand_at"] + 1.4, ding, .8))
+            if e["type"] == "phone": 
+                for j in range(e.get("slots", 4)): ev.append((e["_t"].get("fill_at", e["_at"]) + .25 * j, pop, .45))
             if e["type"] == "bag" and "fill_at" in e["_t"]:
                 for i in range(len(e["sweets"])): ev.append((e["_t"]["fill_at"] + e.get("fill_dur", 1.2) * i / max(1, len(e["sweets"])), pop, .4))
             if e["type"] == "dice" and e.get("roll", True):

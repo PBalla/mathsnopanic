@@ -1,0 +1,524 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "notebook",
+ "meta": {
+  "topic": "spinner-quarters",
+  "title": "4 equal parts, 1 is red: what's the chance? 🎯",
+  "description": "One red part out of four equal parts: P(red) = 1/4. Count the parts you want, over all the equal parts. Try both challenges and comment your answers 👇",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "probability",
+   "chance",
+   "spinner",
+   "fractions",
+   "maths revision"
+  ],
+  "answer": "1/3 (1 red sweet out of 3); harder: 2 red sweets (a quarter of 8 = 2)",
+  "challenge_type": "real-world"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Spin it! Two equal halves, red and blue."
+    },
+    {
+     "t": "What's the chance it lands on red?",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "spinner",
+     "sectors": [
+      {
+       "color": "red",
+       "label": "RED"
+      },
+      {
+       "color": "cyan",
+       "label": "BLUE"
+      }
+     ],
+     "size": 620,
+     "spin_at": 0,
+     "spin_dur": 3.2,
+     "turns": 5,
+     "land": 1
+    },
+    {
+     "type": "pill",
+     "text": "CHANCE OF RED?",
+     "color": "pink",
+     "size": 64,
+     "at": "w:chance"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "One red part out of two. A half. Nice.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "NICE",
+     "size": 72,
+     "ding": true,
+     "at": "w:Nice"
+    },
+    {
+     "type": "spinner",
+     "sectors": [
+      {
+       "color": "red",
+       "label": "RED"
+      },
+      {
+       "color": "cyan",
+       "label": "BLUE"
+      }
+     ],
+     "size": 440,
+     "highlight": [
+      0
+     ],
+     "highlight_at": "w:red",
+     "land": 1
+    },
+    {
+     "type": "equation",
+     "text": "1/2",
+     "size": 130,
+     "at": "w:half",
+     "highlight_at": "w:Nice"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "One small step. Now four equal parts."
+    },
+    {
+     "t": "Just one is red. Chance of red?",
+     "pause": 4.0
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "4 EQUAL PARTS",
+     "color": "pink",
+     "size": 62
+    },
+    {
+     "type": "spinner",
+     "sectors": [
+      {
+       "color": "red",
+       "label": "RED"
+      },
+      {
+       "color": "cyan"
+      },
+      {
+       "color": "yellow"
+      },
+      {
+       "color": "lime"
+      }
+     ],
+     "size": 600,
+     "spin_at": "w:Chance",
+     "spin_dur": 3.0,
+     "turns": 4,
+     "land": 2
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Here's the trick. Count every part."
+    },
+    {
+     "t": "One. Two. Three. Four.",
+     "pause": 0.5
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "COUNT EVERY PART",
+     "color": "pink",
+     "size": 56
+    },
+    {
+     "type": "spinner",
+     "sectors": [
+      {
+       "color": "red",
+       "label": "RED"
+      },
+      {
+       "color": "cyan"
+      },
+      {
+       "color": "yellow"
+      },
+      {
+       "color": "lime"
+      }
+     ],
+     "size": 680,
+     "land": 2,
+     "reveal": [
+      "w:One",
+      "w:Two",
+      "w:Three",
+      "w:Four"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "One part is red."
+    },
+    {
+     "t": "Four parts in total.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "spinner",
+     "sectors": [
+      {
+       "color": "red",
+       "label": "RED"
+      },
+      {
+       "color": "cyan"
+      },
+      {
+       "color": "yellow"
+      },
+      {
+       "color": "lime"
+      }
+     ],
+     "size": 600,
+     "land": 2,
+     "highlight": [
+      0
+     ],
+     "highlight_at": "w:red"
+    },
+    {
+     "type": "pill",
+     "text": "RED PARTS: 1",
+     "color": "red",
+     "size": 64,
+     "at": "w:red",
+     "tilt": 0
+    },
+    {
+     "type": "pill",
+     "text": "ALL PARTS: 4",
+     "color": "cyan",
+     "size": 64,
+     "at": "w:Four",
+     "tilt": 0
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "So the chance is one out of four. A quarter."
+    },
+    {
+     "t": "The rule: parts you want, over all the equal parts."
+    },
+    {
+     "t": "This is called probability.",
+     "pause": 0.5
+    }
+   ],
+   "show": [
+    {
+     "type": "spinner",
+     "sectors": [
+      {
+       "color": "red",
+       "label": "RED"
+      },
+      {
+       "color": "cyan"
+      },
+      {
+       "color": "yellow"
+      },
+      {
+       "color": "lime"
+      }
+     ],
+     "size": 500,
+     "land": 2,
+     "highlight": [
+      0
+     ],
+     "highlight_at": 0
+    },
+    {
+     "type": "equation",
+     "text": "1/4",
+     "size": 150,
+     "highlight_at": "w:quarter"
+    },
+    {
+     "type": "pill",
+     "text": "PROBABILITY",
+     "size": 72,
+     "ding": true,
+     "at": "w:called"
+    }
+   ]
+  },
+  {
+   "id": "notation",
+   "say": [
+    {
+     "t": "We write it: P of red equals one quarter."
+    },
+    {
+     "t": "P means the probability of.",
+     "pause": 0.5
+    }
+   ],
+   "show": [
+    {
+     "type": "spinner",
+     "sectors": [
+      {
+       "color": "red",
+       "label": "RED"
+      },
+      {
+       "color": "cyan"
+      },
+      {
+       "color": "yellow"
+      },
+      {
+       "color": "lime"
+      }
+     ],
+     "size": 520,
+     "land": 0,
+     "highlight": [
+      0
+     ],
+     "highlight_at": "w:quarter",
+     "spin_at": 0,
+     "spin_dur": 2.0,
+     "turns": 2,
+     "land_pos": 0.7
+    },
+    {
+     "type": "equation",
+     "text": "P(red) = 1/4",
+     "size": 124,
+     "at": "w:P",
+     "highlight_at": "w:quarter"
+    },
+    {
+     "type": "text",
+     "text": "P = the probability of",
+     "size": 60,
+     "color": "lime",
+     "at": "w:means"
+    }
+   ]
+  },
+  {
+   "id": "uses",
+   "say": [
+    {
+     "t": "Weather apps use this."
+    },
+    {
+     "t": "One in four chance of rain? That's twenty-five percent."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "WEATHER APPS",
+     "color": "yellow",
+     "size": 56
+    },
+    {
+     "type": "phone",
+     "percent": "25%",
+     "label": "chance of rain",
+     "slots": 4,
+     "rain": 1,
+     "fill_at": "w:One"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "say": [
+    {
+     "t": "Real life. Four sweets in a bag. One is red."
+    },
+    {
+     "t": "Close the bag. Give it a shake."
+    },
+    {
+     "t": "Reach in and pick one."
+    },
+    {
+     "t": "One in four chance it's red. A quarter."
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "NO PEEKING!",
+     "color": "yellow",
+     "size": 60,
+     "y": 1250
+    },
+    {
+     "type": "bag",
+     "sweets": [
+      "red",
+      "cyan",
+      "yellow",
+      "lime"
+     ],
+     "total": "4 sweets",
+     "fill_at": "w:Four",
+     "fill_dur": 1.0,
+     "highlight": "red",
+     "highlight_at": "w:red",
+     "hide_at": "w:Close",
+     "shake_at": "w:shake",
+     "pick": 0,
+     "hand_at": "w:Reach",
+     "y": 800
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Three sweets in a bag. One is red."
+    },
+    {
+     "t": "What's the chance of red?",
+     "pause": 3.0
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "YOUR TURN",
+     "color": "pink",
+     "size": 52
+    },
+    {
+     "type": "bag",
+     "sweets": [
+      "red",
+      "cyan",
+      "yellow"
+     ],
+     "total": "3 sweets",
+     "fill_at": "w:Three"
+    },
+    {
+     "type": "equation",
+     "text": "P(red) = ?",
+     "size": 80,
+     "at": "w:chance"
+    }
+   ],
+   "timer": true
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one."
+    },
+    {
+     "t": "Eight sweets. The chance of red is one quarter."
+    },
+    {
+     "t": "How many red sweets?"
+    },
+    {
+     "t": "Comment both answers!",
+     "pause": 2.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "P(red) = 1/4",
+     "color": "pink",
+     "size": 70,
+     "at": "w:chance",
+     "y": 300
+    },
+    {
+     "type": "bag",
+     "sweets": [
+      "?",
+      "?",
+      "?",
+      "?",
+      "?",
+      "?",
+      "?",
+      "?"
+     ],
+     "label": "8 SWEETS",
+     "total": "How many red?",
+     "fill_at": 0,
+     "fill_dur": 1.0,
+     "y": 760
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:2",
+     "y": 1250
+    }
+   ]
+  }
+ ]
+}
