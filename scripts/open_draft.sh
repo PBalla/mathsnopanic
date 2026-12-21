@@ -23,7 +23,7 @@ spec = json.load(open(f"specs/{i}.json")); meta = json.load(open(f"out/{i}/meta.
 draft = {"id": i, "title": m["title"], "description": m.get("description", ""), "tags": m.get("tags", []),
          "answer": m.get("answer", ""), "first_comment": m.get("first_comment", ""),
          "platforms": ["youtube", "instagram", "tiktok"], "media_branch": f"media/{i}", "duration": meta["duration"],
-         "ai_disclosure": True}
+         "ai_disclosure": True, "format": m.get("format", ""), "hook": m.get("hook", ""), "challenge_type": m.get("challenge_type", "")}
 json.dump(draft, open(f"drafts/{i}.json", "w"), indent=1, ensure_ascii=False)
 topics = json.load(open("content/topics.json"))
 for t in topics:
@@ -34,6 +34,7 @@ body = f"""## 🎬 {draft['title']}
 
 ▶️ **[Watch video]({raw}/video.mp4)** ({draft['duration']}s) · 🖼 [QA frames]({raw}/contact.jpg)
 
+**Format:** `{draft['format'] or 'n/a'}` (hook: {draft['hook'] or 'n/a'}, challenge: {draft['challenge_type'] or 'n/a'})
 **Description:** {draft['description']}
 **Tags:** {', '.join(draft['tags'])}
 **Challenge answer (pin as a comment ~24h after posting):** {draft['answer']}

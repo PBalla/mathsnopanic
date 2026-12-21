@@ -279,6 +279,10 @@ def height(e):
     if t == "share": return 520
     if t == "savings": return 520
     if t == "numberline": return 230
+    if t == "spinner": return e.get("size", 520) + 70
+    if t == "bag": return 560
+    if t == "choice": return 400
+    if t == "icon": return e.get("size", 300) + 80
     if t == "cta": return 200
     if t == "spacer": return e.get("h", 40)
     raise ValueError("unknown element type " + t)
@@ -602,6 +606,74 @@ def draw_el(im, e, T, cy, k):
             kk = ease((T - A.get("point_at", at)) / .5); pv = a + (e["point"] - a) * kk
             x = x0 + (pv - a) / (b - a) * (x1 - x0); d.ellipse([x - 24, cy - 24, x + 24, cy + 24], fill=COL["pink"])
             if e.get("label"): ctext(d, (x, cy - 70), e["label"], F(BLK, 52), COL["pink"])
+    elif t == "spinner":
+        # real spinner: equal coloured sectors + an arrow that spins and lands.
+        # keys: sectors [{"color","label"}] (equal parts), size 520 (diameter), spin_at (arrow spins), spin_dur 2.2,
+        #   turns 3, land (sector index the arrow ends on, default 0), reveal [anchor per sector] (numbers 1..n pop in),
+        #   highlight [sector idx], highlight_at (those sectors get a lime rim, the others fade)
+        secs = e["sectors"]; n = len(secs); R = e.get("size", 520) / 2; cx, cyy = W / 2, cy - 20
+        hl = A.get("highlight_at"); on = hl is not None and T >= hl; hs = set(e.get("highlight", []))
+        d.ellipse([cx - R - 6, cyy - R + 18, cx + R + 6, cyy + R + 30], fill=mix(BG, (0, 0, 0), .18))
+        d.ellipse([cx - R - 16, cyy - R - 16, cx + R + 16, cyy + R + 16], fill=COL["white"])
+        step = 360 / n
+        for i, sc_ in enumerate(secs):
+            col = C(sc_.get("color"), "cyan")
+            if on and i not in hs: col = mix(col, DIM, .4)
+            d.pieslice([cx - R, cyy - R, cx + R, cyy + R], -90 + i * step, -90 + (i + 1) * step, fill=col, outline=COL["white"], width=6)
+        for i in range(n):                                                  # divider lines on top
+            a = math.radians(-90 + i * step); d.line([(cx, cyy), (cx + R * math.cos(a), cyy + R * math.sin(a))], fill=COL["white"], width=7)
+        if on:
+            for i in hs: d.arc([cx - R - 10, cyy - R - 10, cx + R + 10, cyy + R + 10], -90 + i * step, -90 + (i + 1) * step, fill=COL["lime"], width=22)
+        rev = A.get("reveal")
+        for i, sc_ in enumerate(secs):
+            a = math.radians(-90 + (i + .5) * step); lx, ly = cx + R * .62 * math.cos(a), cyy + R * .62 * math.sin(a)
+            col = C(sc_.get("color"), "cyan"); ink = ink_on(col)
+            if rev and i < len(rev):
+                kk = back((T - rev[i]) / .3)
+                if kk > 0.05: ctext(d, (lx, ly), str(i + 1), F(BLK, max(8, int(R * .32 * kk))), ink)
+            elif sc_.get("label"): ctext(d, (lx, ly), sc_["label"], F(BLK, int(R * (.17 if len(sc_["label"]) > 3 else .2))), ink)
+        land = e.get("land", 0); fin = -90 + (land + e.get("land_pos", .25)) * step; g = A.get("spin_at")
+        if g is not None:
+            p_ = clamp((T - g) / e.get("spin_dur", 2.2)); tot = fin + 360 * e.get("turns", 3)
+            ang = -90 + (tot + 90) * (1 - (1 - p_) ** 3)
+        else: ang = fin
+        a = math.radians(ang); L = R * .80; tx, ty = cx + L * math.cos(a), cyy + L * math.sin(a)
+        nx, ny = -math.sin(a), math.cos(a); dk = DARK
+        d.line([(cx - .18 * L * math.cos(a), cyy - .18 * L * math.sin(a)), (tx - 40 * math.cos(a), ty - 40 * math.sin(a))], fill=dk, width=18)
+        d.polygon([(tx, ty), (tx - 62 * math.cos(a) + 30 * nx, ty - 62 * math.sin(a) + 30 * ny), (tx - 62 * math.cos(a) - 30 * nx, ty - 62 * math.sin(a) - 30 * ny)], fill=dk)
+        d.ellipse([cx - 34, cyy - 34, cx + 34, cyy + 34], fill=dk); d.ellipse([cx - 14, cyy - 14, cx + 14, cyy + 14], fill=COL["white"])
+    elif t == "bag":
+        # real-world bag of sweets with chosen colours; one can be picked out.
+        # keys: sweets ["red","cyan",...] (one colour per sweet; "?" = unknown sweet), label (above), total (text under;
+        #   "?" turns it pink), fill_at (sweets drop in one by one), fill_dur 1.2, pick (index), pick_at (that sweet lifts out),
+        #   highlight (colour name), highlight_at (sweets of that colour get a lime ring)
+        sw = e["sweets"]; n = len(sw); bw, bh = 540, 400; top = cy - bh / 2 + 10; bot = top + bh
+        hl = A.get("highlight_at"); on = hl is not None and T >= hl
+        if e.get("label"): ctext(d, (W / 2, top - 90), e["label"], F(BLK, 58), COL["white"])
+        body = [(W / 2 - bw / 2, top + 40), (W / 2 + bw / 2, top + 40), (W / 2 + bw / 2 - 30, bot), (W / 2 - bw / 2 + 30, bot)]
+        d.polygon([(x + 10, y + 16) for x, y in body], fill=mix(BG, (0, 0, 0), .15))
+        d.polygon(body, fill=mix(CARD, COL["yellow"], .25), outline=COL["white"], width=6)
+        d.rectangle([W / 2 - bw / 2 - 10, top, W / 2 + bw / 2 + 10, top + 52], fill=mix(CARD, COL["yellow"], .45), outline=COL["white"], width=6)
+        for zx in range(int(W / 2 - bw / 2), int(W / 2 + bw / 2), 36):
+            d.polygon([(zx, top), (zx + 18, top - 16), (zx + 36, top)], fill=mix(CARD, COL["yellow"], .45))
+        cols = 4 if n > 6 else (n if n <= 4 else 3); rows_ = math.ceil(n / cols); sp = 118
+        fa = A.get("fill_at"); dur = e.get("fill_dur", 1.2); pk = e.get("pick"); pa = A.get("pick_at")
+        for i, c in enumerate(sw):
+            r_, c_ = divmod(i, cols); nrow = min(cols, n - r_ * cols)
+            x = W / 2 + (c_ - (nrow - 1) / 2) * sp; y = (top + 52 + bot) / 2 + (r_ - (rows_ - 1) / 2) * 110
+            kk = back((T - (fa + dur * i / max(1, n))) / .3) if fa is not None else 1
+            if kk <= 0.02: continue
+            if pk == i and pa is not None:
+                q = ease((T - pa) / .7); y = y + (top + 5 - y) * q; x = x + (W / 2 - x) * q; kk = kk * (1 + .7 * q)
+            unk = c == "?"; cl = DIM if unk else C(c)
+            rr = 38 * kk
+            d.polygon([(x - rr, y), (x - rr * 1.75, y - rr * .65), (x - rr * 1.75, y + rr * .65)], fill=cl)
+            d.polygon([(x + rr, y), (x + rr * 1.75, y - rr * .65), (x + rr * 1.75, y + rr * .65)], fill=cl)
+            d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=cl, outline=COL["white"], width=4)
+            if unk: ctext(d, (x, y + 2), "?", F(BLK, max(8, int(40 * kk))), COL["white"])
+            if on and c == e.get("highlight"): d.ellipse([x - rr * 1.5, y - rr * 1.5, x + rr * 1.5, y + rr * 1.5], outline=COL["lime"], width=8)
+        if e.get("total"):
+            q = "?" in str(e["total"]); ctext(d, (W / 2, bot + 62), e["total"], F(BLK, 70), COL["pink"] if q else (COL["lime"] if on else COL["white"]))
     elif t == "cta":
         bob = math.sin(T * 6) * 12
         paste(im, pill_tile(e.get("text", "COMMENT YOUR ANSWER"), COL["lime"], None, 52), W / 2, cy - 30 + bob, 1, 0)
@@ -616,7 +688,7 @@ def prepare(spec, tl):
         for e in els:
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
-            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at"):
+            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "reveal_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
@@ -748,6 +820,12 @@ def sfx_mix(spec, tl, out):
                 ys = e.get("years", [])
                 for j, lab in enumerate(ys):
                     if "?" not in str(lab): ev.append((e["_t"]["drop_at"] + e.get("drop_dur", 1.5) * j / max(1, len(ys)) + .3, pop, .5))
+            if e["type"] == "spinner" and "spin_at" in e["_t"]:
+                g0, sd = e["_t"]["spin_at"], e.get("spin_dur", 2.2); tt_ = 0.0
+                while tt_ < sd * .92:
+                    ev.append((g0 + tt_, tick, .9)); tt_ += 0.045 + 0.30 * (tt_ / sd) ** 2
+            if e["type"] == "bag" and "fill_at" in e["_t"]:
+                for i in range(len(e["sweets"])): ev.append((e["_t"]["fill_at"] + e.get("fill_dur", 1.2) * i / max(1, len(e["sweets"])), pop, .4))
             if e["type"] == "dice" and e.get("roll", True):
                 for i in range(len(e["faces"])): ev.append((e["_at"] + .6 + .3 * i, clack, .7))
         if "_timer" in sc:
@@ -778,6 +856,26 @@ def contact(spec, tl, out):
         d.text((x + 6, y + th + 4), f"{spec['scenes'][si].get('id', si)} @{T:.1f}s", fill=(255, 255, 255))
     sheet.save(f"{out}/contact.jpg", quality=88)
 
+# ------------------------------------------------------------------ export for the Remotion renderer
+def export_props(spec, tl, out, spec_path, report):
+    scenes = []
+    for si, sc in enumerate(spec["scenes"]):
+        els = []
+        for e in sc.get("show", []):
+            d = {k: v for k, v in e.items() if not k.startswith("_")}
+            d["at"] = e["_at"]; d["until"] = e["_until"]; d["A"] = e["_t"]
+            els.append(d)
+        scenes.append({"id": sc.get("id", str(si)), "start": tl["scenes"][si]["start"], "end": tl["scenes"][si]["end"],
+                       "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "show": els})
+    lines = [dict(l, words=[{"t0": round(a, 3), "t1": round(b, 3), "w": w} for a, b, w in line_words(l)]) for l in tl["lines"]]
+    props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "meta": spec.get("meta", {}), "scenes": scenes, "lines": lines}
+    json.dump(props, open(f"{out}/props.json", "w"), indent=1, ensure_ascii=False)
+    meta = dict(spec.get("meta", {})); meta["duration"] = round(tl["total"], 2); meta["spec"] = os.path.basename(spec_path); meta["renderer"] = "remotion"
+    json.dump(meta, open(f"{out}/meta.json", "w"), indent=1)
+    report = [r for r in report if "content" not in r]   # layout is done (and auto-fitted) by the renderer
+    report.insert(0, f"duration {tl['total']:.1f}s, scenes {len(spec['scenes'])}")
+    open(f"{out}/report.txt", "w").write("\n".join(report) + "\n"); print("\n".join(report)); print("props:", f"{out}/props.json")
+
 # ------------------------------------------------------------------ main
 def main():
     spec_path, out = sys.argv[1], sys.argv[2]; stills = "--stills" in sys.argv
@@ -788,6 +886,8 @@ def main():
         if not sc.get("say"): sys.exit(f"scene {si} has no 'say' lines")
     tl = synth(spec, out)
     report = prepare(spec, tl)
+    if "--export" in sys.argv:                      # Remotion renderer: hand over resolved timings, skip PIL frames
+        export_props(spec, tl, out, spec_path, report); return
     init_worker(spec, tl)
     contact(spec, tl, out)
     if not stills:

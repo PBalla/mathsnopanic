@@ -1,0 +1,16 @@
+{
+  "name": "mnp-remotion",
+  "private": true,
+  "scripts": {
+    "render": "remotion render src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.550",
+    "@remotion/motion-blur": "^4.0.550",
+    "@types/react": "^18.3.12",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^5.6.3"
+  }
+}
