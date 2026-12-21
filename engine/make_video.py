@@ -281,6 +281,8 @@ def height(e):
     if t == "numberline": return 230
     if t == "spinner": return e.get("size", 520) + 70
     if t == "bag": return 560
+    if t == "choice": return 400
+    if t == "icon": return e.get("size", 300) + 80
     if t == "cta": return 200
     if t == "spacer": return e.get("h", 40)
     raise ValueError("unknown element type " + t)
@@ -686,7 +688,7 @@ def prepare(spec, tl):
         for e in els:
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
-            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at"):
+            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "reveal_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
@@ -854,6 +856,26 @@ def contact(spec, tl, out):
         d.text((x + 6, y + th + 4), f"{spec['scenes'][si].get('id', si)} @{T:.1f}s", fill=(255, 255, 255))
     sheet.save(f"{out}/contact.jpg", quality=88)
 
+# ------------------------------------------------------------------ export for the Remotion renderer
+def export_props(spec, tl, out, spec_path, report):
+    scenes = []
+    for si, sc in enumerate(spec["scenes"]):
+        els = []
+        for e in sc.get("show", []):
+            d = {k: v for k, v in e.items() if not k.startswith("_")}
+            d["at"] = e["_at"]; d["until"] = e["_until"]; d["A"] = e["_t"]
+            els.append(d)
+        scenes.append({"id": sc.get("id", str(si)), "start": tl["scenes"][si]["start"], "end": tl["scenes"][si]["end"],
+                       "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "show": els})
+    lines = [dict(l, words=[{"t0": round(a, 3), "t1": round(b, 3), "w": w} for a, b, w in line_words(l)]) for l in tl["lines"]]
+    props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "meta": spec.get("meta", {}), "scenes": scenes, "lines": lines}
+    json.dump(props, open(f"{out}/props.json", "w"), indent=1, ensure_ascii=False)
+    meta = dict(spec.get("meta", {})); meta["duration"] = round(tl["total"], 2); meta["spec"] = os.path.basename(spec_path); meta["renderer"] = "remotion"
+    json.dump(meta, open(f"{out}/meta.json", "w"), indent=1)
+    report = [r for r in report if "content" not in r]   # layout is done (and auto-fitted) by the renderer
+    report.insert(0, f"duration {tl['total']:.1f}s, scenes {len(spec['scenes'])}")
+    open(f"{out}/report.txt", "w").write("\n".join(report) + "\n"); print("\n".join(report)); print("props:", f"{out}/props.json")
+
 # ------------------------------------------------------------------ main
 def main():
     spec_path, out = sys.argv[1], sys.argv[2]; stills = "--stills" in sys.argv
@@ -864,6 +886,8 @@ def main():
         if not sc.get("say"): sys.exit(f"scene {si} has no 'say' lines")
     tl = synth(spec, out)
     report = prepare(spec, tl)
+    if "--export" in sys.argv:                      # Remotion renderer: hand over resolved timings, skip PIL frames
+        export_props(spec, tl, out, spec_path, report); return
     init_worker(spec, tl)
     contact(spec, tl, out)
     if not stills:

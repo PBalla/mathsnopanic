@@ -11,7 +11,13 @@ log = json.load(open("content/published.json"))
 entry = next((e for e in log if e["id"] == d["id"]), None)
 if entry is None:
     entry = {"id": d["id"], "title": d["title"], "date": datetime.date.today().isoformat(),
-             "visuals": sorted(set(main_visuals)), "theme": spec.get("theme", "neon"), "answer": d.get("answer", ""), "result": {}}
+             "visuals": sorted(set(main_visuals)), "answer": d.get("answer", ""), "result": {}}
+    m = spec.get("meta", {})
+    # analytics: what kind of video this was, so views/engagement can be compared per format later
+    for k in ("format", "hook", "challenge_type", "strand", "topic"): 
+        if m.get(k): entry[k] = m[k]
+    entry["duration"] = d.get("duration"); entry["renderer"] = m.get("renderer", "remotion" if "theme" not in spec else "pil")
+    if "theme" in spec: entry["theme"] = spec["theme"]
     log.append(entry)
 entry.setdefault("result", {}).update(res.get("results", {}))
 if res.get("youtube_at"): entry["youtube_at"] = res["youtube_at"]

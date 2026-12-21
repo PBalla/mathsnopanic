@@ -1,0 +1,92 @@
+// Generic Short: renders any spec exported by `python3 engine/make_video.py SPEC OUT --export` (props.json).
+import React, {useEffect, useState} from 'react';
+import {AbsoluteFill, Audio, continueRender, delayRender, staticFile, Easing} from 'remotion';
+import {Background, Captions, Progress, Timer, Sfx, useT, springAt, clamp, W, FONT} from './kit';
+import {REGISTRY, heightOf, sfxFor, El} from './elements';
+
+export type Scene = {id: string; start: number; end: number; timer: [number, number] | null; timer_label: string; show: El[]};
+export type ShortProps = {id: string; total: number; meta: any; scenes: Scene[]; lines: any[]};
+
+const AREA_TOP = 190, AREA_BOT = 1440, AREA_BOT_TIMER = 1165, TIMER_Y = 1300, GAP = 40;
+
+// auto-fit layout: stack flow elements in the content area and scale them up (to fill the frame) or down (to fit)
+// widest drawn content per type (px) -> caps how far an element may be scaled up without clipping
+const WIDTH: Record<string, number> = {graph: 1060, numberline: 1060, ladder: 1060, taxi: 1060, savings: 1060, share: 1000, choice: 1010, bar: 900,
+  rows: 880, steps: 880, triangle: 900, bag: 860, coins: 900, spinner: 760, grid: 900};
+const layout = (sc: Scene) => {
+  const flow = sc.show.filter((e) => e.y === undefined);
+  const hs = flow.map(heightOf); const total = hs.reduce((a, b) => a + b, 0) + GAP * Math.max(0, flow.length - 1);
+  const bot = sc.timer ? AREA_BOT_TIMER : AREA_BOT, area = bot - AREA_TOP;
+  const s = clamp(area / Math.max(1, total), 0.5, 1.35);
+  const ss = flow.map((e) => Math.min(s, Math.max(1, 1040 / (WIDTH[e.type] || 800))));
+  const used = hs.reduce((a, h, i) => a + h * ss[i], 0) + GAP * s * Math.max(0, flow.length - 1);
+  let y = AREA_TOP + Math.max(0, (area - used) / 2);
+  const pos = new Map<El, {cy: number; s: number; h: number}>();
+  flow.forEach((e, i) => { pos.set(e, {cy: y + (hs[i] * ss[i]) / 2, s: ss[i], h: hs[i]}); y += hs[i] * ss[i] + GAP * s; });
+  sc.show.forEach((e) => { if (e.y !== undefined) pos.set(e, {cy: e.y, s: 1, h: heightOf(e)}); });
+  return pos;
+};
+
+const ElementView: React.FC<{e: El; cy: number; s: number; h: number}> = ({e, cy, s, h}) => {
+  const {t, f, fps} = useT();
+  if (t < e.at - 1e-3 || t >= e.until + 0.25) return null;
+  const C = REGISTRY[e.type]; if (!C) return null;
+  const anim = e.anim ?? 'pop', k = springAt(f, fps, e.at, {damping: 12, stiffness: 170, mass: 0.7});
+  const out = t >= e.until ? clamp((e.until + 0.25 - t) / 0.25) : 1;
+  let sc = 1, op = 1, dx = 0;
+  if (anim === 'pop') { sc = 0.6 + 0.4 * k; op = clamp(k * 2.5); }
+  else if (anim === 'fade') op = Easing.out(Easing.cubic)(clamp((t - e.at) / 0.35));
+  else if (anim === 'slide') { dx = (1 - Easing.out(Easing.cubic)(clamp((t - e.at) / 0.4))) * 160; op = clamp((t - e.at) / 0.3); }
+  return (
+    <div style={{position: 'absolute', left: 0, top: cy - h / 2, width: W, height: h, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      transform: `translateX(${dx}px) scale(${s * sc})`, opacity: op * out}}>
+      <C e={e} h={h} />
+    </div>
+  );
+};
+
+const SceneView: React.FC<{sc: Scene}> = ({sc}) => {
+  const {t} = useT();
+  const pos = layout(sc);
+  // camera: gentle push-in across the scene; whip in from the right, out to the left
+  const push = 1 + 0.035 * clamp((t - sc.start) / Math.max(1, sc.end - sc.start));
+  let x = 0, b = 0;
+  if (t < sc.start + 0.3) { const k = Easing.out(Easing.cubic)(clamp((t - sc.start) / 0.3)); x = (1 - k) * 1080; b = (1 - k) * 26; }
+  if (t > sc.end - 0.22) { const k = Easing.in(Easing.cubic)(clamp((t - (sc.end - 0.22)) / 0.22)); x = -k * 1080; b = k * 26; }
+  return (
+    <AbsoluteFill style={{transform: `translateX(${x}px) scale(${push})`, transformOrigin: '50% 45%', filter: b > 0.5 ? `blur(${b}px)` : undefined}}>
+      {sc.show.map((e, i) => { const p = pos.get(e)!; return <ElementView key={i} e={e} cy={p.cy} s={p.s} h={p.h} />; })}
+      {sc.timer && <Timer a={sc.timer[0]} b={sc.timer[1]} y={TIMER_Y} label={sc.timer_label} />}
+    </AbsoluteFill>
+  );
+};
+
+export const Short: React.FC<ShortProps> = (p) => {
+  const {t} = useT();
+  const [h] = useState(() => delayRender('fonts'));
+  useEffect(() => {
+    Promise.all([
+      new FontFace('Fredoka', `url(${staticFile('fonts/fredoka-latin-700-normal.woff')})`, {weight: '700'}).load(),
+      new FontFace('Fredoka', `url(${staticFile('fonts/fredoka-latin-600-normal.woff')})`, {weight: '600'}).load(),
+    ]).then((fs) => { fs.forEach((x) => (document as any).fonts.add(x)); continueRender(h); });
+  }, [h]);
+  const sfx = React.useMemo(() => {
+    const out: React.ReactNode[] = [];
+    p.scenes.forEach((sc, si) => {
+      if (si > 0) out.push(<Sfx key={'w' + si} at={sc.start - 0.15} src="whoosh" vol={0.3} />);
+      sc.show.forEach((e) => out.push(...sfxFor(e)));
+      if (sc.timer) for (let i = 0; i < Math.floor(sc.timer[1] - sc.timer[0]); i++) out.push(<Sfx key={`tm${si}-${i}`} at={sc.timer[0] + 0.1 + i} src="tick" vol={0.6} />);
+    });
+    return out;
+  }, [p]);
+  return (
+    <AbsoluteFill style={{fontFamily: FONT}}>
+      <Background />
+      {p.scenes.map((sc, i) => (t >= sc.start - 0.02 && t < sc.end + 0.02) && <SceneView key={i} sc={sc} />)}
+      <Progress total={p.total} />
+      <Captions lines={p.lines} />
+      <Audio src={staticFile(`run/${p.id}/voice.wav`)} />
+      {sfx}
+    </AbsoluteFill>
+  );
+};

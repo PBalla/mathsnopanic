@@ -71,7 +71,10 @@ def main():
     spec_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "specs", f"{vid}.json")
     spec = json.load(open(spec_path)); tl = json.load(open(f"{out}/timeline.json"))
     video = f"{out}/video.mp4"; qa = f"{out}/qa"; os.makedirs(qa, exist_ok=True)
-    scenes = spec["scenes"]; theme = THEMES[spec.get("theme", "neon")]; M = {}
+    scenes = spec["scenes"]; M = {}
+    # house style (Remotion) has no themes: check its fixed palette against the cream background
+    theme = THEMES[spec["theme"]] if "theme" in spec else {"bg": (253, 241, 226), "size": 1.0, "col": {
+        "white": (29, 42, 74), "muted": (107, 115, 144), "lime": (40, 178, 100), "pink": (234, 60, 114), "red": (226, 48, 74), "cyan": (46, 120, 235)}}
 
     # ---------------- pacing
     total = tl["total"]; lens = [s["end"] - s["start"] for s in tl["scenes"]]
@@ -143,7 +146,8 @@ def main():
         jac = len(kinds & pk) / max(1, len(kinds | pk))
         M["same_pictures_as_last_video"] = item(round(jac, 2), jac <= 0.5, "<= 0.5 overlap of picture types with the previous video",
                                                 warn=jac <= 0.65, note=f"previous: {prev[-1]} {sorted(pk)}")
-        M["theme_changed"] = item(ps.get("theme") != spec.get("theme"), ps.get("theme") != spec.get("theme"), "theme differs from previous")
+        f0, f1 = ps.get("meta", {}).get("format"), spec.get("meta", {}).get("format")
+        M["format_rotated"] = item(f1, bool(f1) and f1 != f0, "meta.format set and different from the previous video", note=f"previous: {f0}")
 
     # ---------------- legibility
     sizes = []
@@ -167,6 +171,10 @@ def main():
     M["reward_sounds"] = item(dings, dings >= 3, ">= 3 dings/highlights (small rewards keep viewers in)", warn=True)
 
     # ---------------- ending
+    said_all = " ".join(l["t"].lower() for sc in scenes for l in sc["say"])
+    shown_all = " ".join(str(e.get("text", "")).lower() for sc in scenes for e in sc.get("show", []))
+    rl = "real life" in said_all or "real life" in shown_all
+    M["no_real_life_label"] = item(not rl, not rl, "never say/show 'real life': lead in with the situation itself")
     last = scenes[-1]; has_cta = any(e["type"] == "cta" for e in last.get("show", []))
     M["ends_with_cta"] = item(has_cta, has_cta, "last scene asks for a comment")
 

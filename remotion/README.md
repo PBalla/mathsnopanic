@@ -1,21 +1,20 @@
-# Remotion renderer (prototype)
+# Remotion renderer (the house style for every Short)
 
-A second renderer for Maths No Panic Shorts: real vector graphics, spring physics, motion blur,
-soft shadows, depth of field and camera moves, with Microsoft Fluent Emoji 3D icons (MIT licence,
-github.com/microsoft/fluentui-emoji) for real-world objects. Voice still comes from the Python engine (Kokoro).
+Soft-3D look: shaded objects with soft shadows, motion blur, spring motion, camera push-ins, whip transitions, kinetic
+captions. Real-world objects use Microsoft Fluent Emoji 3D (MIT licence, github.com/microsoft/fluentui-emoji) in
+`public/icons/` and `public/img/` (sweets are the Candy icon re-tinted; the jar is the Jar icon with its label removed).
+Voice and timings still come from the Python engine (Kokoro).
 
-Prototype = two scenes of 2026-12-21 spinner-quarters (spinner hook + sweets jar).
+    bash engine/setup.sh && (cd remotion && npm install)
+    python3 engine/make_video.py specs/<id>.json out/<id> --export   # voice.wav + props.json (all anchors resolved)
+    node remotion/render.mjs out/<id> --stills                       # out/<id>/contact.jpg (layout check, ~1 min)
+    nohup node remotion/render.mjs out/<id> > out/<id>/render.log 2>&1 &   # out/<id>/video.mp4 (~20 s per video second)
 
-    bash engine/setup.sh
-    python3 engine/make_video.py remotion/proto_spec.json out/proto-src --stills      # voice + timeline
-    cp out/proto-src/voice.wav remotion/public/voice.wav
-    python3 remotion/build_props.py out/proto-src/timeline.json remotion/public/timeline.json
-    cd remotion && npm install
-    npx remotion render src/index.ts Proto ../out/proto/video.mp4 \
-        --browser-executable=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome --codec=h264 --crf=19
+- `src/kit.tsx`: house style tokens, background, captions, timer, sound, shared bits
+- `src/elements.tsx`: every spec element type (see AGENT.md section 4) + its sound design
+- `src/Short.tsx`: scene layout (auto-fit: scales the stack to fill the frame), camera, transitions
+- `specs/examples/gallery.json`: one scene per element; render its stills after any change to check them all
+- `src/Proto.tsx`: the original two-scene prototype (kept for reference)
 
-Assets in public/img: sweets are the Fluent "Candy" icon re-tinted per colour (shading kept);
-jar is the Fluent "Jar" icon with its label removed.
-
-Licence note: Remotion is free for individuals and companies with up to 3 people; larger companies
-need a company licence (remotion.dev/license).
+Licence: Remotion is free for individuals and companies with up to 3 people; larger companies need a company licence
+(remotion.dev/license).
