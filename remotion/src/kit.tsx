@@ -18,8 +18,8 @@ export const PAL: Record<string, string[]> = {
   blue: ['#6aa8ff', '#2e78eb', '#1a4fa8'],
   yellow: ['#ffe27a', '#fac428', '#c28c00'],
   orange: ['#ffb36b', '#ff8a1f', '#c25a00'],
-  lime: ['#6fe0a0', '#28b264', '#167a42'],
-  green: ['#6fe0a0', '#28b264', '#167a42'],
+  lime: ['#4fcf88', '#1a8f4e', '#11683a'],
+  green: ['#4fcf88', '#1a8f4e', '#11683a'],
   purple: ['#b79bff', '#7c5cf0', '#4f32b8'],
   white: ['#3a4c82', INK, '#0f1830'],
   muted: ['#9aa1b8', MUTED, '#4a5170'],
@@ -125,7 +125,7 @@ export const Timer: React.FC<{a: number; b: number; y: number; label: string}> =
         <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT, fontWeight: 700,
           fontSize: 100, color: INK, transform: `scale(${0.7 + 0.3 * sec})`}}>{n}</div>
       </div>
-      <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 44, color: MUTED, marginTop: 12}}>{label}</div>
+      <div style={{fontFamily: FONT, fontWeight: 600, fontSize: 54, color: MUTED, marginTop: 12}}>{label}</div>
     </div>
   );
 };

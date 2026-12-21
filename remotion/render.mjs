@@ -2,7 +2,7 @@
 // Render a Short from out/<id>/props.json (made by `python3 engine/make_video.py SPEC out/<id> --export`).
 //   node remotion/render.mjs out/<id> --stills   -> out/<id>/contact.jpg (QA frames: each scene's end + each timer)
 //   node remotion/render.mjs out/<id>            -> out/<id>/video.mp4
-// Runs long (about 20 s of render per second of video on 2 cores): start it in the background and poll.
+// Runs long (about 25 s of render per second of video): start it in the background and poll.
 import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
@@ -49,7 +49,7 @@ sheet.save('${path.join(out, 'contact.jpg')}', quality=88)`, ...files]);
   let last = -1;
   await renderMedia({
     serveUrl, composition, inputProps: props, codec: 'h264', crf: 19, x264Preset: 'veryfast', browserExecutable: chrome,
-    outputLocation: path.join(out, 'video.tmp.mp4'), concurrency: 2,
+    outputLocation: path.join(out, 'video.tmp.mp4'), concurrency: 1,   // >1 makes this Chromium return tiled frames
     onProgress: ({progress}) => { const p = Math.floor(progress * 20); if (p !== last) { last = p; console.log(`render ${p * 5}%`); } },
   });
   fs.renameSync(path.join(out, 'video.tmp.mp4'), path.join(out, 'video.mp4'));

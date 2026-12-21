@@ -74,7 +74,7 @@ def main():
     scenes = spec["scenes"]; M = {}
     # house style (Remotion) has no themes: check its fixed palette against the cream background
     theme = THEMES[spec["theme"]] if "theme" in spec else {"bg": (253, 241, 226), "size": 1.0, "col": {
-        "white": (29, 42, 74), "muted": (107, 115, 144), "lime": (40, 178, 100), "pink": (234, 60, 114), "red": (226, 48, 74), "cyan": (46, 120, 235)}}
+        "white": (29, 42, 74), "muted": (107, 115, 144), "lime": (26, 143, 78), "pink": (234, 60, 114), "red": (226, 48, 74), "cyan": (46, 120, 235)}}
 
     # ---------------- pacing
     total = tl["total"]; lens = [s["end"] - s["start"] for s in tl["scenes"]]
@@ -106,6 +106,13 @@ def main():
         if run > longest: longest, at = run, t
     M["longest_frozen_s"] = item(round(longest / fps, 2), longest / fps <= 3.0, "<= 3 s with no visual change (captions count)",
                                  warn=longest / fps <= 4.5, note=f"ends at {at:.1f}s")
+    # broken render: frame made of a repeated tile (seen with parallel Chromium rendering). A tiled frame matches itself
+    # shifted by a fifth of its height and width; a real frame doesn't.
+    def period_err(f): return min(np.abs(f[p:] - f[:-p]).mean() for p in range(40, 241, 2))
+    tiled = [i / fps for i, f in enumerate(fr[::2]) if f.std() > 8 and period_err(f) < 1.5]
+    tiled = [t * 2 for t in tiled]
+    M["tiled_frames"] = item(len(tiled), not tiled, "0 frames made of a repeated tile (render glitch)",
+                             note=", ".join(f"{t:.1f}s" for t in tiled[:8]))
     first_move = next((i / fps for i, d in enumerate(diff) if d > 0.6), None)
     M["first_motion_s"] = item(first_move, first_move is not None and first_move <= 1.0, "something moves within 1 s")
     per_scene_motion = []
