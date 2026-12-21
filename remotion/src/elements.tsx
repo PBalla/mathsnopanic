@@ -85,7 +85,10 @@ const Die: React.FC<{face: number; size: number; rot?: number}> = ({face, size, 
 );
 
 const SWEET: Record<string, string> = {red: 'red', pink: 'red', cyan: 'blue', blue: 'blue', yellow: 'yellow', lime: 'green', green: 'green', purple: 'purple', orange: 'orange', '?': 'grey'};
-const Sweet: React.FC<{c: string; size: number; rot?: number; style?: React.CSSProperties}> = ({c, size, rot = 0, style}) => (
+const Sweet: React.FC<{c: string; size: number; rot?: number; style?: React.CSSProperties}> = ({c, size, rot = 0, style}) => c === '?' ? (
+  <div style={{width: size * 0.78, height: size * 0.78, margin: size * 0.11, borderRadius: '50%', background: 'radial-gradient(circle at 35% 30%, #e9ecf3, #a9b0c2 60%, #7c8499)',
+    boxShadow: '0 8px 10px rgba(0,0,0,.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', ...style}}><Txt size={size * 0.46} c="#fff" style={{textShadow: '0 3px 4px rgba(0,0,0,.25)'}}>?</Txt></div>
+) : (
   <div style={{position: 'relative', width: size, height: size, ...style}}>
     <Img src={staticFile(`img/sweet_${SWEET[c] || 'red'}.png`)} style={{width: size, height: size, transform: `rotate(${rot}deg)`, filter: 'drop-shadow(0 8px 6px rgba(0,0,0,.22))'}} />
     {c === '?' && <div style={{position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Txt size={size * 0.4} c="#fff" style={{textShadow: '0 3px 6px rgba(0,0,0,.35)'}}>?</Txt></div>}
@@ -127,7 +130,7 @@ const Wheel: React.FC<{e: El; R: number}> = ({e, R}) => {
         const a0 = -90 + i * step, a1 = a0 + step; const [x0, y0] = pt(a0, R); const [x1, y1] = pt(a1, R);
         const dimmed = hlOn && hs.size && !hs.has(i);
         return <path key={i} d={n === 1 ? `M${cx - R},${cy} a${R},${R} 0 1,0 ${2 * R},0 a${R},${R} 0 1,0 ${-2 * R},0` : `M${cx},${cy} L${x0},${y0} A${R},${R} 0 ${step > 180 ? 1 : 0} 1 ${x1},${y1} Z`}
-          fill={`url(#sg${i})`} opacity={dimmed ? 0.45 : 1} />;
+          fill={`url(#sg${i})`} opacity={dimmed ? 0.72 : 1} />;
       })}
       {hlOn && [...hs].map((i: any) => { const a0 = -90 + i * step, a1 = a0 + step; const [x0, y0] = pt(a0, R); const [x1, y1] = pt(a1, R);
         return <path key={'h' + i} d={`M${cx},${cy} L${x0},${y0} A${R},${R} 0 ${step > 180 ? 1 : 0} 1 ${x1},${y1} Z`} fill="#fff" opacity={0.3 * glow} stroke="#fff6c2" strokeWidth={18 * glow} />; })}
@@ -173,15 +176,16 @@ export const spinTicks = (e: El) => {
 };
 
 // ---------------------------------------------------------------- jar of sweets ("bag" in specs)
+const SWEET_SIZE = (n: number) => (n <= 3 ? 185 : n <= 4 ? 175 : n <= 6 ? 145 : 128);
 const SLOTS = (n: number) => {
-  const cols = n > 6 ? 4 : n <= 4 ? Math.min(n, 2) : 3, out: number[][] = [];
+  const cols = n > 6 ? 4 : n === 4 ? 2 : 3, sz = SWEET_SIZE(n), gap = sz + 16, out: number[][] = [];
   for (let i = 0; i < n; i++) { const r = Math.floor(i / cols), c = i % cols; const nr = Math.min(cols, n - r * cols);
-    out.push([(c - (nr - 1) / 2) * (cols > 3 ? 118 : 150) + ((r % 2) * 18), 215 - r * 120]); }
+    out.push([(c - (nr - 1) / 2) * gap, 250 - sz / 2 - r * (sz + 4)]); }
   return out;
 };
 const Jar: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
-  const sw: string[] = e.sweets, n = sw.length, slots = SLOTS(n), JS = 0.8;
+  const sw: string[] = e.sweets, n = sw.length, slots = SLOTS(n), JS = 0.8, SZ = SWEET_SIZE(n);
   const fa = e.A.fill_at, dur = e.fill_dur ?? 1.2, pk = e.pick, pa = e.A.pick_at;
   const hlOn = e.A.highlight_at !== undefined && t >= e.A.highlight_at;
   const pulse = hlOn ? Math.max(0, Math.sin(Math.min(Math.PI, (t - e.A.highlight_at) * 6))) : 0;
@@ -204,14 +208,14 @@ const Jar: React.FC<P> = ({e}) => {
       else { const kk = Easing.out(Easing.quad)((u - 0.4) / 0.6), peak = neck.y - 160; px = neck.x + (LAND.x - neck.x) * kk;
         py = (1 - kk) * (1 - kk) * neck.y + 2 * (1 - kk) * kk * peak + kk * kk * LAND.y; s = 1 + 0.4 * kk; }
       const landed = t >= pa + 0.9; const b = landed ? Math.abs(Math.sin((t - pa - 0.9) * 10)) * Math.exp(-(t - pa - 0.9) * 6) * 24 : 0;
-      const node = <div style={{position: 'absolute', left: px - 100, top: py - 100 - b, transform: `scale(${s})`,
-        filter: `drop-shadow(0 0 ${16 * u}px rgba(255,255,255,.9)) drop-shadow(0 0 ${30 * u}px rgba(255,214,90,.75))`}}><Sweet c={c} size={200} rot={rot * (1 - u)} /></div>;
-      if (inside) inJar.push(<div key={i} style={{position: 'absolute', left: (px - JX) / JS - 100, top: (py - JY) / JS - 100}}><Sweet c={c} size={200} rot={rot} /></div>);
+      const node = <div style={{position: 'absolute', left: px - SZ / 2, top: py - SZ / 2 - b, transform: `scale(${s})`,
+        filter: `drop-shadow(0 0 ${16 * u}px rgba(255,255,255,.9)) drop-shadow(0 0 ${30 * u}px rgba(255,214,90,.75))`}}><Sweet c={c} size={SZ} rot={rot * (1 - u)} /></div>;
+      if (inside) inJar.push(<div key={i} style={{position: 'absolute', left: (px - JX) / JS - SZ / 2, top: (py - JY) / JS - SZ / 2}}><Sweet c={c} size={SZ} rot={rot} /></div>);
       else front = <>{landed && <div style={{position: 'absolute', left: LAND.x - 110, top: LAND.y + 70, width: 220, height: 44, borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(90,40,30,.38), rgba(90,40,30,0))'}} />}{node}</>;
       return;
     }
-    inJar.push(<div key={i} style={{position: 'absolute', left: x - 100, top: y - 100 - (1 - k) * 760, transform: `scale(${1 + (lit ? 0.25 * pulse : 0)})`,
-      filter: lit ? 'drop-shadow(0 0 26px rgba(255,80,100,.85))' : undefined}}><Sweet c={c} size={200} rot={rot} /></div>);
+    inJar.push(<div key={i} style={{position: 'absolute', left: x - SZ / 2, top: y - SZ / 2 - (1 - k) * 760, transform: `scale(${1 + (lit ? 0.25 * pulse : 0)})`,
+      filter: lit ? 'drop-shadow(0 0 26px rgba(255,80,100,.85))' : undefined}}><Sweet c={c} size={SZ} rot={c === '?' ? 0 : rot / 2} /></div>);
   });
   const totQ = e.total && String(e.total).includes('?');
   return (

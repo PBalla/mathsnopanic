@@ -45,13 +45,13 @@ const ElementView: React.FC<{e: El; cy: number; s: number; h: number}> = ({e, cy
   );
 };
 
-const SceneView: React.FC<{sc: Scene}> = ({sc}) => {
+const SceneView: React.FC<{sc: Scene; first?: boolean}> = ({sc, first}) => {
   const {t} = useT();
   const pos = layout(sc);
   // camera: gentle push-in across the scene; whip in from the right, out to the left
   const push = 1 + 0.035 * clamp((t - sc.start) / Math.max(1, sc.end - sc.start));
   let x = 0, b = 0;
-  if (t < sc.start + 0.3) { const k = Easing.out(Easing.cubic)(clamp((t - sc.start) / 0.3)); x = (1 - k) * 1080; b = (1 - k) * 26; }
+  if (!first && t < sc.start + 0.3) { const k = Easing.out(Easing.cubic)(clamp((t - sc.start) / 0.3)); x = (1 - k) * 1080; b = (1 - k) * 26; }
   if (t > sc.end - 0.22) { const k = Easing.in(Easing.cubic)(clamp((t - (sc.end - 0.22)) / 0.22)); x = -k * 1080; b = k * 26; }
   return (
     <AbsoluteFill style={{transform: `translateX(${x}px) scale(${push})`, transformOrigin: '50% 45%', filter: b > 0.5 ? `blur(${b}px)` : undefined}}>
@@ -82,7 +82,7 @@ export const Short: React.FC<ShortProps> = (p) => {
   return (
     <AbsoluteFill style={{fontFamily: FONT}}>
       <Background />
-      {p.scenes.map((sc, i) => (t >= sc.start - 0.02 && t < sc.end + 0.02) && <SceneView key={i} sc={sc} />)}
+      {p.scenes.map((sc, i) => (t >= sc.start - 0.02 && t < sc.end + 0.02) && <SceneView key={i} sc={sc} first={i === 0} />)}
       <Progress total={p.total} />
       <Captions lines={p.lines} />
       <Audio src={staticFile(`run/${p.id}/voice.wav`)} />
