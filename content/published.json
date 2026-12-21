@@ -392,5 +392,44 @@
    }
   },
   "youtube_at": "2026-12-20T10:36:31.000Z"
+ },
+ {
+  "id": "2026-12-21-spinner-quarters",
+  "title": "4 equal parts, 1 is red: what's the chance? 🎯",
+  "date": "2026-12-21",
+  "visuals": [
+   "bag",
+   "bignum",
+   "equation",
+   "icon",
+   "rows",
+   "spinner"
+  ],
+  "theme": "neon",
+  "answer": "1/3 (1 red sweet out of 3); harder: 2 red sweets (a quarter of 8 = 2)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b292d672ace854902e1a3d5"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b292d712ace854902e1a6f9"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b292d740acba95d98f50f13"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "youtube_at": "2026-12-21T13:45:21.000Z"
  }
 ]
