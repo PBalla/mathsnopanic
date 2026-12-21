@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""Shorts validator, part 1: objective UX/UI metrics + a review pack for the independent critic.
+
+    python3 qa/validate.py out/<id> [specs/<id>.json]
+
+Reads the rendered video (video.mp4), timeline.json and the spec. Writes:
+  out/<id>/qa/metrics.json     every metric, each with value, target and pass/warn/fail
+  out/<id>/qa/review_sheet.jpg 3 frames per scene (start / middle / end) with the spoken words under them
+  out/<id>/qa/transcript.md    timed transcript, one block per scene (what the viewer hears)
+Exit code 0 always; the verdict is in metrics.json ("fails" list). The critic (qa/critic.md) reads only the
+review pack + metrics, never the spec reasoning, so it judges what a viewer would actually see and hear.
+"""
+import json, math, os, re, subprocess, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "engine"))
+from themes import THEMES  # noqa: E402
+
+W, H = 1080, 1920
+CAPTION_TOP = 1400
+# words in the script that promise a specific picture -> element types that deliver it
+PROMISES = {
+    "spinner": {"spinner"}, "spin": {"spinner"}, "coin": {"coins"}, "coins": {"coins"}, "dice": {"dice"}, "die": {"dice"},
+    "sweet": {"bag", "share"}, "sweets": {"bag", "share"}, "bag": {"bag", "share"}, "ladder": {"ladder"},
+    "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
+    "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline"}, "triangle": {"triangle", "ladder"},
+    "squares": {"grid"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
+}
+ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", "taxi", "share", "savings",
+                 "numberline", "spinner", "bag", "rows"}
+REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag"}
+
+
+def item(value, ok, target, warn=False, note=""):
+    return {"value": value, "target": target, "status": "pass" if ok else ("warn" if warn else "fail"), "note": note}
+
+
+def lum(c):
+    def ch(v):
+        v /= 255; return v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
+    r, g, b = c[:3]; return .2126 * ch(r) + .7152 * ch(g) + .0722 * ch(b)
+
+
+def contrast(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True); return (la + .05) / (lb + .05)
+
+
+def frames(video, fps=4):
+    """Downscaled grey frames (270x480) at `fps` for motion analysis."""
+    cmd = ["ffmpeg", "-loglevel", "error", "-i", video, "-vf", f"fps={fps},scale=270:480,format=gray", "-f", "rawvideo", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.uint8).reshape(-1, 480, 270).astype(np.float32)
+
+
+def grab(video, t):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{t:.2f}", "-i", video, "-frames:v", "1",
+                          "-vf", "scale=360:640", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    return Image.frombytes("RGB", (360, 640), raw)
+
+
+def loudness(video):
+    r = subprocess.run(["ffmpeg", "-i", video, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = re.search(r"mean_volume: (-?[\d.]+) dB", r); p = re.search(r"max_volume: (-?[\d.]+) dB", r)
+    return (float(m.group(1)) if m else None, float(p.group(1)) if p else None)
+
+
+def main():
+    out = sys.argv[1].rstrip("/"); vid = os.path.basename(out)
+    spec_path = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "specs", f"{vid}.json")
+    spec = json.load(open(spec_path)); tl = json.load(open(f"{out}/timeline.json"))
+    video = f"{out}/video.mp4"; qa = f"{out}/qa"; os.makedirs(qa, exist_ok=True)
+    scenes = spec["scenes"]; theme = THEMES[spec.get("theme", "neon")]; M = {}
+
+    # ---------------- pacing
+    total = tl["total"]; lens = [s["end"] - s["start"] for s in tl["scenes"]]
+    words = sum(len(l["text"].split()) for l in tl["lines"])
+    talk = sum(l["end"] - l["start"] for l in tl["lines"])
+    M["duration_s"] = item(round(total, 1), 35 <= total <= 90, "35-90 s (60 s+ wanted)")
+    M["longest_scene_s"] = item(round(max(lens), 1), max(lens) <= 10, "<= 10 s", warn=max(lens) <= 12,
+                                note=scenes[lens.index(max(lens))].get("id", ""))
+    wpm = words / max(1e-6, talk) * 60
+    M["speech_wpm"] = item(round(wpm), 130 <= wpm <= 210, "130-210 words/min while talking (gaps excluded)", warn=True)
+    first_q = next((l["end"] for l in tl["lines"] if "?" in l["text"]), None)
+    M["first_question_at_s"] = item(round(first_q, 1) if first_q else None, bool(first_q) and first_q <= 5, "question asked within 5 s")
+    timers = [s for s in scenes if s.get("timer")]
+    M["thinking_timers"] = item(len(timers), len(timers) >= 2, ">= 2 timed pauses")
+
+    # ---------------- motion (does something move, or is the screen frozen?)
+    fps = 4; fr = frames(video, fps)
+    diff = np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2))           # mean abs grey change per step
+    still = diff < 0.35
+    timer_spans = []
+    for si, sc in enumerate(scenes):
+        if sc.get("timer"):
+            last = [l for l in tl["lines"] if l["scene"] == si][-1]; timer_spans.append((last["end"], tl["scenes"][si]["end"]))
+    def in_timer(t): return any(a <= t <= b for a, b in timer_spans)
+    run, longest, at = 0, 0, 0
+    for i, s in enumerate(still):
+        t = (i + 1) / fps
+        run = run + 1 if (s and not in_timer(t)) else 0
+        if run > longest: longest, at = run, t
+    M["longest_frozen_s"] = item(round(longest / fps, 2), longest / fps <= 3.0, "<= 3 s with no visual change (captions count)",
+                                 warn=longest / fps <= 4.5, note=f"ends at {at:.1f}s")
+    first_move = next((i / fps for i, d in enumerate(diff) if d > 0.6), None)
+    M["first_motion_s"] = item(first_move, first_move is not None and first_move <= 1.0, "something moves within 1 s")
+    per_scene_motion = []
+    for si, s in enumerate(tl["scenes"]):
+        a, b = int(s["start"] * fps), max(int(s["start"] * fps) + 1, int(s["end"] * fps) - 1)
+        per_scene_motion.append(round(float(diff[a:b].mean()) if b > a else 0, 2))
+    # visual coverage: share of the content area that is not background, at each scene's midpoint
+    cover = []
+    for si, s in enumerate(tl["scenes"]):
+        f = fr[min(len(fr) - 1, int((s["start"] + s["end"]) / 2 * fps))]
+        area = f[int(230 / 4):int(1330 / 4), :]; bg = np.median(area)
+        cover.append(round(float((np.abs(area - bg) > 18).mean()), 3))
+    sparse = [scenes[i].get("id", i) for i, c in enumerate(cover) if c < 0.035]
+    M["sparse_scenes"] = item(sparse, len(sparse) <= 2, "<= 2 scenes that are mostly empty paper/background", warn=len(sparse) <= 4)
+
+    # ---------------- illustration: do the pictures match the words, and vary?
+    types_per_scene = [[e["type"] for e in sc.get("show", [])] for sc in scenes]
+    text_only = [scenes[i].get("id", i) for i, ts in enumerate(types_per_scene) if not (set(ts) & ILLUSTRATIONS)]
+    M["text_only_scenes"] = item(text_only, len(text_only) <= 4, "<= 4 scenes with no picture (only text/pills/equations)",
+                                 warn=len(text_only) <= 6)
+    broken = []
+    for si, sc in enumerate(scenes):
+        said = {re.sub(r"[^a-z]", "", w.lower()) for l in sc["say"] for w in l["t"].split()}
+        have = set(types_per_scene[si])
+        for w in said:
+            if w in PROMISES and not (PROMISES[w] & have):
+                # a picture said in a scene may be drawn in the scene right before (e.g. "this spinner" after it appeared)
+                prev = set(types_per_scene[si - 1]) if si else set()
+                if not (PROMISES[w] & prev): broken.append(f"{sc.get('id', si)}: says '{w}' but shows {sorted(have) or 'nothing'}")
+    M["says_but_not_shown"] = item(broken, not broken, "every object named in the script is drawn on screen")
+    kinds = {t for ts in types_per_scene for t in ts if t in ILLUSTRATIONS}
+    M["illustration_kinds"] = item(sorted(kinds), len(kinds) >= 3, ">= 3 different picture types", warn=len(kinds) >= 2)
+    M["real_world_pictures"] = item(sorted(kinds & REAL_WORLD), bool(kinds & REAL_WORLD), ">= 1 real-world object drawn")
+    prev = sorted(p for p in os.listdir(os.path.join(ROOT, "specs")) if p.endswith(".json") and p < os.path.basename(spec_path))
+    if prev:
+        ps = json.load(open(os.path.join(ROOT, "specs", prev[-1])))
+        pk = {e["type"] for sc in ps["scenes"] for e in sc.get("show", []) if e["type"] in ILLUSTRATIONS}
+        jac = len(kinds & pk) / max(1, len(kinds | pk))
+        M["same_pictures_as_last_video"] = item(round(jac, 2), jac <= 0.5, "<= 0.5 overlap of picture types with the previous video",
+                                                warn=jac <= 0.65, note=f"previous: {prev[-1]} {sorted(pk)}")
+        M["theme_changed"] = item(ps.get("theme") != spec.get("theme"), ps.get("theme") != spec.get("theme"), "theme differs from previous")
+
+    # ---------------- legibility
+    sizes = []
+    for sc in scenes:
+        for e in sc.get("show", []):
+            if e["type"] in ("text", "title", "pill", "equation"):
+                sizes.append(e.get("size", {"text": 50, "title": 120, "pill": 60, "equation": 96}[e["type"]]) * theme.get("size", 1))
+    M["smallest_text_px"] = item(round(min(sizes)) if sizes else None, not sizes or min(sizes) >= 44, ">= 44 px on a 1080 px wide frame", warn=True)
+    bgc = theme["bg"]; worst = min((contrast(c, bgc), n) for n, c in theme["col"].items() if n not in ("yellow",))
+    M["worst_text_contrast"] = item(round(worst[0], 2), worst[0] >= 3.0, ">= 3:1 against background (WCAG large text)", note=worst[1])
+    low = [sc.get("id") for sc in scenes for e in sc.get("show", []) if "y" in e and e["y"] > CAPTION_TOP - 100]
+    M["under_captions"] = item(low, not low, f"nothing centred below y={CAPTION_TOP - 100}")
+    crowded = [sc.get("id") for sc in scenes if len(sc.get("show", [])) > 3]
+    M["crowded_scenes"] = item(crowded, not crowded, "<= 3 elements per scene")
+
+    # ---------------- sound
+    mean_db, max_db = loudness(video)
+    M["audio_mean_db"] = item(mean_db, mean_db is not None and -24 <= mean_db <= -12, "-24..-12 dB mean")
+    M["audio_peak_db"] = item(max_db, max_db is not None and max_db <= -0.3, "<= -0.3 dB peak (no clipping)")
+    dings = sum(1 for sc in scenes for e in sc.get("show", []) if e.get("ding") or "highlight_at" in e)
+    M["reward_sounds"] = item(dings, dings >= 3, ">= 3 dings/highlights (small rewards keep viewers in)", warn=True)
+
+    # ---------------- ending
+    last = scenes[-1]; has_cta = any(e["type"] == "cta" for e in last.get("show", []))
+    M["ends_with_cta"] = item(has_cta, has_cta, "last scene asks for a comment")
+
+    fails = [k for k, v in M.items() if v["status"] == "fail"]; warns = [k for k, v in M.items() if v["status"] == "warn"]
+    res = {"id": vid, "metrics": M, "fails": fails, "warns": warns, "scene_motion": dict(zip([s.get("id") for s in scenes], per_scene_motion)),
+           "scene_coverage": dict(zip([s.get("id") for s in scenes], cover))}
+    json.dump(res, open(f"{qa}/metrics.json", "w"), indent=1, ensure_ascii=False)
+
+    # ---------------- review pack for the critic (what a viewer sees + hears, nothing else)
+    tw, th = 360, 640; font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 17)
+    rows = []
+    for si, s in enumerate(tl["scenes"]):
+        ts = [s["start"] + .35, (s["start"] + s["end"]) / 2, s["end"] - .2]
+        rows.append((si, ts))
+    per_sheet = 4
+    sheets = []
+    for k in range(0, len(rows), per_sheet):
+        chunk = rows[k:k + per_sheet]; sh = Image.new("RGB", (3 * tw, len(chunk) * (th + 70)), (0, 0, 0)); d = ImageDraw.Draw(sh)
+        for r, (si, ts) in enumerate(chunk):
+            for c, t in enumerate(ts):
+                sh.paste(grab(video, t), (c * tw, r * (th + 70)))
+                d.text((c * tw + 6, r * (th + 70) + th + 4), f"{scenes[si].get('id', si)} @{t:.1f}s", fill=(255, 220, 0), font=font)
+            said = " ".join(l["text"] for l in tl["lines"] if l["scene"] == si)
+            d.text((6, r * (th + 70) + th + 26), said[:120], fill=(255, 255, 255), font=font)
+            if len(said) > 120: d.text((6, r * (th + 70) + th + 46), said[120:240], fill=(255, 255, 255), font=font)
+        p = f"{qa}/review_{k // per_sheet + 1}.jpg"; sh.save(p, quality=85); sheets.append(p)
+    with open(f"{qa}/transcript.md", "w") as f:
+        f.write(f"# Transcript ({total:.1f} s)\n\n")
+        for si, s in enumerate(tl["scenes"]):
+            f.write(f"## {scenes[si].get('id', si)}  {s['start']:.1f}–{s['end']:.1f} s\n")
+            for l in tl["lines"]:
+                if l["scene"] == si: f.write(f"- [{l['start']:.1f}s] {l['text']}\n")
+            f.write("\n")
+    print(f"QA {vid}: {len(fails)} fail, {len(warns)} warn")
+    for k in fails: print(f"  FAIL {k}: {M[k]['value']} (target {M[k]['target']}) {M[k]['note']}")
+    for k in warns: print(f"  warn {k}: {M[k]['value']} (target {M[k]['target']}) {M[k]['note']}")
+    print("review pack:", ", ".join(sheets), f"{qa}/transcript.md")
+
+
+if __name__ == "__main__":
+    main()

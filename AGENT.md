@@ -45,7 +45,17 @@ Scene arc to follow: `hook (easy Q + timer) → win → step (harder Q + timer) 
 5. Check the facts: work every number in the script out in python. Every spoken number must be right.
 6. `python3 engine/make_video.py specs/<id>.json out/<id> --stills`, then **look at** `out/<id>/contact.jpg`.
    Fix any overlap, clipping, empty scene or `WARN` in `report.txt`. At most 3 rounds.
+6b. **Pictures must act out the words.** If the script names an object (spinner, bag of sweets, ladder, taxi…), draw that
+   object with its element, and make it do what is said (spins, gets picked, gets counted). If no element exists, add one
+   to `engine/make_video.py` (commit it on a separate `engine/<name>` branch + PR, never in the draft).
 7. Full render: `python3 engine/make_video.py specs/<id>.json out/<id>`.
+7b. **Validate** (max 2 fix rounds):
+   `python3 qa/validate.py out/<id>`: objective metrics (frozen screen, empty scenes, words-vs-pictures, contrast, sound, pacing)
+   into `out/<id>/qa/metrics.json` plus a review pack. Fix every `FAIL`.
+   Then get an **independent** rating: spawn a fresh agent (Agent tool, general-purpose) with only this prompt:
+   "Read qa/critic.md and follow it for out/<id>. Do not read specs/, AGENT.md or content/." It returns 1–10 scores,
+   skip risks and top fixes (`out/<id>/qa/critic.json`). Apply the fixes that fit the format rules above, re-render, re-rate
+   with a *new* agent. Put the final overall score in the message to the human.
 8. Open the draft for approval: `bash scripts/open_draft.sh <id>`
    (puts the video on a throwaway `media/<id>` branch, the spec on `draft/<id>`, and opens a PR). Commit nothing else.
 9. Send the human the video file plus the PR link, with one line on what's different today.
@@ -92,6 +102,8 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `taxi` | real-world fare: taxi on a road + fare meter. `fare` ("€3", "€?" turns pink), `km` (text under the meter), `meter_label` "FARE", `drive_at` (car rolls in), `highlight_at` (meter turns lime); ~420 px tall |
 | `share` | real-world sharing: sweets or € coins dealt into named bags. `counts` [4,8], `parts` [1,2] (deal order), `names`, `item` "sweet"\|"coin", `totals` (text under each bag; "?" hides that bag in pink), `deal_at`, `deal_dur` 1.6, `highlight_at`; ~520 px tall |
 | `savings` | real-world money over time: piggy bank or bike + one € coin per year. `kind` "piggy"\|"bike", `start` ("€100": on the piggy / bike price tag), `years` ["+€10", …] ("?" hides that coin in pink), `label` ("SAVINGS", "LOAN"), `total` (text under; "?" turns pink), `note` (big pink text on the right when `years` is empty, e.g. "? years"), `drop_at`, `drop_dur` 1.5, `highlight_at`; ~520 px tall |
+| `spinner` | real spinner: `sectors` [{`color`, `label`}] (equal parts), `size` 520, `spin_at` (arrow spins, ticking sound), `spin_dur` 2.2, `turns` 3, `land` (sector idx it stops on), `land_pos` .25, `reveal` [anchor per sector] (numbers 1..n pop in), `highlight` [idx], `highlight_at` (lime rim, others fade); ~size+70 px tall |
+| `bag` | bag of sweets with exact colours: `sweets` ["red","cyan",…] ("?" = unknown grey sweet), `label`, `total` ("?" turns pink), `fill_at`, `fill_dur` 1.2 (sweets drop in), `pick` idx + `pick_at` (that sweet lifts out), `highlight` colour + `highlight_at`; ~560 px tall |
 | `numberline` | `from`, `to`, `step`, `point`, `point_at`, `label` |
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |
