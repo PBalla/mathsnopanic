@@ -13,7 +13,8 @@
    "instagram": {
     "post": {
      "id": "6b1853e17c0d254cb124d4d3"
-    }
+    },
+    "status": "sent"
    }
   }
  },
@@ -32,17 +33,20 @@
    "tiktok": {
     "post": {
      "id": "6b1925b3a408a7127a8c9a74"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b1925bd8d93045528a819a0"
-    }
+    },
+    "status": "sent"
    },
    "instagram": {
     "post": {
      "id": "6b1925bf8d93045528a81a59"
-    }
+    },
+    "status": "sent"
    }
   }
  },
@@ -60,17 +64,20 @@
    "tiktok": {
     "post": {
      "id": "6b1a819c971a0e44b3dfa451"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b1a81a6d9fea6d038306a27"
-    }
+    },
+    "status": "sent"
    },
    "instagram": {
     "post": {
      "id": "6b1a81a9d9fea6d038306a8f"
-    }
+    },
+    "status": "sent"
    }
   }
  },
@@ -89,17 +96,20 @@
    "tiktok": {
     "post": {
      "id": "6b1bce6bdbdd42ce3adb89df"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b1bce7571b62b5b57600a35"
-    }
+    },
+    "status": "sent"
    },
    "instagram": {
     "post": {
      "id": "6b1bce7753133fb5cc3ec63e"
-    }
+    },
+    "status": "sent"
    }
   }
  },
@@ -118,17 +128,20 @@
    "tiktok": {
     "post": {
      "id": "6b1d1c00669944ad5fc7d9b0"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b1d1c0be4127730e1539c68"
-    }
+    },
+    "status": "sent"
    },
    "instagram": {
     "post": {
      "id": "6b1d1c0deb81417f37001183"
-    }
+    },
+    "status": "sent"
    }
   }
  },
@@ -147,17 +160,20 @@
    "tiktok": {
     "post": {
      "id": "6b1e78e74e5641fbccb773d6"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b1e78f24e5641fbccb774ab"
-    }
+    },
+    "status": "sent"
    },
    "instagram": {
     "post": {
      "id": "6b1e78f474fb13340947cfcc"
-    }
+    },
+    "status": "sent"
    }
   }
  },
@@ -176,17 +192,20 @@
    "tiktok": {
     "post": {
      "id": "6b1fc3f5b1b8b7edcb54cebf"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b1fc400b1b8b7edcb54d1f9"
-    }
+    },
+    "status": "sent"
    },
    "instagram": {
     "post": {
      "id": "6b1fc402e7bab4aa597908cf"
-    }
+    },
+    "status": "sent"
    }
   }
  },
@@ -206,17 +225,20 @@
    "tiktok": {
     "post": {
      "id": "6b21186486da2d3c366721a9"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b21186edb2b2670abc60ec7"
-    }
+    },
+    "status": "sent"
    },
    "instagram": {
     "post": {
      "id": "6b211871db2b2670abc60eca"
-    }
+    },
+    "status": "sent"
    }
   }
  },
@@ -236,7 +258,8 @@
    "tiktok": {
     "post": {
      "id": "6b22622215afc7cfb0abf9ff"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "message": "You have already scheduled the maximum number of posts YouTube allows in a day (1). Please consider scheduling this post for another day.",
@@ -245,7 +268,8 @@
    "instagram": {
     "post": {
      "id": "6b22622e2991220855a0bffe"
-    }
+    },
+    "status": "sent"
    }
   },
   "youtube_at": "2026-12-18T11:37:49.000Z"
@@ -266,17 +290,20 @@
    "tiktok": {
     "post": {
      "id": "6b23be0ce1fca623e6b899a3"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b23be17e1fca623e6b89ebe"
-    }
+    },
+    "status": "sent"
    },
    "instagram": {
     "post": {
      "id": "6b23be1dc4a09de3c85aca27"
-    }
+    },
+    "status": "sent"
    }
   },
   "youtube_at": "2026-12-17T10:49:11.000Z"
@@ -297,18 +324,23 @@
    "tiktok": {
     "post": {
      "id": "6b2509caca3630c14d775d46"
-    }
+    },
+    "status": "sent"
    },
    "youtube": {
     "post": {
      "id": "6b2509d4d38ef6b539327eb1"
     },
-    "error": "Buffer: daily publishing limit reached (Free plan = 1 YouTube Short per rolling 24 h)"
+    "error": {
+     "message": "This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel."
+    },
+    "status": "error"
    },
    "instagram": {
     "post": {
      "id": "6b2509d547b7af460678d891"
-    }
+    },
+    "status": "sent"
    }
   },
   "youtube_at": "2026-12-18T10:24:32.000Z"
@@ -380,7 +412,7 @@
     "mode": "shareNow",
     "status": "error",
     "error": {
-     "message": "The daily posting limit for this channel has been reached! Please try reducing the amount of times per day in your schedule and try again later."
+     "message": "This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel."
     }
    },
    "instagram": {
@@ -456,10 +488,7 @@
      "id": "6b2a5c4ec25139f5a6ebab76"
     },
     "mode": "shareNow",
-    "status": "error",
-    "error": {
-     "message": "This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel."
-    }
+    "status": "sent"
    },
    "instagram": {
     "post": {
