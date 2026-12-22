@@ -73,6 +73,8 @@ sheet.save('${path.join(out, 'contact.jpg')}', quality=88)`, ...files]);
   }));
   const list = (ext) => { const l = path.join(tmp, `${ext}.txt`); fs.writeFileSync(l, parts.map((f) => `file '${path.basename(f, '.mp4')}.${ext}'`).join('\n')); return l; };
   ff('-f', 'concat', '-i', list('mp4'), '-f', 'concat', '-i', list('wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+    // the parts' timestamps are rounded to milliseconds: put every frame back on the exact 30 fps grid
+    '-bsf:v', 'setts=pts=round(PTS*TB*30)*3000:dts=round(DTS*TB*30)*3000:duration=3000:time_base=1/90000', '-video_track_timescale', '90000',
     '-af', `loudnorm=I=${LUFS}:TP=${TRUE_PEAK}:LRA=11`, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', path.join(out, 'video.tmp.mp4'));
   const frames = parseInt(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', path.join(out, 'video.tmp.mp4')]).toString(), 10);
   if (frames !== N) throw new Error(`joined video has ${frames} frames, expected ${N}`);
