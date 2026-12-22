@@ -1,4 +1,11 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Fewer sound effects: one sound per picture moment, none for things the voice is counting or listing (1-2-3-4, each sweet dropping in) (Prav, 2026-12-21, #20).
+- Keep the soft-3D Remotion look for every video (render with remotion/render.mjs); never fall back to the flat PIL frames (Prav, 2026-12-21).
+- Rotate the story format daily (easy-first → hard-first → real-world-first → pick-one) and set meta.format/meta.hook so engagement can be compared per format (Prav, 2026-12-21).
+- Never say or show "Real life" as a label; lead into the example with the situation itself ("Got a jar of sweets?") (Prav, 2026-12-21).
+- Apply every critic fix, building new elements when needed; list any skipped fix with its reason in the PR (Prav, 2026-12-21).
+- Draw what you say: when the script names an object (spinner, bag of sweets, ladder…), show that exact object and make it act out the words (spins, gets picked, gets counted); never a generic bar/box/list standing in, and vary the illustrations between videos (Prav, 2026-12-21, #20).
+- When you name a concept that has its own notation, show the notation and read it out with what it means ("log₂ 16 = 4: how many 2s make 16? Four."), and add one short line on where it's used in real life (Prav, 2026-12-20, #19).
 - Don't re-post videos that missed YouTube (Buffer's 1-Short-per-24 h limit); leave them on Instagram/TikTok only (Prav, 2026-12-18).
 - Make the everyday example and the harder challenge real-world AND illustrated (ladder/building, shop, map, lift…), never the same abstract diagram again; easy challenge can stay plain numbers, harder one = a real-world find-the-missing-value question. Use or add engine elements (e.g. `ladder`) to draw it (Prav, 2026-12-15).
 - Say the maths area by name right after the answer ("This is called algebra."), with an on-screen pill (Prav, 2026-12-12).

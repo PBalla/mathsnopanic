@@ -25,7 +25,7 @@
   "step": "4 equal parts, 1 red: chance of red?",
   "rule": "Wanted parts over all equal parts.",
   "visual": "grid (4 cells)",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "negative-numbers",
@@ -61,7 +61,7 @@
   "step": "2x = 14?",
   "rule": "Divide both sides by the number in front of x.",
   "visual": "equation + rows",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "area-rectangle",
@@ -169,7 +169,7 @@
   "step": "60 km in 2 hours: speed?",
   "rule": "Speed is distance divided by time.",
   "visual": "equation + numberline",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "density",
@@ -223,7 +223,7 @@
   "step": "How many 2s multiply to make 16?",
   "rule": "A log counts how many times you multiply.",
   "visual": "rows + equation",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "angles-straight-line",

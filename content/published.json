@@ -312,5 +312,170 @@
    }
   },
   "youtube_at": "2026-12-18T10:24:32.000Z"
+ },
+ {
+  "id": "2026-12-19-speed-distance-time",
+  "title": "60 km in 2 hours: how fast is the car going? 🚗",
+  "date": "2026-12-19",
+  "visuals": [
+   "bar",
+   "bignum",
+   "equation",
+   "numberline",
+   "rows",
+   "taxi"
+  ],
+  "theme": "neon",
+  "answer": "60 km/h (120 km ÷ 2 hours); harder: 120 km (40 km each hour × 3 hours)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b267387d0c4ec9f2a5b8154"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b26739187352906be2091a6"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b267394d0c4ec9f2a5b86b8"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "youtube_at": "2026-12-19T12:07:45.000Z"
+ },
+ {
+  "id": "2026-12-20-log-intro",
+  "title": "How many 2s make 16? You just did logs 🔢",
+  "date": "2026-12-20",
+  "visuals": [
+   "bignum",
+   "equation",
+   "grid",
+   "rows",
+   "savings"
+  ],
+  "theme": "chalkboard",
+  "answer": "5 (log₂ 32 = 5, because 2 × 2 × 2 × 2 × 2 = 32); harder: 3 years (€3 → €6 → €12 → €24)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b27afa5544619e160fe5447"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b27afb0ba690c34a13a58f2"
+    },
+    "mode": "shareNow",
+    "status": "error",
+    "error": {
+     "message": "The daily posting limit for this channel has been reached! Please try reducing the amount of times per day in your schedule and try again later."
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b27afb18853afb10b252a48"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "youtube_at": "2026-12-20T10:36:31.000Z"
+ },
+ {
+  "id": "2026-12-21-spinner-quarters",
+  "title": "4 equal parts, 1 is red: what's the chance? 🎯",
+  "date": "2026-12-21",
+  "visuals": [
+   "bag",
+   "bignum",
+   "equation",
+   "icon",
+   "rows",
+   "spinner"
+  ],
+  "theme": "neon",
+  "answer": "1/3 (1 red sweet out of 3); harder: 2 red sweets (a quarter of 8 = 2)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b292d672ace854902e1a3d5"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b292d712ace854902e1a6f9"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b292d740acba95d98f50f13"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "youtube_at": "2026-12-21T13:45:21.000Z"
+ },
+ {
+  "id": "2026-12-22-solve-2x",
+  "title": "3x = 21 looks hard? Here's the one-step trick 🎟️",
+  "date": "2026-12-22",
+  "visuals": [
+   "equation",
+   "icon",
+   "share",
+   "taxi"
+  ],
+  "answer": "x = 15 (30 ÷ 2); harder: €8 per burger (48 ÷ 6)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b2a5c430ae31c9840a45169"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b2a5c4ec25139f5a6ebab76"
+    },
+    "mode": "shareNow",
+    "status": "error",
+    "error": {
+     "message": "This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel."
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b2a5c4f450091ed15022d48"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "hard-first",
+  "hook": "hard-question",
+  "challenge_type": "bigger-jump",
+  "strand": "algebra",
+  "topic": "solve-2x",
+  "duration": 66.2,
+  "renderer": "remotion",
+  "youtube_at": "2026-12-22T11:17:33.000Z"
  }
 ]
