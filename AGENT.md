@@ -54,6 +54,9 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    Skip topics with an open PR (`gh api "repos/PBalla/mathsnopanic/pulls?state=open"`).
    Pick the topic per the strand rotation in lessons.md (first `"status": "todo"` whose strand hasn't had a video this cycle).
    If fewer than 10 are todo, append 10 new ones in the same style (Foundation/Ordinary-level, mixed strands).
+   Read `content/report.md` (made daily by `publish/track.py`). If "Problems" lists anything, add one line about it to the final
+   message to the human (allowed on top of the usual two lines). On Mondays also add one line with its "Tuesday re-post ideas".
+   Never re-post anything yourself.
 3. Pick today's **format** (section 2) and a main picture different from the last video.
 4. Write `specs/<YYYY-MM-DD>-<slug>.json` (structure: `specs/examples/gallery.json` shows every element). No `"theme"` key.
 5. Check the facts: work every number in the script out in python. Every spoken number must be right.

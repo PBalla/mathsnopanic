@@ -47,6 +47,8 @@ def inspect():
     org, chans = org_and_channels()
     print("organization:", org)
     for c in chans: print("channel:", c)
+    for c in chans:
+        if c["service"].lower() == "youtube": print("last YouTube post in Buffer:", buffer_last_youtube(org, c["id"]))
     for t in ("ShareMode", "SchedulingType", "PostType", "AssetStatus", "YoutubePrivacy", "YoutubeLicense"):
         try:
             d = gql('query($n: String!) { __type(name: $n) { name enumValues { name } } }', {"n": t})["__type"]
@@ -114,7 +116,7 @@ def buffer_last_youtube(org, channel_id, max_pages=10):
     best, after = None, None
     try:
         for _ in range(max_pages):
-            r = gql(POSTS, {"first": 100, "after": after, "input": {"organizationId": org, "filter": {"channelIds": [channel_id]}}})["posts"]
+            r = gql(POSTS, {"first": 50, "after": after, "input": {"organizationId": org, "filter": {"channelIds": [channel_id]}}})["posts"]
             for e in r.get("edges") or []:
                 n = e["node"]
                 if str(n.get("status") or "").lower() == "draft": continue
@@ -238,6 +240,10 @@ def main():
     for s_ in pending: print(f"::warning::{s_}: Buffer had not confirmed the post yet (status {results[s_].get('status')})")
     json.dump({"id": d["id"], "mode": mode, "dueAt": due, "results": results, **due_by,
                "posted_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}, open("post_result.json", "w"), indent=1)
+    later = [s_ for s_, r in results.items() if r.get("post") and r["mode"] != "shareNow"]
+    if later: print(f"::notice::scheduled, not confirmed yet: {later} (publish/track.py checks them daily)")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as fh: fh.write(f"scheduled={'true' if later or pending else 'false'}\n")
     if failed:
         print("\nFAILED:", failed); sys.exit(1)
 

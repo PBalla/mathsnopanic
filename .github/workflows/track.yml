@@ -1,0 +1,49 @@
+name: Check posts and collect views
+
+# Daily, before the 09:37 (Dublin) Claude run, which reads content/report.md. Read-only in Buffer: it never posts.
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: track
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check statuses and collect views
+        id: t
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: |
+          pip install -q requests
+          python publish/track.py
+      - name: Save
+        if: always()
+        run: |
+          git config user.name "shorts-bot"; git config user.email "shorts-bot@users.noreply.github.com"
+          git add content/
+          git diff --cached --quiet && exit 0
+          git commit -qm "Update post statuses and views"
+          git pull -q --rebase && git push -q
+      - name: Delete the media + draft branches of videos now confirmed on every platform
+        if: always() && steps.t.outputs.done != ''
+        env:
+          DONE: ${{ steps.t.outputs.done }}
+        run: |
+          for id in $DONE; do
+            [[ "$id" =~ ^[a-z0-9-]+$ ]] || continue
+            for b in "media/$id" "draft/$id"; do git push -q origin --delete "$b" 2>/dev/null && echo "deleted $b" || true; done
+          done
