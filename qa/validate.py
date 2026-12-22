@@ -33,6 +33,18 @@ ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", 
 REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag"}
 
 
+def picture(e):
+    """The picture an element draws, or None. Each `icon` object is its own picture ("icon:ticket")."""
+    if e["type"] == "icon": return f"icon:{e.get('name', '')}"
+    return e["type"] if e["type"] in ILLUSTRATIONS else None
+
+
+def draws(word, pics):
+    """Is the object `word` drawn by one of `pics`? Its own element, or an icon named after it (taxi -> icon:taxi)."""
+    one = word[:-1] if word.endswith("s") else word
+    return bool(PROMISES[word] & pics) or any(p.startswith("icon:") and one in p[5:].split("_") for p in pics)
+
+
 def item(value, ok, target, warn=False, note=""):
     return {"value": value, "target": target, "status": "pass" if ok else ("warn" if warn else "fail"), "note": note}
 
@@ -130,7 +142,9 @@ def main():
 
     # ---------------- illustration: do the pictures match the words, and vary?
     types_per_scene = [[e["type"] for e in sc.get("show", [])] for sc in scenes]
-    text_only = [scenes[i].get("id", i) for i, ts in enumerate(types_per_scene) if not (set(ts) & ILLUSTRATIONS)]
+    pics_per_scene = [{picture(e) for e in sc.get("show", [])} - {None} for sc in scenes]
+    # option cards (`choice`) fill a scene but are not a picture of anything
+    text_only = [scenes[i].get("id", i) for i, ps_ in enumerate(pics_per_scene) if not ps_ and "choice" not in types_per_scene[i]]
     M["text_only_scenes"] = item(text_only, len(text_only) <= 4, "<= 4 scenes with no picture (only text/pills/equations)",
                                  warn=len(text_only) <= 6)
     broken = []
@@ -138,18 +152,18 @@ def main():
         said = {re.sub(r"[^a-z]", "", w.lower()) for l in sc["say"] for w in l["t"].split()}
         have = set(types_per_scene[si])
         for w in said:
-            if w in PROMISES and not (PROMISES[w] & have):
+            if w in PROMISES and not draws(w, pics_per_scene[si]):
                 # a picture said in a scene may be drawn in the scene right before (e.g. "this spinner" after it appeared)
-                prev = set(types_per_scene[si - 1]) if si else set()
-                if not (PROMISES[w] & prev): broken.append(f"{sc.get('id', si)}: says '{w}' but shows {sorted(have) or 'nothing'}")
+                if not (si and draws(w, pics_per_scene[si - 1])): broken.append(f"{sc.get('id', si)}: says '{w}' but shows {sorted(have) or 'nothing'}")
     M["says_but_not_shown"] = item(broken, not broken, "every object named in the script is drawn on screen")
-    kinds = {t for ts in types_per_scene for t in ts if t in ILLUSTRATIONS}
+    kinds = set().union(*pics_per_scene)
     M["illustration_kinds"] = item(sorted(kinds), len(kinds) >= 3, ">= 3 different picture types", warn=len(kinds) >= 2)
-    M["real_world_pictures"] = item(sorted(kinds & REAL_WORLD), bool(kinds & REAL_WORLD), ">= 1 real-world object drawn")
+    real = {k for k in kinds if k in REAL_WORLD or k.startswith("icon:")}
+    M["real_world_pictures"] = item(sorted(real), bool(real), ">= 1 real-world object drawn")
     prev = sorted(p for p in os.listdir(os.path.join(ROOT, "specs")) if p.endswith(".json") and p < os.path.basename(spec_path))
     if prev:
         ps = json.load(open(os.path.join(ROOT, "specs", prev[-1])))
-        pk = {e["type"] for sc in ps["scenes"] for e in sc.get("show", []) if e["type"] in ILLUSTRATIONS}
+        pk = {picture(e) for sc in ps["scenes"] for e in sc.get("show", [])} - {None}
         jac = len(kinds & pk) / max(1, len(kinds | pk))
         M["same_pictures_as_last_video"] = item(round(jac, 2), jac <= 0.5, "<= 0.5 overlap of picture types with the previous video",
                                                 warn=jac <= 0.65, note=f"previous: {prev[-1]} {sorted(pk)}")
