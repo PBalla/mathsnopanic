@@ -2,10 +2,12 @@
 // Render a Short from out/<id>/props.json (made by `python3 engine/make_video.py SPEC out/<id> --export`).
 //   node remotion/render.mjs out/<id> --stills   -> out/<id>/contact.jpg (QA frames: each scene's end + each timer)
 //   node remotion/render.mjs out/<id>            -> out/<id>/video.mp4
-// Runs long (about 25 s of render per second of video): start it in the background and poll.
+// The frames are split between WORKERS browsers (default: one per CPU, at most 4), then joined with uncompressed
+// sound, which is set to -14 LUFS. Still runs for minutes (about 7 s per second of video on 2 CPUs): start it in the background and poll.
 import {bundle} from '@remotion/bundler';
-import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
+import {openBrowser, renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -18,7 +20,11 @@ const run = path.join(here, 'public', 'run', props.id);
 fs.mkdirSync(run, {recursive: true});
 fs.copyFileSync(path.join(out, 'voice.wav'), path.join(run, 'voice.wav'));
 
-const chrome = process.env.CHROME || ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'].find((p) => fs.existsSync(p));
+// newest pre-installed Chromium (its version number changes with the machine image); none -> Remotion downloads its own
+const PW = '/opt/pw-browsers';
+const chrome = process.env.CHROME || (fs.existsSync(PW) ? fs.readdirSync(PW) : []).filter((d) => /^chromium-\d+$/.test(d))
+  .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1])).map((d) => path.join(PW, d, 'chrome-linux64', 'chrome')).find((p) => fs.existsSync(p));
+const LUFS = -14, TRUE_PEAK = -1.5;
 const serveUrl = await bundle({entryPoint: path.join(here, 'src', 'index.ts')});
 const composition = await selectComposition({serveUrl, id: 'Short', inputProps: props, browserExecutable: chrome});
 
@@ -46,12 +52,31 @@ for i, f in enumerate(fs):
 sheet.save('${path.join(out, 'contact.jpg')}', quality=88)`, ...files]);
   console.log('contact sheet:', path.join(out, 'contact.jpg'));
 } else {
-  let last = -1;
-  await renderMedia({
-    serveUrl, composition, inputProps: props, codec: 'h264', crf: 19, x264Preset: 'veryfast', browserExecutable: chrome,
-    outputLocation: path.join(out, 'video.tmp.mp4'), concurrency: 1,   // >1 makes this Chromium return tiled frames
-    onProgress: ({progress}) => { const p = Math.floor(progress * 20); if (p !== last) { last = p; console.log(`render ${p * 5}%`); } },
-  });
+  const tmp = path.join(out, 'parts'); fs.rmSync(tmp, {recursive: true, force: true}); fs.mkdirSync(tmp, {recursive: true});
+  const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...a]);
+  const N = composition.durationInFrames, workers = Math.max(1, Math.min(4, Number(process.env.WORKERS) || os.cpus().length));
+  const cuts = Array.from({length: workers + 1}, (_, i) => Math.round((N * i) / workers));
+  const done = Array(workers).fill(0); let last = -1;
+  const report = () => { const p = Math.floor((done.reduce((a, b) => a + b, 0) / workers) * 20); if (p > last) { last = p; console.log(`render ${p * 5}%`); } };
+  // one browser per part and one frame at a time in each: concurrency > 1 inside a browser makes this Chromium return tiled frames
+  const parts = await Promise.all(done.map(async (_, i) => {
+    const f = path.join(tmp, `part${i}.mp4`);
+    const browser = await openBrowser('chrome', {browserExecutable: chrome});
+    try {
+      await renderMedia({
+        serveUrl, composition, inputProps: props, codec: 'h264', crf: 19, x264Preset: 'veryfast', puppeteerInstance: browser, browserExecutable: chrome,
+        outputLocation: f, concurrency: 1, audioCodec: 'pcm-16', separateAudioTo: f.replace('.mp4', '.wav'), enforceAudioTrack: true, frameRange: [cuts[i], cuts[i + 1] - 1],
+        onProgress: ({progress}) => { done[i] = progress; report(); },
+      });
+    } finally { await browser.close({silent: true}); }
+    return f;
+  }));
+  const list = (ext) => { const l = path.join(tmp, `${ext}.txt`); fs.writeFileSync(l, parts.map((f) => `file '${path.basename(f, '.mp4')}.${ext}'`).join('\n')); return l; };
+  ff('-f', 'concat', '-i', list('mp4'), '-f', 'concat', '-i', list('wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'copy',
+    '-af', `loudnorm=I=${LUFS}:TP=${TRUE_PEAK}:LRA=11`, '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', path.join(out, 'video.tmp.mp4'));
+  const frames = parseInt(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', path.join(out, 'video.tmp.mp4')]).toString(), 10);
+  if (frames !== N) throw new Error(`joined video has ${frames} frames, expected ${N}`);
   fs.renameSync(path.join(out, 'video.tmp.mp4'), path.join(out, 'video.mp4'));
+  fs.rmSync(tmp, {recursive: true, force: true});
   console.log('video:', path.join(out, 'video.mp4'));
 }
