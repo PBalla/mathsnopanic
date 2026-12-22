@@ -7,8 +7,9 @@
 Env: BUFFER_API_KEY; POST_AT_LOCAL (optional "HH:MM" Europe/Dublin: schedule for that time if it is
      still ahead today, otherwise share now); DRY_RUN=1 prints the requests without sending.
 YouTube: Buffer's Free plan allows 1 YouTube Short per channel per ROLLING 24 h (failed attempts are treated as
-     counting too). So the YouTube post is scheduled for >= YT_GAP_MIN minutes after the last YouTube attempt
-     recorded in content/published.json ("youtube_at"); TikTok and Instagram still go out at once.
+     counting too). So the YouTube post is scheduled for >= YT_GAP_MIN minutes after the last YouTube post, taking
+     the later of Buffer's own post list for the channel (includes posts made by hand in Buffer) and
+     content/published.json ("youtube_at"); TikTok and Instagram still go out at once.
      YT_GAP_MIN defaults to 1450 (24 h 10 min); set it to 0 on a paid plan.
 After posting, each immediate post's final status is polled; a platform that fails makes the run fail.
 Docs: https://developers.buffer.com (GraphQL at https://api.buffer.com, uploads at https://uploads.buffer.com)
@@ -103,9 +104,35 @@ def last_youtube():
     ts = [parse(e["youtube_at"]) for e in log if e.get("youtube_at")]
     return max(ts) if ts else None
 
-def youtube_when(mode, due):
-    """Push the YouTube post past Buffer's rolling 24 h limit if needed."""
-    now = datetime.datetime.now(datetime.timezone.utc); last = last_youtube()
+POSTS = """query($first: Int, $after: String, $input: PostsInput!) { posts(first: $first, after: $after, input: $input) {
+  edges { node { id status dueAt sentAt createdAt } } pageInfo { hasNextPage endCursor } } }"""
+
+def buffer_last_youtube(org, channel_id, max_pages=10):
+    """Latest YouTube post Buffer knows for this channel (sent, scheduled or failed; drafts ignored), or None.
+    Counts posts made by hand in Buffer too (e.g. a Duplicate on the Tuesday gap day), which published.json never sees.
+    Returns None and warns if the query fails, so the caller falls back to published.json."""
+    best, after = None, None
+    try:
+        for _ in range(max_pages):
+            r = gql(POSTS, {"first": 100, "after": after, "input": {"organizationId": org, "filter": {"channelIds": [channel_id]}}})["posts"]
+            for e in r.get("edges") or []:
+                n = e["node"]
+                if str(n.get("status") or "").lower() == "draft": continue
+                ts = n.get("sentAt") or n.get("dueAt")
+                if ts:
+                    t = parse(ts); best = t if best is None or t > best else best
+            pi = r.get("pageInfo") or {}
+            if not pi.get("hasNextPage"): break
+            after = pi.get("endCursor")
+        return best
+    except Exception as e:
+        print("::warning::could not read YouTube posts from Buffer, using published.json only:", str(e)[:300]); return None
+
+def youtube_when(mode, due, buffer_last=None):
+    """Push the YouTube post past Buffer's rolling 24 h limit if needed. Uses the later of published.json and Buffer."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    last = max([x for x in (last_youtube(), buffer_last) if x], default=None)
+    print("youtube: last post", last.isoformat() if last else "none")
     t = parse(due) if due else now
     if last and YT_GAP and t < last + YT_GAP: t = last + YT_GAP
     if t <= now + datetime.timedelta(minutes=10): return "shareNow", None, now
@@ -182,7 +209,7 @@ def main():
     for c in targets:
         svc = c["service"].lower(); m, du = mode, due
         if svc == "youtube":
-            m, du, t = youtube_when(mode, due); due_by["youtube_at"] = iso(t)
+            m, du, t = youtube_when(mode, due, buffer_last_youtube(org, c["id"]) if YT_GAP else None); due_by["youtube_at"] = iso(t)
             if du: print(f"youtube: Buffer Free allows 1 Short per rolling 24 h -> scheduled for {du} (UTC)")
         inp = {"channelId": c["id"], "text": texts[svc], "schedulingType": "automatic", "mode": m,
                "assets": [{"video": {"id": aid}}], "metadata": {svc: meta[svc]}}
