@@ -1,4 +1,5 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Tuesday is the gap day (lowest Shorts engagement per Buffer's 2026 data): never make a new Short on a Tuesday (Europe/Dublin). Prav uses it to re-post videos that underperformed (Prav, 2026-12-22).
 - Fewer sound effects: one sound per picture moment, none for things the voice is counting or listing (1-2-3-4, each sweet dropping in) (Prav, 2026-12-21, #20).
 - Keep the soft-3D Remotion look for every video (render with remotion/render.mjs); never fall back to the flat PIL frames (Prav, 2026-12-21).
 - Rotate the story format daily (easy-first → hard-first → real-world-first → pick-one) and set meta.format/meta.hook so engagement can be compared per format (Prav, 2026-12-21).
