@@ -61,7 +61,7 @@
   "step": "2x = 14?",
   "rule": "Divide both sides by the number in front of x.",
   "visual": "equation + rows",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "area-rectangle",

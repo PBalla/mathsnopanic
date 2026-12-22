@@ -1,0 +1,429 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "meta": {
+  "topic": "solve-2x",
+  "strand": "algebra",
+  "format": "hard-first",
+  "hook": "hard-question",
+  "challenge_type": "bigger-jump",
+  "title": "3x = 21 looks hard? Here's the one-step trick 🎟️",
+  "description": "Two tickets cost €10, so one is €5: that's 2x = 10, x = 5. Divide both sides by the number in front of x. Try both challenges and comment your answers 👇",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "algebra",
+   "solving equations",
+   "2x",
+   "maths revision"
+  ],
+  "answer": "x = 15 (30 ÷ 2); harder: €8 per burger (48 ÷ 6)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Three x equals twenty-one?"
+    },
+    {
+     "t": "Looks hard? Don't worry, let's decode it.",
+     "pause": 0.4
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "LOOKS HARD?",
+     "color": "pink",
+     "size": 64,
+     "at": "w:Looks"
+    },
+    {
+     "type": "equation",
+     "text": "3x = 21",
+     "size": 170,
+     "anim": "pop"
+    },
+    {
+     "type": "share",
+     "counts": [
+      7,
+      7,
+      7
+     ],
+     "names": [
+      "",
+      "",
+      ""
+     ],
+     "totals": [
+      "?",
+      "?",
+      "?"
+     ],
+     "item": "coin",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "easy",
+   "timer": true,
+   "say": [
+    {
+     "t": "Start small. Two cinema tickets cost ten euros."
+    },
+    {
+     "t": "How much is one ticket?",
+     "pause": 3.6
+    }
+   ],
+   "show": [
+    {
+     "type": "icon",
+     "name": "ticket",
+     "size": 300,
+     "count": 2,
+     "label": "2 tickets = €10",
+     "anim": "bob",
+     "at": 0
+    },
+    {
+     "type": "pill",
+     "text": "ONE TICKET = €?",
+     "color": "pink",
+     "size": 64,
+     "at": "w:How"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Five euros each. Nice!"
+    },
+    {
+     "t": "The trick? Share the ten euros equally.",
+     "pause": 0.3
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "€5 EACH",
+     "size": 72,
+     "ding": true,
+     "at": "w:Nice"
+    },
+    {
+     "type": "share",
+     "counts": [
+      5,
+      5
+     ],
+     "names": [
+      "Ticket 1",
+      "Ticket 2"
+     ],
+     "totals": [
+      "€5",
+      "€5"
+     ],
+     "item": "coin",
+     "deal_at": "w:Share",
+     "deal_dur": 1.4,
+     "highlight_at": "end",
+     "at": "w:Share"
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Call one ticket x. So two x equals ten."
+    },
+    {
+     "t": "Divide both sides by two. x equals five.",
+     "pause": 0.3
+    }
+   ],
+   "show": [
+    {
+     "type": "share",
+     "counts": [
+      5,
+      5
+     ],
+     "names": [
+      "Ticket 1",
+      "Ticket 2"
+     ],
+     "totals": [
+      "x",
+      "x"
+     ],
+     "item": "coin",
+     "highlight_at": "w:five"
+    },
+    {
+     "type": "equation",
+     "text": "2x = 10",
+     "size": 120,
+     "at": "w:So"
+    },
+    {
+     "type": "equation",
+     "text": "x = 10 ÷ 2 = 5",
+     "size": 110,
+     "at": "w:Divide",
+     "highlight_at": "w:five"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "This is called solving an equation."
+    },
+    {
+     "t": "Two x means two lots of x. x plus x.",
+     "pause": 0.3
+    }
+   ],
+   "show": [
+    {
+     "type": "icon",
+     "name": "ticket",
+     "size": 260,
+     "count": 2,
+     "label": "two lots of x",
+     "anim": "bob",
+     "at": 0
+    },
+    {
+     "type": "pill",
+     "text": "SOLVING AN EQUATION",
+     "size": 56,
+     "ding": true,
+     "at": "w:called",
+     "tilt": -2
+    },
+    {
+     "type": "equation",
+     "text": "2x = x + x",
+     "size": 130,
+     "at": "w:means",
+     "highlight_at": "w:plus"
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "timer": true,
+   "say": [
+    {
+     "t": "Back to the hard one."
+    },
+    {
+     "t": "Divide both sides by the number in front."
+    },
+    {
+     "t": "What's x?",
+     "pause": 4.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "3x = 21",
+     "size": 140
+    },
+    {
+     "type": "share",
+     "counts": [
+      7,
+      7,
+      7
+     ],
+     "names": [
+      "",
+      "",
+      ""
+     ],
+     "totals": [
+      "?",
+      "?",
+      "?"
+     ],
+     "item": "coin"
+    },
+    {
+     "type": "pill",
+     "text": "DIVIDE BY THE NUMBER IN FRONT",
+     "color": "pink",
+     "size": 50,
+     "tilt": 0,
+     "at": "w:Divide"
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "Twenty-one shared by three is seven."
+    },
+    {
+     "t": "x equals seven. You did it!",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "share",
+     "counts": [
+      7,
+      7,
+      7
+     ],
+     "names": [
+      "",
+      "",
+      ""
+     ],
+     "totals": [
+      "7",
+      "7",
+      "7"
+     ],
+     "item": "coin",
+     "deal_at": "w:shared",
+     "deal_dur": 1.6,
+     "highlight_at": "w:seven#2",
+     "at": 0
+    },
+    {
+     "type": "equation",
+     "text": "x = 21 ÷ 3 = 7",
+     "size": 120,
+     "at": "w:shared",
+     "highlight_at": "w:did"
+    }
+   ]
+  },
+  {
+   "id": "uses",
+   "say": [
+    {
+     "t": "Three friends split a twenty-one euro taxi?"
+    },
+    {
+     "t": "Seven euros each. Same maths.",
+     "pause": 0.3
+    }
+   ],
+   "show": [
+    {
+     "type": "taxi",
+     "fare": "€21",
+     "km": "3 friends",
+     "drive_at": 0,
+     "highlight_at": "w:Seven"
+    },
+    {
+     "type": "equation",
+     "text": "€21 ÷ 3 = €7",
+     "size": 110,
+     "at": "w:Seven"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "timer": true,
+   "say": [
+    {
+     "t": "Your turn. Two tickets cost thirty euros."
+    },
+    {
+     "t": "Two x equals thirty. What's x?",
+     "pause": 3.4
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "YOUR TURN",
+     "color": "pink",
+     "size": 58
+    },
+    {
+     "type": "share",
+     "counts": [
+      15,
+      15
+     ],
+     "names": [
+      "Ticket 1",
+      "Ticket 2"
+     ],
+     "totals": [
+      "?",
+      "?"
+     ],
+     "item": "coin"
+    },
+    {
+     "type": "equation",
+     "text": "2x = 30",
+     "size": 130,
+     "at": "w:equals"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one."
+    },
+    {
+     "t": "Six burgers cost forty-eight euros. How much is one?"
+    },
+    {
+     "t": "Comment both answers!",
+     "pause": 1.6
+    }
+   ],
+   "show": [
+    {
+     "type": "icon",
+     "name": "hamburger",
+     "size": 170,
+     "count": 6,
+     "label": "6 burgers = €48",
+     "anim": "bob",
+     "at": 0
+    },
+    {
+     "type": "pill",
+     "text": "ONE BURGER = €?",
+     "color": "pink",
+     "size": 64,
+     "at": "w:How"
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:2"
+    }
+   ]
+  }
+ ]
+}
