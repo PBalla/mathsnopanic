@@ -97,6 +97,12 @@ def report(log, metrics, now):
     weak = sorted((statistics.mean(v), k) for k, v in score.items() if k not in reposted and k not in missing)
     L += ["", "## Tuesday re-post ideas"] + [f"- `{v}`: never reached YouTube" for v in missing if v not in reposted][:3]
     L += [f"- `{k}`: {x:.0%} of the usual views" for x, k in weak[:3] if x < 1]
+    num = lambda m, k: f"{m['metrics'][k]:.0f}" if k in m["metrics"] else "?"
+    L += ["", "## Every post (views / reactions / comments; ↻ = re-post by hand, ? = not reported)", "", "| video | " + " | ".join(SERVICES) + " |", "|---" * 4 + "|"]
+    for e in reversed(log):
+        cells = [", ".join(("↻ " if m["repost"] else "") + " / ".join(num(m, k) for k in ("views", "reactions", "comments"))
+                           for m in metrics.values() if m["video"] == e["id"] and m["service"] == s) or "-" for s in SERVICES]
+        L.append(f"| {e['id']} | " + " | ".join(cells) + " |")
     return "\n".join(L) + "\n"
 
 def main():
@@ -104,7 +110,9 @@ def main():
     log, posts = json.load(open(LOG)), fetch()
     print(f"{len(posts)} posts in Buffer, {sum(bool(n.get('metrics')) for n in posts)} with metrics")
     new, done = update_statuses(log, posts, now); metrics = collect(log, posts); text = report(log, metrics, now)
-    if dry: print(text)
+    if dry:
+        print(text)
+        for s in SERVICES: print(s, "metric types:", sorted({k for m in metrics.values() if m["service"] == s for k in m["metrics"]}))
     else:
         json.dump(log, open(LOG, "w"), indent=1, ensure_ascii=False)
         json.dump(metrics, open(METRICS, "w"), indent=1, ensure_ascii=False, sort_keys=True)
