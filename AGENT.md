@@ -63,8 +63,9 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
 6. Voice + timings: `python3 engine/make_video.py specs/<id>.json out/<id> --export` (writes `props.json`, `voice.wav`, `meta.json`).
 7. Layout check: `node remotion/render.mjs out/<id> --stills`, then **look at** `out/<id>/contact.jpg`.
    Fix any overlap, clipping, empty or crowded scene. At most 3 rounds.
-8. Full render (about 20 s per second of video; run it in the background and poll, each shell call has a 10-minute limit):
-   `nohup node remotion/render.mjs out/<id> > out/<id>/render.log 2>&1 &` → wait for `video:` in the log.
+8. Full render (about 7 s per second of video on 2 CPUs; run it detached and poll, each shell call has a 10-minute limit and
+   kills what it started; loudness is set to -14 LUFS here, so never add gain by hand):
+   `setsid nohup node remotion/render.mjs out/<id> > out/<id>/render.log 2>&1 < /dev/null &` → wait for `video:` in the log.
 9. **Validate** (max 2 fix rounds):
    `python3 qa/validate.py out/<id>`: objective metrics (frozen screen, empty scenes, words-vs-pictures, contrast, sound, pacing)
    into `out/<id>/qa/metrics.json` plus a review pack. Fix every `FAIL`.
