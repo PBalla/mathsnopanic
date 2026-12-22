@@ -431,5 +431,51 @@
    }
   },
   "youtube_at": "2026-12-21T13:45:21.000Z"
+ },
+ {
+  "id": "2026-12-22-solve-2x",
+  "title": "3x = 21 looks hard? Here's the one-step trick 🎟️",
+  "date": "2026-12-22",
+  "visuals": [
+   "equation",
+   "icon",
+   "share",
+   "taxi"
+  ],
+  "answer": "x = 15 (30 ÷ 2); harder: €8 per burger (48 ÷ 6)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b2a5c430ae31c9840a45169"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b2a5c4ec25139f5a6ebab76"
+    },
+    "mode": "shareNow",
+    "status": "error",
+    "error": {
+     "message": "This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel."
+    }
+   },
+   "instagram": {
+    "post": {
+     "id": "6b2a5c4f450091ed15022d48"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "hard-first",
+  "hook": "hard-question",
+  "challenge_type": "bigger-jump",
+  "strand": "algebra",
+  "topic": "solve-2x",
+  "duration": 66.2,
+  "renderer": "remotion",
+  "youtube_at": "2026-12-22T11:17:33.000Z"
  }
 ]
