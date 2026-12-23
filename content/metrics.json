@@ -710,6 +710,19 @@
   "updated_at": "2026-12-23T10:42:48.658Z",
   "video": "2026-12-23-perimeter"
  },
+ "6b2ba5b3bb9e79a598e91476": {
+  "metrics": {
+   "comments": 0,
+   "engagementRate": 0,
+   "reactions": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-23T15:14:31.568Z",
+  "service": "youtube",
+  "updated_at": "2026-12-23T15:15:55.522Z",
+  "video": "2026-12-23-perimeter"
+ },
  "6b2ba5b3d2c51bc3825bb450": {
   "metrics": {},
   "repost": false,
