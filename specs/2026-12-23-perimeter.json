@@ -1,0 +1,415 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "meta": {
+  "topic": "perimeter",
+  "strand": "geometry",
+  "format": "real-world-first",
+  "hook": "scenario",
+  "challenge_type": "harder-start",
+  "title": "Is 8 metres of fairy lights enough? Check all 4 sides ✨",
+  "description": "A 5 m by 3 m window needs 16 m of lights, not 8. That's perimeter: add every outside edge. Try both challenges and comment your answers 👇",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "perimeter",
+   "perimeter of a rectangle",
+   "geometry",
+   "maths revision"
+  ],
+  "answer": "22 m (8 + 3 + 8 + 3); harder: 4 m (6 + 4 + 6 + 4 = 20)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Fairy lights for this window. Is eight metres enough?",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "IS 8 m ENOUGH?",
+     "color": "pink",
+     "size": 76,
+     "at": 0
+    },
+    {
+     "type": "outline",
+     "kind": "window",
+     "w": 5,
+     "h": 3,
+     "count": true,
+     "reveal": [
+      0.2,
+      1.0
+     ],
+     "trace_dur": 0.8,
+     "flash": [
+      2,
+      3
+     ],
+     "flash_at": "w:enough",
+     "sides": [
+      "5 m",
+      "3 m",
+      "",
+      ""
+     ],
+     "inside": [
+      "wrapped_gift",
+      "doughnut",
+      "candy"
+     ],
+     "at": 0,
+     "anim": "none"
+    }
+   ]
+  },
+  {
+   "id": "easy",
+   "timer": true,
+   "say": [
+    {
+     "t": "Here's the maths. Small window first."
+    },
+    {
+     "t": "Every side is two metres. How far all the way round?",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "outline",
+     "kind": "window",
+     "w": 2,
+     "h": 2,
+     "total": "? m",
+     "inside": [
+      "candy",
+      "candy"
+     ],
+     "labels_at": [
+      "w:Small",
+      "w:window",
+      "w:first",
+      "w:Every"
+     ],
+     "at": 0,
+     "lap": 3.2
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Two, four, six, eight. Nice!"
+    },
+    {
+     "t": "The distance all the way round is the perimeter. P for short.",
+     "pause": 0.4
+    }
+   ],
+   "show": [
+    {
+     "type": "outline",
+     "kind": "window",
+     "w": 2,
+     "h": 2,
+     "count": true,
+     "reveal": [
+      "w:Two",
+      "w:four",
+      "w:six",
+      "w:eight"
+     ],
+     "trace_dur": 0.4,
+     "inside": [
+      "candy",
+      "candy"
+     ],
+     "highlight_at": "w:Nice",
+     "at": 0,
+     "lap": 1.8,
+     "drive_at": "w:distance"
+    },
+    {
+     "type": "pill",
+     "text": "PERIMETER",
+     "size": 76,
+     "ding": true,
+     "at": "w:perimeter"
+    },
+    {
+     "type": "equation",
+     "text": "P = 2 + 2 + 2 + 2 = 8 m",
+     "size": 72,
+     "at": "w:short"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Back to the big window. Five across, three down."
+    },
+    {
+     "t": "Most people stop there, at eight."
+    },
+    {
+     "t": "But look, two sides are still dark!"
+    },
+    {
+     "t": "Opposite sides match.",
+     "pause": 0.4
+    }
+   ],
+   "show": [
+    {
+     "type": "outline",
+     "kind": "window",
+     "w": 5,
+     "h": 3,
+     "count": true,
+     "reveal": [
+      "w:Five",
+      "w:three"
+     ],
+     "trace_dur": 0.5,
+     "labels_at": [
+      "w:Five",
+      "w:three",
+      "w:Opposite",
+      "w:sides#2"
+     ],
+     "flash": [
+      2,
+      3
+     ],
+     "flash_at": "w:two",
+     "inside": [
+      "wrapped_gift",
+      "doughnut",
+      "candy"
+     ],
+     "at": 0
+    },
+    {
+     "type": "equation",
+     "text": "5 + 3 = 8 ?",
+     "size": 100,
+     "at": "w:Most"
+    },
+    {
+     "type": "pill",
+     "text": "2 SIDES STILL DARK!",
+     "color": "pink",
+     "size": 64,
+     "at": "w:two"
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "timer": true,
+   "say": [
+    {
+     "t": "The rule? Add every outside edge."
+    },
+    {
+     "t": "So how many metres of lights?",
+     "pause": 4.0
+    }
+   ],
+   "show": [
+    {
+     "type": "outline",
+     "kind": "window",
+     "w": 5,
+     "h": 3,
+     "total": "? m",
+     "inside": [
+      "wrapped_gift",
+      "doughnut",
+      "candy"
+     ],
+     "at": 0,
+     "lap": 3.6
+    },
+    {
+     "type": "pill",
+     "text": "ADD EVERY OUTSIDE EDGE",
+     "size": 58,
+     "tilt": 0,
+     "at": "w:Add"
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "Five, eight, thirteen, sixteen!"
+    },
+    {
+     "t": "So sixteen metres, not eight. You did it!",
+     "pause": 0.7
+    }
+   ],
+   "show": [
+    {
+     "type": "outline",
+     "kind": "window",
+     "w": 5,
+     "h": 3,
+     "count": true,
+     "reveal": [
+      "w:Five",
+      "w:eight",
+      "w:thirteen",
+      "w:sixteen"
+     ],
+     "trace_dur": 0.4,
+     "inside": [
+      "wrapped_gift",
+      "doughnut",
+      "candy"
+     ],
+     "highlight_at": "w:sixteen#2",
+     "at": 0
+    },
+    {
+     "type": "equation",
+     "text": "P = 5 + 3 + 5 + 3 = 16 m",
+     "size": 68,
+     "at": "w:sixteen#2"
+    }
+   ]
+  },
+  {
+   "id": "uses",
+   "say": [
+    {
+     "t": "Dribble a ball round a football pitch?"
+    },
+    {
+     "t": "One lap is the perimeter too!",
+     "pause": 0.4
+    }
+   ],
+   "show": [
+    {
+     "type": "outline",
+     "kind": "pitch",
+     "w": 8,
+     "h": 5,
+     "sides": [
+      "",
+      "",
+      "",
+      ""
+     ],
+     "lap": 3,
+     "lap_icon": "soccer_ball",
+     "at": 0
+    },
+    {
+     "type": "pill",
+     "text": "1 LAP = PERIMETER",
+     "size": 68,
+     "at": "w:perimeter"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "timer": true,
+   "say": [
+    {
+     "t": "Your turn. This mini pitch is eight metres by three."
+    },
+    {
+     "t": "How far is one lap?",
+     "pause": 3.4
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "ONE LAP = ? m",
+     "color": "pink",
+     "size": 64
+    },
+    {
+     "type": "outline",
+     "kind": "pitch",
+     "w": 8,
+     "h": 3,
+     "sides": [
+      "8 m",
+      "3 m",
+      "",
+      ""
+     ],
+     "lap": 3.2,
+     "lap_icon": "soccer_ball",
+     "at": 0
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one. Twenty metres of fence, all round this garden."
+    },
+    {
+     "t": "One side is six metres. What's the other?"
+    },
+    {
+     "t": "Comment both answers!",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "outline",
+     "kind": "garden",
+     "w": 6,
+     "h": 4,
+     "sides": [
+      "6 m",
+      "? m",
+      "6 m",
+      ""
+     ],
+     "labels_at": [
+      "w:six",
+      "w:other",
+      "w:six",
+      0
+     ],
+     "reveal": [
+      "w:Twenty",
+      "w:metres",
+      "w:fence",
+      "w:round"
+     ],
+     "total": "20 m of fence",
+     "at": 0
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:2"
+    }
+   ]
+  }
+ ]
+}
