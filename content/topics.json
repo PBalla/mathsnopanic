@@ -79,7 +79,7 @@
   "step": "Perimeter of a 3 by 5 rectangle?",
   "rule": "Add every outside edge.",
   "visual": "grid",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "mean-average",
