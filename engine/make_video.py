@@ -274,6 +274,7 @@ def height(e):
     if t == "steps": return len(e["items"]) * 250
     if t == "triangle": return 560
     if t == "ladder": return 600
+    if t == "outline": return 740   # drawn by the Remotion renderer only
     if t == "graph": return 640
     if t == "taxi": return 420
     if t == "share": return 520
@@ -688,9 +689,10 @@ def prepare(spec, tl):
         for e in els:
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
-            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "reveal_at"):
+            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "reveal_at", "flash_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
+            if "labels_at" in e: A["labels_at"] = [resolve(r, si, tl) for r in e["labels_at"]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
             e["_t"] = A
         # layout: elements without explicit y are stacked and centred in the content area

@@ -27,6 +27,7 @@ PROMISES = {
     "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
     "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline"}, "triangle": {"triangle", "ladder"},
     "squares": {"grid"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
+    "window": {"outline:window"}, "lights": {"outline:window"}, "fence": {"outline:garden"}, "garden": {"outline:garden"}, "pitch": {"outline:pitch"},
 }
 ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", "taxi", "share", "savings",
                  "numberline", "spinner", "bag", "rows"}
@@ -36,6 +37,7 @@ REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", 
 def picture(e):
     """The picture an element draws, or None. Each `icon` object is its own picture ("icon:ticket")."""
     if e["type"] == "icon": return f"icon:{e.get('name', '')}"
+    if e["type"] == "outline": return f"outline:{e.get('kind', 'window')}"          # window, garden and pitch are different objects
     return e["type"] if e["type"] in ILLUSTRATIONS else None
 
 
@@ -158,7 +160,7 @@ def main():
     M["says_but_not_shown"] = item(broken, not broken, "every object named in the script is drawn on screen")
     kinds = set().union(*pics_per_scene)
     M["illustration_kinds"] = item(sorted(kinds), len(kinds) >= 3, ">= 3 different picture types", warn=len(kinds) >= 2)
-    real = {k for k in kinds if k in REAL_WORLD or k.startswith("icon:")}
+    real = {k for k in kinds if k in REAL_WORLD or k.startswith(("icon:", "outline:"))}
     M["real_world_pictures"] = item(sorted(real), bool(real), ">= 1 real-world object drawn")
     prev = sorted(p for p in os.listdir(os.path.join(ROOT, "specs")) if p.endswith(".json") and p < os.path.basename(spec_path))
     if prev:
