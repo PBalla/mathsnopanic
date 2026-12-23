@@ -23,4 +23,7 @@
    "show":[{"type":"pill","text":"PICK ONE","color":"pink"},{"type":"choice","options":["1/2","1/4"],"correct":1,"reveal_at":"w:B#2"},{"type":"icon","name":"cloud_with_rain","size":200,"count":3,"label":"3 rainy days"}]},
   {"id":"k","say":[{"t":"Comment your answer below.","pause":1}],
    "show":[{"type":"title","text":"YOUR TURN"},{"type":"text","text":"Hint: count the parts you want"},{"type":"cta","text":"COMMENT BELOW"}]}
+,
+  {"id":"l","say":[{"t":"Lights go round a window. Fence goes round a garden."}],
+   "show":[{"type":"outline","kind":"window","w":5,"h":3,"count":true,"reveal":["w:Lights","w:go","w:round","w:window"],"highlight_at":"w:Fence","inside":["wrapped_gift","candy"]},{"type":"outline","kind":"garden","w":6,"h":4,"lit":true,"sides":["6 m","? m","",""],"total":"20 m"}]}
  ]}

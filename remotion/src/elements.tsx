@@ -27,6 +27,7 @@ export const heightOf = (e: El): number => {
     case 'triangle': return 600;
     case 'graph': return 680;
     case 'ladder': return 660;
+    case 'outline': return 740;
     case 'taxi': return 470;
     case 'share': return 580;
     case 'savings': return 580;
@@ -417,6 +418,67 @@ const Ladder: React.FC<P> = ({e}) => {
       <text x={wx + 75} y={(top + gy) / 2 + 20} fontFamily={FONT} fontWeight={700} fontSize={64} fill={hc} stroke="#fff" strokeWidth={8} paintOrder="stroke">{e.height}</text></g>}
   </svg>;
 };
+// real-world perimeter: a rectangle (window with fairy lights / garden with a fence) whose edges fill in one after the other
+const BULB = ['red', 'yellow', 'lime', 'cyan', 'orange'];
+const Outline: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const w = Number(e.w), h = Number(e.h), k = Math.min((e.kind === 'pitch' ? 580 : 640) / w, 500 / h), rw = w * k, rh = h * k, x0 = 540 - rw / 2, y0 = 370 - rh / 2;
+  const garden = e.kind === 'garden', pitch = e.kind === 'pitch', grass = garden || pitch, unit = e.unit ?? 'm', lens = [w, h, w, h], dur = e.trace_dur ?? 0.55, rev: number[] | undefined = e.A.reveal, lat: number[] = e.A.labels_at || [];
+  const sides: string[] = e.sides || lens.map((v) => `${v} ${unit}`), on = e.A.highlight_at !== undefined && t >= e.A.highlight_at;
+  // top, right, bottom, left (clockwise from the top-left corner)
+  const C = [[x0, y0], [x0 + rw, y0], [x0 + rw, y0 + rh], [x0, y0 + rh]];
+  const prog = (i: number) => (e.lit ? 1 : rev && i < rev.length ? clamp((t - rev[i]) / dur) : 0);
+  const at = (i: number, u: number) => { const a = C[i], b = C[(i + 1) % 4]; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]; };
+  // something travels round the edge (keeps thinking time alive): `lap` seconds per lap
+  const lap0 = e.A.drive_at ?? e.at, lapPos = e.lap ? ((Math.max(0, t - lap0) / e.lap) % 1) * 2 * (w + h) : 0; let lap: number[] | null = null;
+  if (e.lap && t >= lap0) { let d = lapPos, q = 0; while (q < 3 && d > lens[q]) { d -= lens[q]; q++; } lap = at(q, d / lens[q]); }
+  const step = garden ? 40 : 50; let idx = 0;
+  const posts = [0, 1, 2, 3].flatMap((i) => { const n = Math.max(2, Math.round((lens[i] * k) / step)); return Array.from({length: n}).map((_, j) => ({i, u: j / n, n: idx++})); });
+  let sum = 0; if (rev) rev.forEach((r, i) => { if (t >= r + 0.1) sum += lens[i]; });
+  const head = rev ? rev.findIndex((r, i) => t >= r && t < r + dur && i < 4) : -1;
+  const tot = e.count ? `${sum} ${unit}` : e.total, totQ = String(tot || '').includes('?');
+  const tsz = Math.min(110, rh * ((e.inside || []).length ? 0.28 : 0.42), (rw - 150) / Math.max(3, String(tot || '').length * 0.52));
+  const inside: string[] = e.inside || [], isz = Math.min(200, rh * 0.42, (rw - 60) / Math.max(1, inside.length) - 16);
+  const flash = e.A.flash_at !== undefined && t >= e.A.flash_at ? 0.65 + 0.35 * Math.sin((t - e.A.flash_at) * 9) : 0;
+  const L = [[540, y0 - 62], [x0 + rw + (e.lap_icon ? 84 : 40), 370], [540, y0 + rh + 62], [x0 - (e.lap_icon ? 84 : 40), 370]];
+  return <div style={{position: 'relative', width: W, height: 740}}>
+    <div style={{position: 'absolute', left: x0 - 24, top: y0 - 24, width: rw + 48, height: rh + 48, borderRadius: 26, filter: SHADOW,
+      background: pitch ? 'linear-gradient(160deg, #8fd06a, #6fb44b)' : garden ? 'linear-gradient(160deg, #e2c79b, #c9a56e)' : 'linear-gradient(160deg, #a8653f, #74401f)'}} />
+    <div style={{position: 'absolute', left: x0 + 20, top: y0 + 20, width: rw - 40, height: rh - 40, borderRadius: 12, overflow: 'hidden',
+      background: grass ? 'repeating-linear-gradient(90deg, #8fd06a 0 60px, #7fc25b 60px 120px)' : 'linear-gradient(180deg, #24386f, #3f5fa8 60%, #ffcf87)', boxShadow: 'inset 0 6px 16px rgba(20,25,60,.35)'}}>
+      {!grass && <div style={{position: 'absolute', left: '-10%', top: '-30%', width: '34%', height: '170%', background: 'rgba(255,255,255,.10)', transform: 'rotate(18deg)'}} />}
+      <div style={{position: 'absolute', left: 0, right: 0, bottom: 8, display: 'flex', justifyContent: 'center', gap: 16}}>
+        {inside.map((n, i) => <Icon key={i} name={n} size={isz} style={{transform: `translateY(${Math.sin(t * 2.6 + i * 1.7) * 6}px)`}} />)}</div>
+    </div>
+    <svg width={W} height={740} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
+      {flash > 0 && (e.flash || []).map((i: number) => { const a = C[i], b = C[(i + 1) % 4], ok = lat[i] !== undefined && t >= lat[i];
+        return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={ok ? PAL.lime[0] : PAL.pink[0]} strokeWidth={38} strokeLinecap="round" opacity={ok ? 0.9 : flash} />; })}
+      {garden && [0, 1, 2, 3].map((i) => { const p = prog(i), a = at(i, 0), b = at(i, p); return p > 0 && <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#fff" strokeWidth={12} strokeLinecap="round" />; })}
+      {!grass && <rect x={x0} y={y0} width={rw} height={rh} rx={6} fill="none" stroke="#2c4a35" strokeWidth={6} />}
+      {pitch && <g fill="none" stroke="#fff" strokeWidth={9} opacity={0.95}><rect x={x0} y={y0} width={rw} height={rh} rx={4} /><line x1={540} y1={y0} x2={540} y2={y0 + rh} /><circle cx={540} cy={370} r={rh * 0.2} />
+        <rect x={x0} y={370 - rh * 0.24} width={rw * 0.11} height={rh * 0.48} /><rect x={x0 + rw - rw * 0.11} y={370 - rh * 0.24} width={rw * 0.11} height={rh * 0.48} /></g>}
+      {!pitch && posts.map(({i, u, n}) => {
+        const [x, y] = at(i, u), lit = prog(i) > u || prog(i) >= 1, age = rev && !e.lit ? t - (rev[i] ?? 1e9) - u * dur : 9;
+        const pop = lit ? 1 + 0.6 * Math.max(0, 1 - age / 0.25) : 1;
+        if (garden) return <g key={n} transform={`translate(${x},${y}) scale(${pop})`} opacity={lit ? 1 : 0.35}><path d="M-11,24 L-11,-20 L0,-34 L11,-20 L11,24 Z" fill={lit ? '#fff' : '#d9c39d'} stroke="#b08a52" strokeWidth={3} /></g>;
+        const c = PAL[BULB[n % BULB.length]], tw = e.chase ? (((Math.floor(t * 7) - n) % 4) + 4) % 4 < 2 : true, gl = lit && tw ? 0.55 + 0.25 * Math.sin(t * 5 + n * 1.9) : 0;
+        return <g key={n} transform={`translate(${x},${y}) scale(${pop})`}>
+          {gl > 0 && <><circle r={34} fill={c[0]} opacity={gl * 0.45} /><circle r={24} fill={c[0]} opacity={gl * 0.6} /></>}
+          <circle r={15} fill={lit ? (tw ? c[0] : c[1]) : '#8d93a8'} stroke={lit ? '#fff' : '#6d7389'} strokeWidth={3} /><circle cx={-5} cy={-5} r={4} fill="#fff" opacity={0.85} /></g>;
+      })}
+      {lap && !e.lap_icon && <g><circle cx={lap[0]} cy={lap[1]} r={44} fill="#ffe27a" opacity={0.5} /><circle cx={lap[0]} cy={lap[1]} r={24} fill="#fff6c2" stroke="#fac428" strokeWidth={6} /></g>}
+      {head >= 0 && (() => { const [x, y] = at(head, prog(head)); return <g transform={`translate(${x},${y})`}><circle r={46} fill="#fff6c2" opacity={0.55} /><circle r={24} fill="#fff" /></g>; })()}
+      {sides.map((lab, i) => { const la = lat[i]; if (!lab || (la !== undefined && t < la)) return null; const kk = la === undefined ? 1 : springAt(f, fps, la, {damping: 9, stiffness: 200, mass: 0.5});
+        const act = !!rev && t >= rev[i] && t < rev[i] + dur + 0.35 && (i === 3 || t < rev[i + 1]), q = lab.includes('?');
+        return <g key={i} transform={`translate(${L[i][0]},${L[i][1]}) scale(${kk * (act ? 1.18 : 1)})`}><text textAnchor={i === 1 ? 'start' : i === 3 ? 'end' : 'middle'} y={22} fontFamily={FONT} fontWeight={700} fontSize={68}
+          fill={q ? col('pink') : act ? col('lime') : INK} stroke="#fff" strokeWidth={10} paintOrder="stroke">{lab}</text></g>; })}
+    </svg>
+    {lap && e.lap_icon && <Icon name={e.lap_icon} size={120} style={{position: 'absolute', left: lap[0] - 60, top: lap[1] - 60, transform: `rotate(${(t - e.at) * 300}deg)`}} />}
+    {tot && (!e.count || sum > 0) && <div style={{position: 'absolute', left: 0, top: inside.length ? y0 + 34 : 370 - tsz * 0.62, width: W, display: 'flex', justifyContent: 'center'}}>
+      <Card style={{padding: '4px 36px', borderRadius: 30, transform: `scale(${on ? 1.1 + 0.03 * Math.sin(t * 6) : 1})`, boxShadow: on ? `${SOFT}, 0 0 0 8px ${PAL.lime[1]}` : SOFT}}>
+        <Txt size={tsz} c={totQ ? col('pink') : on ? col('lime') : INK}>{tot}</Txt></Card></div>}
+  </div>;
+};
 const Taxi: React.FC<P> = ({e}) => {
   const {t} = useT();
   const k = e.A.drive_at !== undefined ? ease((t - e.A.drive_at) / 1.2) : 1, on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, q = String(e.fare || '').includes('?');
@@ -498,7 +560,7 @@ const Cta: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, taxi: Taxi, share: Share, savings: Savings, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, taxi: Taxi, share: Share, savings: Savings, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
