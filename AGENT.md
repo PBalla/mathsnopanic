@@ -54,7 +54,9 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    Skip topics with an open PR (`gh api "repos/PBalla/mathsnopanic/pulls?state=open"`).
    Pick the topic per the strand rotation in lessons.md (first `"status": "todo"` whose strand hasn't had a video this cycle).
    If fewer than 10 are todo, append 10 new ones in the same style (Foundation/Ordinary-level, mixed strands).
-   Read `content/report.md` (made daily by `publish/track.py`). If "Problems" lists anything, add one line about it to the final
+   Refresh the report first, because GitHub may skip the 07:17 scheduled run: `bash scripts/refresh_report.sh` (starts the
+   read-only `track.yml`, waits up to 5 min, pulls main). If it says the report is not fresh, carry on and tell the human how old it is.
+   Read `content/report.md` (made by `publish/track.py`). If "Problems" lists anything, add one line about it to the final
    message to the human (allowed on top of the usual two lines). On Mondays also add one line with its "Tuesday re-post ideas".
    Never re-post anything yourself.
 3. Pick today's **format** (section 2) and a main picture different from the last video.
