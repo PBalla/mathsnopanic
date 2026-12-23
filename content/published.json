@@ -506,5 +506,46 @@
   "duration": 66.2,
   "renderer": "remotion",
   "youtube_at": "2026-12-22T11:17:33.000Z"
+ },
+ {
+  "id": "2026-12-23-perimeter",
+  "title": "Is 8 metres of fairy lights enough? Check all 4 sides ✨",
+  "date": "2026-12-23",
+  "visuals": [
+   "equation",
+   "outline"
+  ],
+  "answer": "22 m (8 + 3 + 8 + 3); harder: 4 m (6 + 4 + 6 + 4 = 20)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b2ba5a8bb9e79a598e9105a"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b2ba5b3bb9e79a598e91476"
+    },
+    "mode": "customScheduled",
+    "dueAt": "2026-12-23T15:14:17.000Z"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b2ba5b3d2c51bc3825bb450"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "real-world-first",
+  "hook": "scenario",
+  "challenge_type": "harder-start",
+  "strand": "geometry",
+  "topic": "perimeter",
+  "duration": 63.21,
+  "renderer": "remotion",
+  "youtube_at": "2026-12-23T15:14:17.000Z"
  }
 ]
