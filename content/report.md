@@ -1,6 +1,6 @@
 # Shorts report
 
-Updated 2026-12-23 15:35 UTC by `publish/track.py`. Do not edit.
+Updated 2026-12-24 09:37 UTC by `publish/track.py`. Do not edit.
 
 ## Problems (last 4 days)
 - `2026-12-20-log-intro` on youtube: error
@@ -28,8 +28,8 @@ Under about 5 videos per format, a difference is probably chance.
 
 | video | youtube | instagram | tiktok |
 |---|---|---|---|
-| 2026-12-23-perimeter | 0 / 0 / 0 | ? / ? / ? | 0 / 0 / 0 |
-| 2026-12-22-solve-2x | 551 / 1 / 2 | 111 / 2 / 0 | 0 / 0 / 0 |
+| 2026-12-23-perimeter | 0 / 0 / 0 | 168 / 0 / 0 | 0 / 0 / 0 |
+| 2026-12-22-solve-2x | 551 / 1 / 2 | 113 / 2 / 0 | 0 / 0 / 0 |
 | 2026-12-21-spinner-quarters | 1004 / 8 / 11 | 1343 / 30 / 0 | 2 / 0 / 0 |
 | 2026-12-20-log-intro | - | 497 / 11 / 0 | 1 / 0 / 0 |
 | 2026-12-19-speed-distance-time | 152 / 3 / 1 | 141 / 2 / 0 | 1 / 0 / 0 |
