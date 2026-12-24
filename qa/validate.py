@@ -26,12 +26,13 @@ PROMISES = {
     "sweet": {"bag", "share"}, "sweets": {"bag", "share"}, "bag": {"bag", "share"}, "ladder": {"ladder"},
     "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
     "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline"}, "triangle": {"triangle", "ladder"},
-    "squares": {"grid"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
+    "squares": {"grid", "chocolate"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
     "window": {"outline:window"}, "lights": {"outline:window"}, "fence": {"outline:garden"}, "garden": {"outline:garden"}, "pitch": {"outline:pitch"},
+    "pizza": {"pizza"}, "slice": {"pizza"}, "slices": {"pizza"}, "clock": {"clock"}, "chocolate": {"chocolate"},
 }
 ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", "taxi", "share", "savings",
-                 "numberline", "spinner", "bag", "rows"}
-REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag"}
+                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate"}
+REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate"}
 
 
 def picture(e):
@@ -101,8 +102,9 @@ def main():
     M["speech_wpm"] = item(round(wpm), 130 <= wpm <= 210, "130-210 words/min while talking (gaps excluded)", warn=True)
     first_q = next((l["end"] for l in tl["lines"] if "?" in l["text"]), None)
     M["first_question_at_s"] = item(round(first_q, 1) if first_q else None, bool(first_q) and first_q <= 5, "question asked within 5 s")
-    timers = [s for s in scenes if s.get("timer")]
-    M["thinking_timers"] = item(len(timers), len(timers) >= 2, ">= 2 timed pauses")
+    # thinking time = a timer, or a `choice` with a countdown ring (`think_at`) and >= 3 s of silence (the pick-one format, AGENT.md rule 3)
+    timers = [s for s in scenes if s.get("timer") or (any(e["type"] == "choice" and "think_at" in e for e in s.get("show", [])) and s["say"][-1].get("pause", 0) >= 3)]
+    M["thinking_timers"] = item(len(timers), len(timers) >= 2, ">= 2 timed pauses (timer, or choice with a countdown + 3 s)")
 
     # ---------------- motion (does something move, or is the screen frozen?)
     fps = 4; fr = frames(video, fps)

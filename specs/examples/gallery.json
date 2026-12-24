@@ -25,5 +25,9 @@
    "show":[{"type":"title","text":"YOUR TURN"},{"type":"text","text":"Hint: count the parts you want"},{"type":"cta","text":"COMMENT BELOW"}]}
 ,
   {"id":"l","say":[{"t":"Lights go round a window. Fence goes round a garden."}],
-   "show":[{"type":"outline","kind":"window","w":5,"h":3,"count":true,"reveal":["w:Lights","w:go","w:round","w:window"],"highlight_at":"w:Fence","inside":["wrapped_gift","candy"]},{"type":"outline","kind":"garden","w":6,"h":4,"lit":true,"sides":["6 m","? m","",""],"total":"20 m"}]}
+   "show":[{"type":"outline","kind":"window","w":5,"h":3,"count":true,"reveal":["w:Lights","w:go","w:round","w:window"],"highlight_at":"w:Fence","inside":["wrapped_gift","candy"]},{"type":"outline","kind":"garden","w":6,"h":4,"lit":true,"sides":["6 m","? m","",""],"total":"20 m"}]},
+  {"id":"m","say":[{"t":"Two slices go. Join them in pairs. One, two, three."}],
+   "show":[{"type":"pizza","slices":8,"gone":2,"size":500,"eat_at":"w:go","group":2,"merge_at":"w:pairs","count_at":["w:One","w:two#2","w:three"]},{"type":"simplify","from":"6/8","to":"3/4","by":2,"top_at":"w:Join","bottom_at":"w:pairs","highlight_at":"w:three"}]},
+  {"id":"n","say":[{"t":"Half an hour goes by. Open the chocolate."}],
+   "show":[{"type":"clock","minutes":30,"size":500,"sweep_at":"w:Half","highlight_at":"w:Open"},{"type":"chocolate","cols":4,"rows":3,"open_at":"w:Open"},{"type":"equation","text":"3/4 = ?/12"}]}
  ]}
