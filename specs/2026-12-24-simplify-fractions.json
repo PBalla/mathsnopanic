@@ -1,0 +1,386 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "meta": {
+  "topic": "simplify-fractions",
+  "strand": "fractions",
+  "format": "pick-one",
+  "hook": "choice",
+  "challenge_type": "missing-number",
+  "title": "6/8 of a pizza left? There's an easier way to say it 🍕",
+  "description": "6 slices out of 8 is the same pizza as 3 out of 4. That's simplifying: divide top and bottom by the same number. A or B? Comment your pick 👇",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "fractions",
+   "simplifying fractions",
+   "equivalent fractions",
+   "maths revision"
+  ],
+  "answer": "A: 3/5 (6 ÷ 2 = 3, 10 ÷ 2 = 5); harder: 2 thirds (8 ÷ 4 = 2, 12 ÷ 4 = 3)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Two slices gone! How much pizza is left?",
+     "pause": 0.25
+    },
+    {
+     "t": "One half, or one third?",
+     "pause": 3.0
+    }
+   ],
+   "show": [
+    {
+     "type": "pizza",
+     "y": 570,
+     "at": 0,
+     "anim": "none",
+     "slices": 4,
+     "gone": 2,
+     "eat_at": 0.1
+    },
+    {
+     "type": "choice",
+     "options": [
+      "1/2",
+      "1/3"
+     ],
+     "correct": 0,
+     "y": 1210,
+     "at": "w:How",
+     "think_at": "end"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "One half! Nice."
+    },
+    {
+     "t": "Two quarters is the same pizza as one half.",
+     "pause": 0.5
+    }
+   ],
+   "show": [
+    {
+     "type": "pizza",
+     "y": 570,
+     "at": 0,
+     "anim": "none",
+     "slices": 4,
+     "gone": 2,
+     "group": 2,
+     "merge_at": "w:same"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "1/2",
+      "1/3"
+     ],
+     "correct": 0,
+     "reveal_at": "w:half",
+     "y": 1210,
+     "at": 0,
+     "anim": "none",
+     "until": "l:1"
+    },
+    {
+     "type": "equation",
+     "text": "2/4 = 1/2",
+     "size": 130,
+     "y": 1210,
+     "at": "w:quarters",
+     "highlight_at": "w:same"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "say": [
+    {
+     "t": "Now eight slices. Two get eaten."
+    },
+    {
+     "t": "Six eighths left. Is that two thirds, or three quarters?",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pizza",
+     "y": 490,
+     "size": 520,
+     "at": 0,
+     "anim": "none",
+     "slices": 8,
+     "gone": 2,
+     "eat_at": "w:Two"
+    },
+    {
+     "type": "equation",
+     "text": "6/8 = ?",
+     "size": 100,
+     "y": 925,
+     "at": "w:Six"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "2/3",
+      "3/4"
+     ],
+     "y": 1265,
+     "correct": 1,
+     "at": "w:two#2",
+     "think_at": "end"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Here's the trick. Join the slices in pairs."
+    },
+    {
+     "t": "One, two, three, out of four."
+    },
+    {
+     "t": "Three quarters!",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pizza",
+     "y": 490,
+     "size": 520,
+     "at": 0,
+     "anim": "none",
+     "slices": 8,
+     "gone": 2,
+     "group": 2,
+     "merge_at": "w:pairs",
+     "count_at": [
+      "w:One",
+      "w:two",
+      "w:three"
+     ]
+    },
+    {
+     "type": "equation",
+     "text": "6/8 = ?",
+     "size": 100,
+     "y": 925,
+     "at": 0,
+     "anim": "none",
+     "until": "w:Three#2"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "2/3",
+      "3/4"
+     ],
+     "y": 1265,
+     "correct": 1,
+     "reveal_at": "w:quarters",
+     "at": 0,
+     "anim": "none"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "In numbers? Divide the top by two. Divide the bottom by two."
+    },
+    {
+     "t": "That's called simplifying.",
+     "pause": 0.4
+    }
+   ],
+   "show": [
+    {
+     "type": "pizza",
+     "slices": 8,
+     "gone": 2,
+     "size": 400,
+     "group": 2,
+     "merge_at": "w:top",
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "simplify",
+     "from": "6/8",
+     "to": "3/4",
+     "by": 2,
+     "top_at": "w:top",
+     "bottom_at": "w:bottom",
+     "highlight_at": "w:simplifying",
+     "at": 0
+    },
+    {
+     "type": "pill",
+     "text": "SIMPLIFYING",
+     "size": 84,
+     "at": "w:simplifying"
+    }
+   ]
+  },
+  {
+   "id": "uses",
+   "say": [
+    {
+     "t": "You do it already. Thirty minutes out of sixty? Half an hour!"
+    },
+    {
+     "t": "Divide top and bottom by the same number.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "clock",
+     "minutes": 30,
+     "size": 540,
+     "y": 490,
+     "at": 0,
+     "sweep_at": "w:Thirty",
+     "highlight_at": "w:half"
+    },
+    {
+     "type": "equation",
+     "text": "30/60 = 1/2",
+     "size": 110,
+     "y": 935,
+     "at": "w:half"
+    },
+    {
+     "type": "title",
+     "text": "Divide top and bottom by the same number",
+     "size": 84,
+     "color": "lime",
+     "y": 1230,
+     "at": "w:Divide"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Ten slices, six left."
+    },
+    {
+     "t": "Is that three fifths, or four fifths?",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pizza",
+     "y": 490,
+     "at": 0,
+     "anim": "none",
+     "slices": 10,
+     "gone": 4,
+     "size": 520,
+     "eat_at": "w:Ten"
+    },
+    {
+     "type": "equation",
+     "text": "6/10 = ?/5",
+     "size": 100,
+     "y": 925,
+     "at": "w:six"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "3/5",
+      "4/5"
+     ],
+     "y": 1265,
+     "at": "w:Three"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one. A chocolate bar, twelve squares. Four snap off.",
+     "pause": 0.3
+    }
+   ],
+   "show": [
+    {
+     "type": "chocolate",
+     "cols": 4,
+     "rows": 3,
+     "gone": 4,
+     "open_at": "w:harder",
+     "snap_at": "w:snap",
+     "at": 0,
+     "y": 500
+    },
+    {
+     "type": "equation",
+     "text": "8/12",
+     "size": 130,
+     "at": "w:snap+0.9",
+     "y": 1080
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "say": [
+    {
+     "t": "Eight twelfths left. How many thirds is that?",
+     "pause": 0.2
+    },
+    {
+     "t": "Comment both answers!",
+     "pause": 1.4
+    }
+   ],
+   "show": [
+    {
+     "type": "chocolate",
+     "cols": 4,
+     "rows": 3,
+     "gone": 4,
+     "y": 500,
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "equation",
+     "text": "8/12 = ?/3",
+     "size": 130,
+     "at": 0,
+     "anim": "none",
+     "y": 1000
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:1",
+     "y": 1290
+    }
+   ]
+  }
+ ]
+}

@@ -97,7 +97,7 @@
   "step": "Simplify 6/8.",
   "rule": "Divide top and bottom by the same number.",
   "visual": "bar + equation",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "sohcahtoa-sin",
