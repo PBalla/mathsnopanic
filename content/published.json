@@ -548,5 +548,50 @@
   "duration": 63.21,
   "renderer": "remotion",
   "youtube_at": "2026-12-23T15:14:17.000Z"
+ },
+ {
+  "id": "2026-12-24-simplify-fractions",
+  "title": "6/8 of a pizza left? There's an easier way to say it 🍕",
+  "date": "2026-12-24",
+  "visuals": [
+   "chocolate",
+   "choice",
+   "clock",
+   "equation",
+   "pizza",
+   "simplify"
+  ],
+  "answer": "A: 3/5 (6 ÷ 2 = 3, 10 ÷ 2 = 5); harder: 2 thirds (8 ÷ 4 = 2, 12 ÷ 4 = 3)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b2cf5cbfbf01ead73082a37"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b2cf5d5fbf01ead73082af4"
+    },
+    "mode": "customScheduled",
+    "dueAt": "2026-12-24T15:24:31.000Z"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b2cf5d52880381f194e051d"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "pick-one",
+  "hook": "choice",
+  "challenge_type": "missing-number",
+  "strand": "fractions",
+  "topic": "simplify-fractions",
+  "duration": 55.7,
+  "renderer": "remotion",
+  "youtube_at": "2026-12-24T15:24:31.000Z"
  }
 ]
