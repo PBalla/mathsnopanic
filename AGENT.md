@@ -10,13 +10,14 @@ blur, springy motion, camera push-ins, whip transitions. A human approves every 
 1. **One idea per video.** If you need the word "also", it is two videos.
 2. **A win inside 15 s, and never make the viewer feel wrong.** Every format below gets the viewer a correct answer early.
    A hard question may open the video only with reassurance ("Looks hard? Don't worry, let's decode it.").
-3. **Thinking time** after every question: `"pause": 3–5` and either `"timer": true` or a `choice` element (pick-one format).
+3. **Thinking time** after every question: `"pause": 3–5` and either `"timer": true` or a `choice` element (pick-one format). Exception: the two end challenges are answered in the
+   comments, so they get no timer and no long pause; go straight on, and into "Comment both answers" (≤ 0.3 s gap).
 4. **Show, then name.** Make the answer visible (picture, list, diagram) *before* stating the rule. Then name the concept
    ("This is called probability.") with a pill, show its notation and read it out with what it means.
 5. **Pictures act out the words.** When the script names an object (spinner, jar of sweets, ladder, taxi, phone…),
    draw *that* object with its element or an `icon`, and make it do what is said (spins, gets picked, gets counted).
    No generic bar, box or list standing in for a named object. If nothing fits, add an element to `remotion/src/elements.tsx`
-   (separate `engine/<name>` branch + PR, never in the draft).
+   and keep it in the same draft PR as the video (one PR per run, never a separate engine PR).
 6. **Examples come in naturally.** Never say or show "Real life" / "In real life" as a label. Lead in with the situation itself:
    "Got a jar of sweets?", "Your weather app says…", "You're sharing a pizza…".
 7. **Mental-maths numbers only**: small whole numbers, halves, quarters, tens. No history, famous names or exam-board
@@ -78,7 +79,7 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    section 1 or the chosen format, and list each skipped fix with the reason in the PR body. Re-render and re-rate with a
    *new* agent. Stop after 2 fix rounds, or earlier when the verdict is `ship`. Put the final score in the message to the human.
 10. Open the draft for approval: `bash scripts/open_draft.sh <id>`
-   (puts the video on a throwaway `media/<id>` branch, the spec on `draft/<id>`, and opens a PR). Commit nothing else.
+   (puts the video on a throwaway `media/<id>` branch, the spec on `draft/<id>`, and opens a PR). New or changed picture elements (`remotion/`, `engine/`, `qa/`, `AGENT.md`, `specs/examples/`) go into this same PR: the script adds them. Commit nothing else.
 11. Send the human the video file plus the PR link, with one line on today's format and what's different.
    **Merging the PR = approval**: a GitHub Action then posts to YouTube, Instagram and TikTok.
    A PR closed with a comment = rejection. The next run must copy that feedback into `content/lessons.md`
@@ -147,7 +148,7 @@ challenges, lime for answers and wins.
 - [ ] Format arc followed; `meta.format`, `meta.hook`, `meta.challenge_type` set.
 - [ ] A correct answer for the viewer inside the first 15 s; nothing makes them feel wrong.
 - [ ] Every number spoken or shown is correct (checked in code).
-- [ ] Every question has ≥ 3 s thinking time with a timer or a `choice`.
+- [ ] Every question has ≥ 3 s thinking time with a timer or a `choice` (not the two end challenges: no timer, no gap).
 - [ ] Every named object is drawn and acts out the words; no "Real life" label.
 - [ ] No overlap or clipping, nothing hidden under the captions, in `contact.jpg`.
 - [ ] One idea; the rule sentence is said; both challenges answerable/drawn.
