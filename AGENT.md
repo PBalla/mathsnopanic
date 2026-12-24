@@ -10,13 +10,14 @@ blur, springy motion, camera push-ins, whip transitions. A human approves every 
 1. **One idea per video.** If you need the word "also", it is two videos.
 2. **A win inside 15 s, and never make the viewer feel wrong.** Every format below gets the viewer a correct answer early.
    A hard question may open the video only with reassurance ("Looks hard? Don't worry, let's decode it.").
-3. **Thinking time** after every question: `"pause": 3–5` and either `"timer": true` or a `choice` element (pick-one format).
+3. **Thinking time** after every question: `"pause": 3–5` and either `"timer": true` or a `choice` element (pick-one format). Exception: the two end challenges are answered in the
+   comments, so they get no timer and no long pause; go straight on, and into "Comment both answers" (≤ 0.3 s gap).
 4. **Show, then name.** Make the answer visible (picture, list, diagram) *before* stating the rule. Then name the concept
    ("This is called probability.") with a pill, show its notation and read it out with what it means.
 5. **Pictures act out the words.** When the script names an object (spinner, jar of sweets, ladder, taxi, phone…),
    draw *that* object with its element or an `icon`, and make it do what is said (spins, gets picked, gets counted).
    No generic bar, box or list standing in for a named object. If nothing fits, add an element to `remotion/src/elements.tsx`
-   (separate `engine/<name>` branch + PR, never in the draft).
+   and keep it in the same draft PR as the video (one PR per run, never a separate engine PR).
 6. **Examples come in naturally.** Never say or show "Real life" / "In real life" as a label. Lead in with the situation itself:
    "Got a jar of sweets?", "Your weather app says…", "You're sharing a pizza…".
 7. **Mental-maths numbers only**: small whole numbers, halves, quarters, tens. No history, famous names or exam-board
@@ -78,7 +79,7 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    section 1 or the chosen format, and list each skipped fix with the reason in the PR body. Re-render and re-rate with a
    *new* agent. Stop after 2 fix rounds, or earlier when the verdict is `ship`. Put the final score in the message to the human.
 10. Open the draft for approval: `bash scripts/open_draft.sh <id>`
-   (puts the video on a throwaway `media/<id>` branch, the spec on `draft/<id>`, and opens a PR). Commit nothing else.
+   (puts the video on a throwaway `media/<id>` branch, the spec on `draft/<id>`, and opens a PR). New or changed picture elements (`remotion/`, `engine/`, `qa/`, `AGENT.md`, `specs/examples/`) go into this same PR: the script adds them. Commit nothing else.
 11. Send the human the video file plus the PR link, with one line on today's format and what's different.
    **Merging the PR = approval**: a GitHub Action then posts to YouTube, Instagram and TikTok.
    A PR closed with a comment = rejection. The next run must copy that feedback into `content/lessons.md`
@@ -117,12 +118,16 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `grid` | `n` 100, `cols` 10, `on` (lit count), `fill_at`, `fill_dur` 1.5, `label`, `color`, `counter` true |
 | `bignum` | `to`, `from` 0, `prefix` ("€"), `suffix`, `commas` false, `decimals` 0, `label`, `count_dur` 1.2 |
 | `bar` | `parts` [{`v`, `color`, `label`, `text`}], `grow_at` |
-| `equation` | `text` with spaces between tokens: `"1/4 + 1/4 = 1/2"` (a/b → stacked fraction), `"x^2"` (superscript), `size` 96, `highlight_at` |
+| `equation` | `text` with spaces between tokens: `"1/4 + 1/4 = 1/2"` (a/b → stacked fraction; `"6/10 = ?/5"` shows a pink ?), `"x^2"` (superscript), `size` 96, `highlight_at` |
 | `steps` | `items` [{`big`, `small`, `at`}] |
 | `triangle` | `opp`, `adj`, `hyp` labels, `angle` "θ", `highlight` ["opp","hyp"], `highlight_at` |
 | `graph` | `fn` python expr in x ("x**2", "2*x+1", "sin(x)", "min(70, 15+7*x)"), `xrange` [-3,3], `yrange` [-1,9], `points` [[x,y]], `label`, `draw_at`, `ticks` [xstep, ystep] (numbers the axes + x/y names) |
 | `ladder` | real-world right triangle: `wall` "wall"\|"building", `ratio` (height/length) 0.6, `len`, `height` ("? m" for a question), `angle`, `person` false, `grow_at` (ladder swings up), `highlight` ["len","height"], `highlight_at`; ~600 px tall |
 | `outline` | real-world perimeter: a rectangle whose edges fill in clockwise (top, right, bottom, left). `kind` "window" (fairy lights) \| "garden" (fence) \| "pitch" (football pitch), `w`, `h` (numbers, drawn to scale), `unit` "m", `sides` [4 labels; "" hides one, "?" turns pink], `labels_at` [anchor per label], `reveal` [anchor per edge], `trace_dur` 0.55, `lit` true (all on), `chase` true (lights run round), `lap` seconds per lap (a glowing bulb, or `lap_icon`, travels round the edge from `drive_at`: use it under timers), `count` true (running total in the middle) or `total` text, `flash` [edge idx] + `flash_at` (pink until that label appears, then lime), `inside` [icon names], `highlight_at` (total turns lime); ~740 px tall |
+| `pizza` | real-world fractions: a pizza cut into `slices` 8 equal parts, clockwise from the top. `gone` (the last N slices are missing; dashed gaps show where), `eat_at` (they fly off then; without it they are gone from the start), `group` 2 + `merge_at` (the cuts inside each group glow pink, then vanish: the same pizza in fewer, bigger slices; `gone` must be a multiple of `group`), `count_at` [anchor per slice left] (number badges, on the merged slices once merged), `size` 620 (px across) |
+| `clock` | clock face: the minute hand sweeps from 12 to `minutes` 30 and shades that part of the hour. `sweep_at`, `sweep_dur` 1.4, `highlight_at` (shaded part pulses), `size` 620 |
+| `chocolate` | chocolate bar of `cols` 4 x `rows` 3 squares on gold foil, with a moving shine. `open_at` (the wrapper slides off), `gone` + `snap_at` (the last N squares drop off, dashed gaps stay); ~560 px tall |
+| `simplify` | big fraction → simpler fraction with curved "÷ n" arrows: `from` "6/8", `to` "3/4", `by` 2, `top_at`, `bottom_at` (arrow draws, then that number pops in), `highlight_at` (answer turns lime); 640 px tall |
 | `taxi` | real-world fare: taxi on a road + fare meter. `fare` ("€3", "€?" turns pink), `km` (text under the meter), `meter_label` "FARE", `drive_at` (car rolls in), `highlight_at` (meter turns lime); ~420 px tall |
 | `share` | real-world sharing: sweets or € coins dealt into named bags. `counts` [4,8], `parts` [1,2] (deal order), `names`, `item` "sweet"\|"coin", `totals` (text under each bag; "?" hides that bag in pink), `deal_at`, `deal_dur` 1.6, `highlight_at`; ~520 px tall |
 | `savings` | real-world money over time: piggy bank or bike + one € coin per year. `kind` "piggy"\|"bike", `start` ("€100": on the piggy / bike price tag), `years` ["+€10", …] ("?" hides that coin in pink), `label` ("SAVINGS", "LOAN"), `total` (text under; "?" turns pink), `note` (big pink text on the right when `years` is empty, e.g. "? years"), `drop_at`, `drop_dur` 1.5, `highlight_at`; ~520 px tall |
@@ -130,7 +135,7 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `bag` | glass jar of 3D sweets with exact colours: `sweets` ["red","cyan","yellow","lime","purple","orange"] ("?" = grey mystery sweet), `label`, `total` ("?" turns pink), `fill_at`, `fill_dur` 1.2 (sweets drop in through the neck), `pick` idx + `pick_at` (jar tilts, that sweet arcs out and lands on the table with a ding), `highlight` colour + `highlight_at`, `shake_at`, `hide_at` (glass frosts over); ~820 px tall |
 | `numberline` | `from`, `to`, `step`, `point`, `point_at`, `label` |
 | `icon` | 3D object(s) from `remotion/public/icons/` (Fluent Emoji 3D): `name` (file stem, e.g. "taxi", "pizza", "cloud_with_rain", "mobile_phone", "money_bag", "pig_face", "stopwatch", "thermometer", "shopping_cart", "birthday_cake", "soccer_ball", "ladder", "house"; `ls remotion/public/icons`), `size` 300, `count` 1 (row of N), `label`, `anim` "bob"\|"still" |
-| `choice` | 2–3 big option cards (A/B/C) that bob while the viewer decides, then the right one lights up with a tick: `options` ["1/2","1/4"] (equation syntax), `correct` idx, `reveal_at` (anchor, usually on the spoken answer), `size` 120 |
+| `choice` | 2–3 big option cards (A/B/C) that bob while the viewer decides, then the right one lights up with a tick: `options` ["1/2","1/4"] (equation syntax), `correct` idx, `reveal_at` (anchor, usually on the spoken answer), `think_at` (usually "end") + `think_dur` 3 (3-2-1 countdown ring between the cards), `size` 120 |
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |
 
@@ -143,7 +148,7 @@ challenges, lime for answers and wins.
 - [ ] Format arc followed; `meta.format`, `meta.hook`, `meta.challenge_type` set.
 - [ ] A correct answer for the viewer inside the first 15 s; nothing makes them feel wrong.
 - [ ] Every number spoken or shown is correct (checked in code).
-- [ ] Every question has ≥ 3 s thinking time with a timer or a `choice`.
+- [ ] Every question has ≥ 3 s thinking time with a timer or a `choice` (not the two end challenges: no timer, no gap).
 - [ ] Every named object is drawn and acts out the words; no "Real life" label.
 - [ ] No overlap or clipping, nothing hidden under the captions, in `contact.jpg`.
 - [ ] One idea; the rule sentence is said; both challenges answerable/drawn.

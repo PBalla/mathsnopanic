@@ -10,7 +10,7 @@ type P = {e: El; h: number};
 
 // ---------------------------------------------------------------- heights (nominal px; the scene auto-fits them)
 const lines = (txt: string, size: number, maxw: number, k = 0.56) => Math.max(1, Math.ceil((String(txt).length * size * k) / maxw));
-const hasFrac = (s: string) => String(s).split(/\s+/).some((x) => /^-?\d+\/\d+$/.test(x));
+const hasFrac = (s: string) => String(s).split(/\s+/).some((x) => /^(-?\d+|\?)\/(\d+|\?)$/.test(x));
 export const heightOf = (e: El): number => {
   switch (e.type) {
     case 'title': return lines(e.text, e.size || 120, 960) * (e.size || 120) * 1.12;
@@ -28,6 +28,9 @@ export const heightOf = (e: El): number => {
     case 'graph': return 680;
     case 'ladder': return 660;
     case 'outline': return 740;
+    case 'pizza': case 'clock': return (e.size || 620) + 80;
+    case 'chocolate': return Math.min(760 / (e.cols || 4), 480 / (e.rows || 3)) * (e.rows || 3) + 80;
+    case 'simplify': return 640;
     case 'taxi': return 470;
     case 'share': return 580;
     case 'savings': return 580;
@@ -50,10 +53,10 @@ const Txt: React.FC<{c?: string; size: number; w?: number; children: React.React
 export const Eq: React.FC<{text: string; size: number; color: string}> = ({text, size, color}) => (
   <div style={{display: 'flex', alignItems: 'center', gap: size * 0.28, fontFamily: FONT, fontWeight: 700, color}}>
     {String(text).split(/\s+/).map((tok, i) => {
-      if (/^-?\d+\/\d+$/.test(tok)) {
+      if (/^(-?\d+|\?)\/(\d+|\?)$/.test(tok)) {
         const [n, d] = tok.split('/');
         return <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: size * 0.72, lineHeight: 1}}>
-          <span>{n}</span><div style={{alignSelf: 'stretch', minWidth: size * 0.6, height: Math.max(6, size / 12), borderRadius: 4, background: color, margin: `${size * 0.06}px 0`}} /><span>{d}</span></div>;
+          <span style={n === '?' ? {color: PAL.pink[1]} : undefined}>{n}</span><div style={{alignSelf: 'stretch', minWidth: size * 0.6, height: Math.max(6, size / 12), borderRadius: 4, background: color, margin: `${size * 0.06}px 0`}} /><span>{d}</span></div>;
       }
       if (tok.includes('^')) { const [b, x] = tok.split('^'); return <span key={i} style={{fontSize: size}}>{b}<sup style={{fontSize: size * 0.55}}>{x}</sup></span>; }
       return <span key={i} style={{fontSize: size}}>{tok}</span>;
@@ -479,6 +482,102 @@ const Outline: React.FC<P> = ({e}) => {
         <Txt size={tsz} c={totQ ? col('pink') : on ? col('lime') : INK}>{tot}</Txt></Card></div>}
   </div>;
 };
+// real-world fractions: a pizza cut into n slices. Slices get eaten (fly off, dashed gaps stay) and every second cut can vanish,
+// so the same pizza becomes fewer, bigger slices
+const Pizza: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const n: number = e.slices || 8, gone: number = e.gone || 0, g: number = e.group || 1, R = (e.size || 620) / 2, c = R + 40, st = 360 / n;
+  const ma = e.A.merge_at, m = ma === undefined ? 0 : ease((t - ma) / 0.7), ea = e.A.eat_at, cnt: number[] = e.A.count_at || [];
+  const big = m > 0.5 ? g : 1, left = n - gone;                                            // slices per piece as seen now
+  const pt = (a: number, r: number) => [r * Math.cos((a * Math.PI) / 180), r * Math.sin((a * Math.PI) / 180)];
+  const sector = (a0: number, a1: number, r: number) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M0,0 L${x0},${y0} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1},${y1} Z`; };
+  const flash = ma !== undefined && t >= ma - 0.9 && m < 1;                                // the cuts that are about to go glow pink
+  const per = Math.max(1, Math.round(8 / n)), counted = cnt.filter((x) => t >= x).length;
+  const slice = (i: number) => {
+    const a0 = -90 + i * st, mid = a0 + st / 2, gi = Math.floor(i / g), gm = -90 + (gi + 0.5) * g * st;
+    const o1 = pt(mid, 13), o2 = pt(gm, 13), ov = 0.9 * m; let x = o1[0] + (o2[0] - o1[0]) * m, y = o1[1] + (o2[1] - o1[1]) * m, rot = 0, op = 1, sc = 1;
+    if (i >= left) {
+      const k = ea === undefined ? 1 : clamp((t - ea - (i - left) * 0.18) / 0.6); if (k >= 1) return null;
+      const q = k * k, d = pt(mid, q * 620); x += d[0]; y += d[1]; rot = q * 50; sc = 1 + 0.25 * k; op = clamp((1 - k) * 3);
+    }
+    return <g key={i} transform={`translate(${x},${y}) rotate(${rot}) scale(${sc})`} opacity={op}>
+      <path d={sector(a0 - ov, a0 + st + ov, R)} fill="url(#pzc)" /><path d={sector(a0 - ov, a0 + st + ov, R * 0.88)} fill="url(#pzs)" /><path d={sector(a0 - ov * 1.8, a0 + st + ov * 1.8, R * 0.84)} fill="url(#pzm)" />
+      {Array.from({length: per}).map((_, j) => { const [px, py] = pt(a0 + (st * (j + 0.5)) / per, R * 0.63); const [bx, by] = pt(a0 + (st * (j + 0.3)) / per, R * 0.36);
+        return <g key={j}><circle cx={px} cy={py + 4} r={R * 0.115} fill="#7d1a12" opacity={0.35} /><circle cx={px} cy={py} r={R * 0.115} fill="url(#pzp)" /><circle cx={px - R * 0.035} cy={py - R * 0.04} r={R * 0.022} fill="#ffb09a" opacity={0.8} />
+          <ellipse cx={bx} cy={by} rx={R * 0.05} ry={R * 0.026} transform={`rotate(${a0 * 1.7 + 30} ${bx} ${by})`} fill="#4c9a3c" /></g>; })}
+    </g>;
+  };
+  const gaps = Math.ceil(gone / big), wob = Math.sin(t * 1.6) * 1.2;
+  return <svg width={2 * c} height={2 * c} viewBox={`${-c} ${-c} ${2 * c} ${2 * c}`} style={{overflow: 'visible', filter: SHADOW, transform: `rotate(${wob}deg)`}}>
+    <defs>
+      <radialGradient id="pzw" cx="40%" cy="30%" r="80%"><stop offset="0%" stopColor="#e9c492" /><stop offset="100%" stopColor="#b9834a" /></radialGradient>
+      <radialGradient id="pzc" cx="0" cy="0" r={R} gradientUnits="userSpaceOnUse"><stop offset="86%" stopColor="#c97a2b" /><stop offset="94%" stopColor="#f0b562" /><stop offset="100%" stopColor="#b9681f" /></radialGradient>
+      <radialGradient id="pzs" cx="0" cy="0" r={R} gradientUnits="userSpaceOnUse"><stop offset="0%" stopColor="#d9482b" /><stop offset="100%" stopColor="#c23a1f" /></radialGradient>
+      <radialGradient id="pzm" cx="0" cy="0" r={R} gradientUnits="userSpaceOnUse"><stop offset="0%" stopColor="#ffe08a" /><stop offset="70%" stopColor="#ffcb52" /><stop offset="100%" stopColor="#f7b233" /></radialGradient>
+      <radialGradient id="pzp" cx="35%" cy="30%" r="75%"><stop offset="0%" stopColor="#f0624a" /><stop offset="100%" stopColor="#b3261a" /></radialGradient>
+    </defs>
+    <circle r={R + 36} fill="url(#pzw)" /><circle r={R + 20} fill="none" stroke="#a06f3a" strokeWidth={4} opacity={0.5} />
+    {(ea === undefined || t > ea + 0.35) && Array.from({length: gaps}).map((_, j) => { const a1 = 270 - j * big * st, a0 = a1 - big * st; const [ox, oy] = pt((a0 + a1) / 2, 13);
+      return <path key={j} d={sector(a0, a1, R - 6)} transform={`translate(${ox},${oy})`} fill="#fff" fillOpacity={0.22} stroke="#fff" strokeWidth={6} strokeDasharray="18 14" strokeLinejoin="round" />; })}
+    {Array.from({length: n}).map((_, i) => slice(i))}
+    {flash && Array.from({length: n}).map((_, i) => { if (i % g === 0 || i >= left) return null; const [x, y] = pt(-90 + i * st, R * 0.98);
+      return <line key={i} x1={0} y1={0} x2={x} y2={y} stroke={PAL.pink[1]} strokeWidth={16} strokeLinecap="round" strokeDasharray="30 20" opacity={(1 - m) * (0.7 + 0.3 * Math.sin(t * 14))} />; })}
+    {counted > 0 && (() => { const a0 = -90 + (counted - 1) * big * st, [ox, oy] = pt(a0 + (big * st) / 2, 13); return <path d={sector(a0, a0 + big * st, R)} transform={`translate(${ox},${oy})`} fill="#fff" opacity={0.28} />; })()}
+    {cnt.map((at, i) => { if (t < at) return null; const [x, y] = pt(-90 + (i + 0.5) * big * st, R * 0.6), s = springAt(f, fps, at, {damping: 9, stiffness: 200, mass: 0.5}), r = R * 0.17;
+      return <g key={i} transform={`translate(${x},${y}) rotate(${-wob}) scale(${s})`}><circle r={r} fill="#fff" stroke={PAL.lime[1]} strokeWidth={8} /><text textAnchor="middle" y={r * 0.42} fontFamily={FONT} fontWeight={700} fontSize={r * 1.25} fill={PAL.lime[1]}>{i + 1}</text></g>; })}
+  </svg>;
+};
+// a clock whose minute hand sweeps from 12 and shades the part of the hour that has gone by
+const Clock: React.FC<P> = ({e}) => {
+  const {t} = useT();
+  const R = (e.size || 620) / 2, c = R + 40, sw = e.A.sweep_at, k = sw === undefined ? 1 : Easing.inOut(Easing.cubic)(clamp((t - sw) / (e.sweep_dur ?? 1.4))), min = (e.minutes ?? 30) * k, a = min * 6;
+  const on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, pt = (d: number, r: number) => [r * Math.sin((d * Math.PI) / 180), -r * Math.cos((d * Math.PI) / 180)], r = R * 0.84, [x, y] = pt(a, r);
+  const hand = (d: number, len: number, w: number, cl: string) => { const [hx, hy] = pt(d, len); return <line x1={0} y1={0} x2={hx} y2={hy} stroke={cl} strokeWidth={w} strokeLinecap="round" />; };
+  return <svg width={2 * c} height={2 * c} viewBox={`${-c} ${-c} ${2 * c} ${2 * c}`} style={{overflow: 'visible', filter: SHADOW}}>
+    <defs><linearGradient id="ckr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={PAL.cyan[0]} /><stop offset="100%" stopColor={PAL.cyan[2]} /></linearGradient>
+      <radialGradient id="ckf" cx="40%" cy="30%" r="80%"><stop offset="0%" stopColor="#fff" /><stop offset="100%" stopColor="#efe7da" /></radialGradient></defs>
+    <circle r={R + 26} fill="url(#ckr)" /><circle r={R} fill="url(#ckf)" />
+    {a > 0.5 && <path d={a >= 359.9 ? `M0,${-r} A${r},${r} 0 1 1 -0.1,${-r} Z` : `M0,0 L0,${-r} A${r},${r} 0 ${a > 180 ? 1 : 0} 1 ${x},${y} Z`} fill={PAL.lime[0]} opacity={on ? 0.75 + 0.2 * Math.sin(t * 6) : 0.6} />}
+    {Array.from({length: 60}).map((_, i) => { const [x0, y0] = pt(i * 6, R * 0.95), [x1, y1] = pt(i * 6, R * (i % 5 ? 0.91 : 0.86)); return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={i % 5 ? '#b9b3a8' : INK} strokeWidth={i % 5 ? 4 : 9} strokeLinecap="round" />; })}
+    {[12, 3, 6, 9].map((h) => { const [tx, ty] = pt(h * 30, R * 0.7); return <text key={h} x={tx} y={ty + R * 0.085} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={R * 0.25} fill={INK}>{h}</text>; })}
+    {hand(min / 2, R * 0.34, 24, INK)}{hand(a, R * 0.54, 16, PAL.red[1])}<circle r={24} fill={INK} /><circle r={9} fill="#fff" />
+  </svg>;
+};
+// chocolate bar: the wrapper slides off, then the last `gone` squares snap off and drop away
+const Chocolate: React.FC<P> = ({e}) => {
+  const {t} = useT();
+  const cols: number = e.cols || 4, rows: number = e.rows || 3, s = Math.min(760 / cols, 480 / rows), w = cols * s, h = rows * s, x0 = 540 - w / 2, y0 = 40;
+  const o = e.A.open_at === undefined ? 1 : Easing.inOut(Easing.cubic)(clamp((t - e.A.open_at) / 0.8)), sh = ((t * 0.55) % 1.6) * (cols + 2) - 1;
+  const gone: number = e.gone || 0, sn = e.A.snap_at, first = cols * rows - gone, k = gone === 0 ? 0 : sn === undefined ? 1 : clamp((t - sn) / 0.7);
+  return <div style={{position: 'relative', width: W, height: h + 80, filter: SHADOW}}>
+    <div style={{position: 'absolute', left: x0 - 34, top: y0 - 26, width: w + 68, height: h + 52, borderRadius: 14, background: 'repeating-linear-gradient(115deg, #fff3c4 0 26px, #f3cf6b 26px 60px, #ffe59a 60px 84px)'}} />
+    {Array.from({length: cols * rows}).map((_, i) => { const cx = i % cols, cy = Math.floor(i / cols), off = i >= first ? k : 0; if (off >= 1) return <div key={i} style={{position: 'absolute', left: x0 + cx * s + 8, top: y0 + cy * s + 8, width: s - 16, height: s - 16, boxSizing: 'border-box', borderRadius: 14, border: '6px dashed #b98a2b', opacity: 0.7}} />;
+      const gl = Math.max(0, 1 - Math.abs(cx + cy * 0.35 - sh));
+      return <div key={i} style={{position: 'absolute', left: x0 + cx * s, top: y0 + cy * s, width: s, height: s, background: '#5a2f17', padding: 5, boxSizing: 'border-box', zIndex: off ? 2 : undefined,
+        transform: off ? `translateY(${off * 40 + off * off * 480}px) rotate(${off * (cx % 2 ? 24 : -20)}deg)` : undefined, opacity: clamp((1 - off) * 3)}}>
+        <div style={{width: '100%', height: '100%', borderRadius: 14, background: 'linear-gradient(145deg, #a5663a, #7a4423 60%, #64361a)', boxShadow: 'inset 0 5px 0 rgba(255,220,180,.35), inset 0 -7px 0 rgba(40,18,6,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+          <div style={{width: '62%', height: '62%', borderRadius: 10, background: 'linear-gradient(145deg, #8a4f2a, #9c6036)', boxShadow: 'inset 0 4px 6px rgba(40,18,6,.4)', filter: `brightness(${1 + 0.12 * gl})`}} /></div></div>; })}
+    {o < 1 && <div style={{position: 'absolute', left: x0 - 44 + o * 1100, top: y0 - 34, width: w + 88, height: h + 68, borderRadius: 18, background: `linear-gradient(160deg, ${PAL.purple[0]}, ${PAL.purple[1]} 55%, ${PAL.purple[2]})`, transform: `rotate(${o * 9}deg)`,
+      display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Txt size={110} c="#ffe27a">CHOC BAR</Txt></div>}
+  </div>;
+};
+// fraction -> simpler fraction, with a curved "÷ 2" arrow over the top numbers and another under the bottom ones
+const Simplify: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const [a, b] = String(e.from).split('/'), [c, d] = String(e.to).split('/'), on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, ta = e.A.top_at ?? e.at, ba = e.A.bottom_at ?? e.at, ink = on ? col('lime') : INK;
+  const num = (x: number, y: number, v: string, cl: string, at?: number) => { const k = at === undefined ? 1 : t < at ? 0 : springAt(f, fps, at, {damping: 9, stiffness: 190, mass: 0.6});
+    return <g transform={`translate(${x},${y}) scale(${k})`}><text textAnchor="middle" y={62} fontFamily={FONT} fontWeight={700} fontSize={180} fill={cl}>{v}</text></g>; };
+  const arc = (at: number, up: boolean) => { const p = ease((t - at) / 0.5), s = up ? -1 : 1, y = 320 + s * 205; if (t < at) return null;
+    return <g><path d={`M250,${y} Q500,${y + s * 150} 750,${y}`} fill="none" stroke={col('pink')} strokeWidth={13} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
+      {p > 0.95 && <path d={`M${750 - 44},${y + s * 8} L750,${y} L${750 - 8},${y + s * 50}`} fill="none" stroke={col('pink')} strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" />}
+      <g transform={`translate(500,${y + s * 76}) scale(${springAt(f, fps, at + 0.1)})`}><rect x={-88} y={-46} width={176} height={92} rx={46} fill={col('pink')} /><text textAnchor="middle" y={24} fontFamily={FONT} fontWeight={700} fontSize={68} fill="#fff">{`÷ ${e.by}`}</text></g></g>; };
+  return <svg width={1000} height={640} style={{overflow: 'visible'}}>
+    {num(250, 215, a, INK)}{num(250, 425, b, INK)}<rect x={150} y={312} width={200} height={16} rx={8} fill={INK} />
+    <text x={500} y={362} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={130} fill={MUTED}>=</text>
+    {num(750, 215, c, ink, ta + 0.55)}{num(750, 425, d, ink, ba + 0.55)}<rect x={650} y={312} width={200} height={16} rx={8} fill={ink} />
+    {arc(ta, true)}{arc(ba, false)}
+  </svg>;
+};
 const Taxi: React.FC<P> = ({e}) => {
   const {t} = useT();
   const k = e.A.drive_at !== undefined ? ease((t - e.A.drive_at) / 1.2) : 1, on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, q = String(e.fare || '').includes('?');
@@ -538,7 +637,13 @@ const IconEl: React.FC<P> = ({e}) => {
 const Choice: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
   const ra = e.A.reveal_at, rev = ra !== undefined && t >= ra, k = rev ? springAt(f, fps, ra, {damping: 9, stiffness: 180, mass: 0.6}) : 0, letters = ['A', 'B', 'C'];
-  return <div style={{display: 'flex', gap: 50}}>{e.options.map((o: string, i: number) => {
+  const th = e.A.think_at, td = e.think_dur ?? 3, rem = th === undefined ? 0 : th + td - t, ring = th !== undefined && t >= th - 0.05 && rem > 0 && !rev, C = 2 * Math.PI * 56, sec = Math.max(1, Math.ceil(rem - 0.05));
+  return <div style={{display: 'flex', gap: 50, position: 'relative'}}>
+    {ring && <div style={{position: 'absolute', left: '50%', top: 85, width: 150, height: 150, marginLeft: -75, zIndex: 2, filter: SHADOW, transform: `scale(${springAt(f, fps, th)})`}}>
+      <svg width={150} height={150}><circle cx={75} cy={75} r={72} fill="#fff" /><circle cx={75} cy={75} r={56} fill="none" stroke="#efe6d8" strokeWidth={14} />
+        <circle cx={75} cy={75} r={56} fill="none" stroke={PAL.orange[1]} strokeWidth={14} strokeLinecap="round" strokeDasharray={`${C * clamp(rem / td)} ${C}`} transform="rotate(-90 75 75)" />
+        <text x={75} y={98} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={66} fill={INK}>{sec}</text></svg></div>}
+    {e.options.map((o: string, i: number) => {
     const right = i === e.correct, bob = rev ? 0 : Math.sin(t * 4 + i * Math.PI) * 10, sc = rev ? (right ? 1 + 0.12 * k : 1 - 0.1 * k) : 1 + 0.03 * Math.sin(t * 4 + i * Math.PI);
     const c = pal(['cyan', 'orange', 'purple'][i]);
     return <div key={i} style={{position: 'relative', transform: `translateY(${bob}px) scale(${sc})`, opacity: rev && !right ? 0.55 : 1}}>
@@ -560,7 +665,7 @@ const Cta: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, taxi: Taxi, share: Share, savings: Savings, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -578,7 +683,10 @@ export const sfxFor = (e: El): SfxEv[] => {
     if (e.A.shake_at !== undefined) add(e.A.shake_at, 'thud', 0.45);
     if (e.A.pick_at !== undefined) add(e.A.pick_at + 0.9, 'ding', 0.55);                  // one reward when the sweet lands
   }
+  if (e.type === 'choice' && e.A.think_at !== undefined) for (let i = 0; i < Math.floor(e.think_dur ?? 3); i++) add(e.A.think_at + 0.1 + i, 'tick', 0.45);
   if (e.type === 'choice' && e.A.reveal_at !== undefined) add(e.A.reveal_at, 'ding', 0.6);
+  if (e.type === 'pizza') { if (e.A.eat_at !== undefined) add(e.A.eat_at, 'whoosh', 0.4); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.4, 'thud', 0.4); }
+  if (e.type === 'chocolate') { if (e.A.open_at !== undefined) add(e.A.open_at, 'whoosh', 0.35); if (e.A.snap_at !== undefined) add(e.A.snap_at, 'thud', 0.45); }
   if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
   if (e.type === 'taxi' && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
   return out;

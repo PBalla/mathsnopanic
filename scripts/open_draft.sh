@@ -2,7 +2,7 @@
 # Open a draft for human approval (REST-only; works from Claude cloud sessions).
 #   bash scripts/open_draft.sh <id>      expects out/<id>/video.mp4, out/<id>/contact.jpg, specs/<id>.json
 # - video + QA frames go on a throwaway orphan branch media/<id> (never merged; deleted after posting)
-# - spec + draft metadata go on branch draft/<id>, and a PR is opened against main
+# - spec + draft metadata + any new picture elements go on branch draft/<id>, and a PR is opened against main
 # Merge the PR = approve (the GitHub Action posts it). Close the PR with a comment = reject.
 set -euo pipefail
 ID="$1"; OUT="out/$ID"; REPO="${REPO:-$(git remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')}"
@@ -49,6 +49,7 @@ EOF
 # 3) draft branch + PR
 git checkout -q -B "draft/$ID"
 git add "specs/$ID.json" "drafts/$ID.json" content/topics.json content/lessons.md
+git add AGENT.md engine qa remotion specs/examples   # new picture elements ship in the same PR (out/, node_modules/ etc. are ignored)
 git -c user.name="shorts-agent" -c user.email="shorts-agent@users.noreply.github.com" commit -q -m "Draft: $ID"
 git -c push.negotiate=true push -q -f -u origin "draft/$ID"
 URL=$(gh api "repos/$REPO/pulls" --input "$OUT/pr.json" -H "Content-Type: application/json" --jq .html_url 2>/dev/null \
