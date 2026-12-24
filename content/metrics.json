@@ -13,20 +13,20 @@
   "repost": true,
   "sent_at": "2026-12-08T19:00:51.771Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.093Z",
   "video": null
  },
  "6b18538792559be29293773f": {
   "metrics": {
    "comments": 2,
-   "engagementRate": 1.71,
+   "engagementRate": 0,
    "reactions": 3,
-   "views": 293
+   "views": 294
   },
   "repost": true,
   "sent_at": "2026-12-08T18:59:20.515Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.272Z",
+  "updated_at": "2026-12-24T12:19:03.310Z",
   "video": "2026-12-08-two-coins"
  },
  "6b1853e17c0d254cb124d4d3": {
@@ -61,20 +61,20 @@
   "repost": false,
   "sent_at": "2026-12-09T09:57:46.226Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.027Z",
   "video": "2026-12-09-ten-percent"
  },
  "6b1925bd8d93045528a819a0": {
   "metrics": {
    "comments": 3,
-   "engagementRate": 1.01,
+   "engagementRate": 0,
    "reactions": 11,
    "views": 1381
   },
   "repost": false,
   "sent_at": "2026-12-09T09:56:15.529Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.272Z",
+  "updated_at": "2026-12-24T12:19:03.342Z",
   "video": "2026-12-09-ten-percent"
  },
  "6b1925bf8d93045528a81a59": {
@@ -109,20 +109,20 @@
   "repost": false,
   "sent_at": "2026-12-10T10:42:11.024Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.037Z",
   "video": "2026-12-10-negative-numbers"
  },
  "6b1a81a6d9fea6d038306a27": {
   "metrics": {
    "comments": 4,
-   "engagementRate": 1.19,
+   "engagementRate": 0,
    "reactions": 14,
    "views": 1508
   },
   "repost": false,
   "sent_at": "2026-12-10T10:40:40.284Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.272Z",
+  "updated_at": "2026-12-24T12:19:03.333Z",
   "video": "2026-12-10-negative-numbers"
  },
  "6b1a81a9d9fea6d038306a8f": {
@@ -157,20 +157,20 @@
   "repost": false,
   "sent_at": "2026-12-11T10:22:09.997Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.003Z",
   "video": "2026-12-11-half-of-a-half"
  },
  "6b1bce7571b62b5b57600a35": {
   "metrics": {
    "comments": 6,
-   "engagementRate": 1.33,
+   "engagementRate": 0,
    "reactions": 18,
    "views": 1811
   },
   "repost": false,
   "sent_at": "2026-12-11T10:20:39.259Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.272Z",
+  "updated_at": "2026-12-24T12:19:03.318Z",
   "video": "2026-12-11-half-of-a-half"
  },
  "6b1bce7753133fb5cc3ec63e": {
@@ -205,20 +205,20 @@
   "repost": false,
   "sent_at": "2026-12-12T10:05:27.610Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.095Z",
   "video": "2026-12-12-solve-x-plus"
  },
  "6b1d1c0be4127730e1539c68": {
   "metrics": {
    "comments": 2,
-   "engagementRate": 1.3,
+   "engagementRate": 0,
    "reactions": 14,
-   "views": 1232
+   "views": 1233
   },
   "repost": false,
   "sent_at": "2026-12-12T10:03:56.737Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.272Z",
+  "updated_at": "2026-12-24T12:19:03.335Z",
   "video": "2026-12-12-solve-x-plus"
  },
  "6b1d1c0deb81417f37001183": {
@@ -253,20 +253,20 @@
   "repost": false,
   "sent_at": "2026-12-13T10:54:07.009Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:03.997Z",
   "video": "2026-12-13-area-rectangle"
  },
  "6b1e78f24e5641fbccb774ab": {
   "metrics": {
    "comments": 1,
-   "engagementRate": 0.92,
+   "engagementRate": 0,
    "reactions": 8,
    "views": 978
   },
   "repost": false,
   "sent_at": "2026-12-13T10:52:36.181Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.272Z",
+  "updated_at": "2026-12-24T12:19:03.313Z",
   "video": "2026-12-13-area-rectangle"
  },
  "6b1e78f474fb13340947cfcc": {
@@ -301,20 +301,20 @@
   "repost": false,
   "sent_at": "2026-12-14T10:26:36.464Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.001Z",
   "video": "2026-12-14-mean-average"
  },
  "6b1fc400b1b8b7edcb54d1f9": {
   "metrics": {
    "comments": 0,
-   "engagementRate": 1.16,
+   "engagementRate": 0,
    "reactions": 3,
-   "views": 258
+   "views": 259
   },
   "repost": false,
   "sent_at": "2026-12-14T10:25:05.776Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.272Z",
+  "updated_at": "2026-12-24T12:19:03.311Z",
   "video": "2026-12-14-mean-average"
  },
  "6b1fc402e7bab4aa597908cf": {
@@ -349,20 +349,20 @@
   "repost": false,
   "sent_at": "2026-12-15T10:39:07.072Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.097Z",
   "video": "2026-12-15-sohcahtoa-sin"
  },
  "6b21186edb2b2670abc60ec7": {
   "metrics": {
    "comments": 1,
-   "engagementRate": 2.14,
+   "engagementRate": 0,
    "reactions": 5,
    "views": 281
   },
   "repost": false,
   "sent_at": "2026-12-15T10:37:36.781Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.271Z",
+  "updated_at": "2026-12-24T12:19:03.340Z",
   "video": "2026-12-15-sohcahtoa-sin"
  },
  "6b211871db2b2670abc60eca": {
@@ -397,20 +397,20 @@
   "repost": false,
   "sent_at": "2026-12-16T10:06:00.911Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.049Z",
   "video": "2026-12-16-straight-line-graph"
  },
  "6b22622c49a8613af8307c69": {
   "metrics": {
    "comments": 1,
-   "engagementRate": 0.86,
+   "engagementRate": 0,
    "reactions": 6,
    "views": 813
   },
   "repost": true,
   "sent_at": "2026-12-18T10:57:11.125Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.271Z",
+  "updated_at": "2026-12-24T12:19:03.336Z",
   "video": "2026-12-16-straight-line-graph"
  },
  "6b22622e2991220855a0bffe": {
@@ -445,20 +445,20 @@
   "repost": false,
   "sent_at": "2026-12-17T10:50:27.489Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.033Z",
   "video": "2026-12-17-ratio-sharing"
  },
  "6b23be17e1fca623e6b89ebe": {
   "metrics": {
    "comments": 0,
-   "engagementRate": 1.23,
+   "engagementRate": 0,
    "reactions": 5,
    "views": 407
   },
   "repost": false,
   "sent_at": "2026-12-17T10:49:00.123Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.271Z",
+  "updated_at": "2026-12-24T12:19:03.338Z",
   "video": "2026-12-17-ratio-sharing"
  },
  "6b23be1dc4a09de3c85aca27": {
@@ -493,7 +493,7 @@
   "repost": false,
   "sent_at": "2026-12-18T10:25:52.844Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.651Z",
+  "updated_at": "2026-12-24T12:05:04.043Z",
   "video": "2026-12-18-simple-interest"
  },
  "6b2509d547b7af460678d891": {
@@ -528,20 +528,20 @@
   "repost": false,
   "sent_at": "2026-12-19T12:09:18.004Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.650Z",
+  "updated_at": "2026-12-24T12:05:04.040Z",
   "video": "2026-12-19-speed-distance-time"
  },
  "6b26739187352906be2091a6": {
   "metrics": {
    "comments": 1,
-   "engagementRate": 2.63,
+   "engagementRate": 0,
    "reactions": 3,
    "views": 152
   },
   "repost": false,
   "sent_at": "2026-12-19T12:07:47.787Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.271Z",
+  "updated_at": "2026-12-24T12:19:03.314Z",
   "video": "2026-12-19-speed-distance-time"
  },
  "6b267394d0c4ec9f2a5b86b8": {
@@ -576,7 +576,7 @@
   "repost": false,
   "sent_at": "2026-12-20T10:38:05.020Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.650Z",
+  "updated_at": "2026-12-24T12:05:04.090Z",
   "video": "2026-12-20-log-intro"
  },
  "6b27afb18853afb10b252a48": {
@@ -611,20 +611,20 @@
   "repost": false,
   "sent_at": "2026-12-21T13:46:54.001Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.650Z",
+  "updated_at": "2026-12-24T12:05:04.021Z",
   "video": "2026-12-21-spinner-quarters"
  },
  "6b292d712ace854902e1a6f9": {
   "metrics": {
    "comments": 11,
-   "engagementRate": 1.89,
+   "engagementRate": 0,
    "reactions": 8,
-   "views": 1004
+   "views": 1005
   },
   "repost": false,
   "sent_at": "2026-12-21T13:45:23.524Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.271Z",
+  "updated_at": "2026-12-24T12:19:03.361Z",
   "video": "2026-12-21-spinner-quarters"
  },
  "6b292d740acba95d98f50f13": {
@@ -659,20 +659,20 @@
   "repost": false,
   "sent_at": "2026-12-22T11:19:06.247Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.650Z",
+  "updated_at": "2026-12-24T12:05:04.016Z",
   "video": "2026-12-22-solve-2x"
  },
  "6b2a5c4ec25139f5a6ebab76": {
   "metrics": {
    "comments": 2,
-   "engagementRate": 0.54,
+   "engagementRate": 0,
    "reactions": 1,
-   "views": 551
+   "views": 776
   },
   "repost": false,
   "sent_at": "2026-12-22T15:04:17.674Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T06:36:05.271Z",
+  "updated_at": "2026-12-24T12:19:03.322Z",
   "video": "2026-12-22-solve-2x"
  },
  "6b2a5c4f450091ed15022d48": {
@@ -707,20 +707,20 @@
   "repost": false,
   "sent_at": "2026-12-23T10:44:31.270Z",
   "service": "tiktok",
-  "updated_at": "2026-12-24T02:46:39.650Z",
+  "updated_at": "2026-12-24T12:05:04.006Z",
   "video": "2026-12-23-perimeter"
  },
  "6b2ba5b3bb9e79a598e91476": {
   "metrics": {
    "comments": 0,
    "engagementRate": 0,
-   "reactions": 0,
-   "views": 0
+   "reactions": 1,
+   "views": 110
   },
   "repost": false,
   "sent_at": "2026-12-23T15:14:31.568Z",
   "service": "youtube",
-  "updated_at": "2026-12-23T15:15:55.522Z",
+  "updated_at": "2026-12-24T12:19:03.307Z",
   "video": "2026-12-23-perimeter"
  },
  "6b2ba5b3d2c51bc3825bb450": {
@@ -740,5 +740,30 @@
   "service": "instagram",
   "updated_at": "2026-12-24T02:30:11.534Z",
   "video": "2026-12-23-perimeter"
+ },
+ "6b2cf5cbfbf01ead73082a37": {
+  "metrics": {
+   "averageTimeWatched": 0,
+   "comments": 0,
+   "engagementRate": 0,
+   "reach": 0,
+   "reactions": 0,
+   "shares": 0,
+   "totalTimeWatched": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-24T10:38:42.236Z",
+  "service": "tiktok",
+  "updated_at": "2026-12-24T12:05:04.161Z",
+  "video": "2026-12-24-simplify-fractions"
+ },
+ "6b2cf5d52880381f194e051d": {
+  "metrics": {},
+  "repost": false,
+  "sent_at": "2026-12-24T10:38:07.130Z",
+  "service": "instagram",
+  "updated_at": "2026-12-24T10:37:09.832Z",
+  "video": "2026-12-24-simplify-fractions"
  }
 }
