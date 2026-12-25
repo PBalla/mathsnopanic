@@ -1,9 +1,9 @@
 # Shorts report
 
-Updated 2026-12-24 14:55 UTC by `publish/track.py`. Do not edit.
+Updated 2026-12-25 09:38 UTC by `publish/track.py`. Do not edit.
 
 ## Problems (last 4 days)
-- `2026-12-20-log-intro` on youtube: error
+None.
 
 ## Never reached YouTube
 - `2026-12-18-simple-interest`
@@ -28,8 +28,8 @@ Under about 5 videos per format, a difference is probably chance.
 
 | video | youtube | instagram | tiktok |
 |---|---|---|---|
-| 2026-12-24-simplify-fractions | - | ? / ? / ? | 0 / 0 / 0 |
-| 2026-12-23-perimeter | 110 / 1 / 0 | 168 / 0 / 0 | 0 / 0 / 0 |
+| 2026-12-24-simplify-fractions | 0 / 0 / 0 | 1368 / 18 / 0 | 0 / 0 / 0 |
+| 2026-12-23-perimeter | 110 / 1 / 0 | 174 / 0 / 0 | 0 / 0 / 0 |
 | 2026-12-22-solve-2x | 776 / 1 / 2 | 113 / 2 / 0 | 0 / 0 / 0 |
 | 2026-12-21-spinner-quarters | 1005 / 8 / 11 | 1343 / 30 / 0 | 2 / 0 / 0 |
 | 2026-12-20-log-intro | - | 497 / 11 / 0 | 1 / 0 / 0 |
