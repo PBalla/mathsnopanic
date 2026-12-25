@@ -594,5 +594,50 @@
   "duration": 55.7,
   "renderer": "remotion",
   "youtube_at": "2026-12-24T15:24:31.000Z"
+ },
+ {
+  "id": "2026-12-25-compound-interest",
+  "title": "€100 in the bank: why does year 2 pay you more? 🏦",
+  "date": "2026-12-25",
+  "visuals": [
+   "choice",
+   "equation",
+   "growth",
+   "icon",
+   "notes"
+  ],
+  "answer": "1: B (10% every year gives 100, 110, 121; €10 every year gives 120). 2: A, €99 (100 − 10 = 90, then 10% of 90 is 9, 90 + 9 = 99)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b2e5d839150bd720a3ad126"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b2e5d8db153ef714d2600b0"
+    },
+    "mode": "customScheduled",
+    "dueAt": "2026-12-25T15:34:46.000Z"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b2e5d8d1444d0e1aa47144f"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "easy-first",
+  "hook": "easy-question",
+  "challenge_type": "real-world",
+  "strand": "money",
+  "topic": "compound-interest",
+  "duration": 69.1,
+  "renderer": "pil",
+  "theme": "chalkboard",
+  "youtube_at": "2026-12-25T15:34:46.000Z"
  }
 ]
