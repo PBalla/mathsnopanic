@@ -1,4 +1,4 @@
-{"voice":"af_heart","speed":0.95,"meta":{"topic":"gallery","title":"element gallery","format":"test"},
+{"voice":"af_heart","speed":0.95,"theme":"chalkboard","meta":{"topic":"gallery","title":"element gallery","format":"test"},
  "scenes":[
   {"id":"a","timer":true,"say":[{"t":"Coins and dice. Pick heads or tails.","pause":3}],
    "show":[{"type":"pill","text":"QUICK ONE","color":"pink"},{"type":"coins","faces":["H","T"],"spin":true,"land":"w:dice","labels":["coin 1","coin 2"]},{"type":"dice","faces":[3,6]}]},

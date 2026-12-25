@@ -1,11 +1,11 @@
 // Generic Short: renders any spec exported by `python3 engine/make_video.py SPEC OUT --export` (props.json).
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, staticFile, Easing} from 'remotion';
-import {Background, Captions, Progress, Timer, Sfx, useT, springAt, clamp, W, FONT} from './kit';
+import {setTheme, Background, Captions, Progress, Timer, Sfx, useT, springAt, clamp, W, FONT} from './kit';
 import {REGISTRY, heightOf, sfxFor, El} from './elements';
 
 export type Scene = {id: string; start: number; end: number; timer: [number, number] | null; timer_label: string; show: El[]};
-export type ShortProps = {id: string; total: number; meta: any; scenes: Scene[]; lines: any[]};
+export type ShortProps = {id: string; total: number; theme?: string; meta: any; scenes: Scene[]; lines: any[]};
 
 const AREA_TOP = 190, AREA_BOT = 1440, AREA_BOT_TIMER = 1165, TIMER_Y = 1300, GAP = 40;
 
@@ -62,6 +62,7 @@ const SceneView: React.FC<{sc: Scene; first?: boolean}> = ({sc, first}) => {
 };
 
 export const Short: React.FC<ShortProps> = (p) => {
+  setTheme(p.theme);      // before anything below is drawn
   const {t} = useT();
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => {

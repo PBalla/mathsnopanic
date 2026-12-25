@@ -1,0 +1,8 @@
+{
+ "chalkboard": {"dark": true, "bg": "#223e30", "ink": "#f2f2e8", "muted": "#bed0c4", "surface": ["#3b6650", "#2c5040"], "text": {"lime": "#beec8c", "pink": "#f9aebc", "red": "#ff9d9d", "cyan": "#a0dcec", "yellow": "#f6e286", "orange": "#ffc48a", "purple": "#d6c4ff"}},
+ "notebook": {"dark": false, "bg": "#fbf7ec", "ink": "#1d2a4a", "muted": "#606a88", "surface": ["#ffffff", "#eef3fb"], "text": {}},
+ "neon": {"dark": true, "bg": "#0e0a24", "ink": "#f8f8ff", "muted": "#b4aedb", "surface": ["#352a74", "#231b50"], "text": {"lime": "#b7f34a", "pink": "#ff7fae", "red": "#ff8080", "cyan": "#3ddcff", "yellow": "#ffd23f", "orange": "#ffab5c", "purple": "#c3a8ff"}},
+ "pop": {"dark": false, "bg": "#ffd23f", "ink": "#1a1a1a", "muted": "#5a4614", "surface": ["#ffffff", "#fff3cf"], "text": {"lime": "#0b6b39", "pink": "#c4104f", "red": "#b81f1f", "cyan": "#1d4fb0"}},
+ "clean": {"dark": false, "bg": "#e9edfb", "ink": "#0f172a", "muted": "#56627a", "surface": ["#ffffff", "#eef1fa"], "text": {"lime": "#137a42"}},
+ "paper": {"dark": false, "bg": "#fdf1e2", "ink": "#1d2a4a", "muted": "#6b7390", "surface": ["#ffffff", "#f7efe3"], "text": {}}
+}

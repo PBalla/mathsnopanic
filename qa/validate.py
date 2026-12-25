@@ -16,7 +16,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "engine"))
-from themes import THEMES  # noqa: E402
 
 W, H = 1080, 1920
 CAPTION_TOP = 1400
@@ -88,9 +87,11 @@ def main():
     spec = json.load(open(spec_path)); tl = json.load(open(f"{out}/timeline.json"))
     video = f"{out}/video.mp4"; qa = f"{out}/qa"; os.makedirs(qa, exist_ok=True)
     scenes = spec["scenes"]; M = {}
-    # house style (Remotion) has no themes: check its fixed palette against the cream background
-    theme = THEMES[spec["theme"]] if "theme" in spec else {"bg": (253, 241, 226), "size": 1.0, "col": {
-        "white": (29, 42, 74), "muted": (107, 115, 144), "lime": (26, 143, 78), "pink": (234, 60, 114), "red": (226, 48, 74), "cyan": (46, 120, 235)}}
+    # theme colours come from the renderer (remotion/src/themes.json); a spec without a theme is "paper"
+    RT = json.load(open(os.path.join(ROOT, "remotion", "src", "themes.json"))); tname = spec.get("theme", "paper"); rt = RT.get(tname, RT["paper"])
+    rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    base = {"lime": "#1a8f4e", "pink": "#ea3c72", "red": "#e2304a", "cyan": "#2e78eb"}
+    theme = {"bg": rgb(rt["bg"]), "size": 1.0, "col": {"white": rgb(rt["ink"]), "muted": rgb(rt["muted"]), **{k: rgb(rt["text"].get(k, v)) for k, v in base.items()}}}
 
     # ---------------- pacing
     total = tl["total"]; lens = [s["end"] - s["start"] for s in tl["scenes"]]
@@ -103,6 +104,9 @@ def main():
     M["speech_wpm"] = item(round(wpm), 130 <= wpm <= 210, "130-210 words/min while talking (gaps excluded)", warn=True)
     first_q = next((l["end"] for l in tl["lines"] if "?" in l["text"]), None)
     M["first_question_at_s"] = item(round(first_q, 1) if first_q else None, bool(first_q) and first_q <= 5, "question asked within 5 s")
+    first = tl["lines"][0]; fw = len(first["text"].split()) / max(1e-6, first["end"] - first["start"]) * 60
+    M["first_line_wpm"] = item(round(fw), fw <= 180, "<= 180 words/min on the opening line")
+    M["voice_moods"] = item(sorted({l.get("mood", "") for l in tl["lines"]}), len({l.get("mood") for l in tl["lines"]}) >= 3, ">= 3 different voice moods")
     # thinking time = a timer, or a `choice` with a countdown ring (`think_at`) and >= 3 s of silence (the pick-one format, AGENT.md rule 3)
     timers = [s for s in scenes if s.get("timer") or (any(e["type"] == "choice" and "think_at" in e for e in s.get("show", [])) and s["say"][-1].get("pause", 0) >= 3)]
     M["thinking_timers"] = item(len(timers), len(timers) >= 2, ">= 2 timed pauses (timer, or choice with a countdown + 3 s)")
@@ -172,6 +176,8 @@ def main():
         jac = len(kinds & pk) / max(1, len(kinds | pk))
         M["same_pictures_as_last_video"] = item(round(jac, 2), jac <= 0.5, "<= 0.5 overlap of picture types with the previous video",
                                                 warn=jac <= 0.65, note=f"previous: {prev[-1]} {sorted(pk)}")
+        t0 = ps.get("theme", "paper")
+        M["theme_rotated"] = item(tname, tname in RT and tname != t0, "a known theme, different from the previous video", note=f"previous: {t0}")
         f0, f1 = ps.get("meta", {}).get("format"), spec.get("meta", {}).get("format")
         M["format_rotated"] = item(f1, bool(f1) and f1 != f0, "meta.format set and different from the previous video", note=f"previous: {f0}")
 
@@ -203,6 +209,9 @@ def main():
     M["no_real_life_label"] = item(not rl, not rl, "never say/show 'real life': lead in with the situation itself")
     last = scenes[-1]; has_cta = any(e["type"] == "cta" for e in last.get("show", []))
     M["ends_with_cta"] = item(has_cta, has_cta, "last scene asks for a comment")
+
+    opts = [sc.get("id") for sc in scenes[-4:] if any(e["type"] == "choice" and "reveal_at" not in e for e in sc.get("show", []))]
+    M["challenge_with_options"] = item(opts, bool(opts), ">= 1 end challenge with A/B(/C) option cards")
 
     fails = [k for k, v in M.items() if v["status"] == "fail"]; warns = [k for k, v in M.items() if v["status"] == "warn"]
     res = {"id": vid, "metrics": M, "fails": fails, "warns": warns, "scene_motion": dict(zip([s.get("id") for s in scenes], per_scene_motion)),

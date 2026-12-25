@@ -1,4 +1,8 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Change the background theme every video, in the AGENT.md rule 13 order; keep the soft-3D objects (Prav, 2026-12-25, #32).
+- Never rush the opening line, and give the voice feeling: a hook with a natural pause, at least 3 moods per video (Prav, 2026-12-25, #32).
+- Make the two end challenges different kinds of question, never the lesson again with new numbers (Prav, 2026-12-25, #32).
+- Give at least one end challenge A/B(/C) option cards, whatever the format of the day (Prav, 2026-12-25, #32).
 - Raise one PR per run: put any new picture elements in the video's own draft PR, never in a second PR (Prav, 2026-12-24, #31).
 - No timer on the easy end challenge, and no gap before "Comment both answers": those are answered in the comments (Prav, 2026-12-24, #31).
 - Tuesday is the gap day (lowest Shorts engagement per Buffer's 2026 data): never make a new Short on a Tuesday (Europe/Dublin). Prav uses it to re-post videos that underperformed (Prav, 2026-12-22).

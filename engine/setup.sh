@@ -6,8 +6,8 @@ CACHE="${KOKORO_DIR:-$HOME/.cache/kokoro}"
 MODEL_SHA="fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478"
 
 command -v ffmpeg >/dev/null || { echo "ffmpeg missing: install it (apt-get install -y ffmpeg / brew install ffmpeg)"; exit 1; }
-python3 -m pip install -q --break-system-packages kokoro-onnx soundfile pillow numpy fonttools 2>/dev/null \
-  || python3 -m pip install -q kokoro-onnx soundfile pillow numpy fonttools
+python3 -m pip install -q --break-system-packages kokoro-onnx soundfile pillow numpy fonttools praat-parselmouth 2>/dev/null \
+  || python3 -m pip install -q kokoro-onnx soundfile pillow numpy fonttools praat-parselmouth
 
 # theme fonts (OFL, from @fontsource on npm) -> $FONTS_DIR/<family>/package/files/*.woff
 FONTS="${FONTS_DIR:-$HOME/.cache/shorts-fonts}"; mkdir -p "$FONTS"
