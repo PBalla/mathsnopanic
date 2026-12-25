@@ -620,7 +620,8 @@
      "id": "6b2e5d8db153ef714d2600b0"
     },
     "mode": "customScheduled",
-    "dueAt": "2026-12-25T15:34:46.000Z"
+    "dueAt": "2026-12-25T15:34:46.000Z",
+    "status": "scheduled"
    },
    "instagram": {
     "post": {

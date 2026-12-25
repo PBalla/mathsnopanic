@@ -788,5 +788,30 @@
   "service": "youtube",
   "updated_at": "2026-12-24T15:26:16.835Z",
   "video": "2026-12-24-simplify-fractions"
+ },
+ "6b2e5d839150bd720a3ad126": {
+  "metrics": {
+   "averageTimeWatched": 0,
+   "comments": 0,
+   "engagementRate": 0,
+   "reach": 0,
+   "reactions": 0,
+   "shares": 0,
+   "totalTimeWatched": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-25T12:13:29.797Z",
+  "service": "tiktok",
+  "updated_at": "2026-12-25T12:11:47.278Z",
+  "video": "2026-12-25-compound-interest"
+ },
+ "6b2e5d8d1444d0e1aa47144f": {
+  "metrics": {},
+  "repost": false,
+  "sent_at": "2026-12-25T12:16:25.875Z",
+  "service": "instagram",
+  "updated_at": "2026-12-25T12:11:57.884Z",
+  "video": "2026-12-25-compound-interest"
  }
 }
