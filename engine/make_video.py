@@ -278,6 +278,8 @@ def height(e):
     if t in ("pizza", "clock"): return e.get("size", 620) + 80   # these four: Remotion only
     if t == "chocolate": return min(760 / e.get("cols", 4), 480 / e.get("rows", 3)) * e.get("rows", 3) + 80
     if t == "simplify": return 640
+    if t == "notes": return 720
+    if t == "growth": return 780 if e.get("icon") else 640
     if t == "graph": return 640
     if t == "taxi": return 420
     if t == "share": return 520
@@ -693,7 +695,7 @@ def prepare(spec, tl):
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
             for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "reveal_at", "flash_at",
-                        "eat_at", "merge_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at"):
+                        "eat_at", "merge_at", "earn_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
             for key in ("labels_at", "count_at"):

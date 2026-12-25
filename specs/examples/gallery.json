@@ -29,5 +29,7 @@
   {"id":"m","say":[{"t":"Two slices go. Join them in pairs. One, two, three."}],
    "show":[{"type":"pizza","slices":8,"gone":2,"size":500,"eat_at":"w:go","group":2,"merge_at":"w:pairs","count_at":["w:One","w:two#2","w:three"]},{"type":"simplify","from":"6/8","to":"3/4","by":2,"top_at":"w:Join","bottom_at":"w:pairs","highlight_at":"w:three"}]},
   {"id":"n","say":[{"t":"Half an hour goes by. Open the chocolate."}],
-   "show":[{"type":"clock","minutes":30,"size":500,"sweep_at":"w:Half","highlight_at":"w:Open"},{"type":"chocolate","cols":4,"rows":3,"open_at":"w:Open"},{"type":"equation","text":"3/4 = ?/12"}]}
+   "show":[{"type":"clock","minutes":30,"size":500,"sweep_at":"w:Half","highlight_at":"w:Open"},{"type":"chocolate","cols":4,"rows":3,"open_at":"w:Open"},{"type":"equation","text":"3/4 = ?/12"}]},
+  {"id":"o","say":[{"t":"Every note earns a coin. They join into one new note."},{"t":"Year one, year two, and a question.","pause":0.6}],
+   "show":[{"type":"notes","n":10,"fill_at":0,"earn_at":"w:earns","merge_at":"w:join"},{"type":"growth","values":[100,110,"?"],"links":["+10%","+10%"],"reveal":["w:Year","w:year#2","w:question"]}]}
  ]}

@@ -34,6 +34,8 @@ export const heightOf = (e: El): number => {
     case 'taxi': return 470;
     case 'share': return 580;
     case 'savings': return 580;
+    case 'notes': return 720;
+    case 'growth': return e.icon ? 780 : 640;
     case 'numberline': return 270;
     case 'spinner': return (e.size || 560) + 110;
     case 'bag': return 820;
@@ -625,9 +627,87 @@ const Savings: React.FC<P> = ({e}) => {
     </div>
   </div>;
 };
+// money in the bank as n equal notes: at 10% every note earns one small coin; the coins can fly together into one new (green) note,
+// which then earns a coin of its own: interest on the interest
+const Note: React.FC<{v: string; green?: boolean; ring?: boolean}> = ({v, green, ring}) => {
+  const g = green ? PAL.lime : PAL.orange;
+  return <div style={{width: 212, height: 128, borderRadius: 22, background: `linear-gradient(145deg, ${g[0]}, ${g[1]})`, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    boxShadow: `0 14px 22px rgba(70,45,20,.22), inset 0 3px 0 rgba(255,255,255,.55), inset 0 -5px 0 ${g[2]}55${ring ? `, 0 0 0 9px #fff, 0 0 0 17px ${PAL.pink[1]}` : ''}`}}>
+    <div style={{position: 'absolute', inset: 11, borderRadius: 14, border: '3px solid rgba(255,255,255,.5)'}} />
+    <Txt size={62} c="#fff" style={{textShadow: `0 3px 0 ${g[2]}aa`}}>{v}</Txt></div>;
+};
+const Notes: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const n: number = e.n ?? 10, green: number = e.green ?? 0, val: number = e.note ?? 10, coin: number = e.coin ?? 1, cols = 4, cw = 240, rh = 172, x0 = (W - cols * cw) / 2, y0 = 206;
+  const at = (i: number) => ({x: x0 + (i % cols) * cw + (cw - 212) / 2, y: y0 + Math.floor(i / cols) * rh});
+  const {fill_at: fa, earn_at: ea, merge_at: ma, shake_at: sa, highlight_at: ha} = e.A, ed = e.earn_dur ?? 1.2, fd = e.fill_dur ?? 0.9;
+  const hi = ha !== undefined && t >= ha, hk = hi ? springAt(f, fps, ha, {damping: 10, stiffness: 150, mass: 0.6}) : 0;
+  const earnT = (i: number) => (e.earned ? -1 : ea === undefined ? 1e9 : ea + (ed * i) / n);
+  const got = Array.from({length: n}).filter((_, i) => t >= earnT(i)).length, merged = ma !== undefined && t >= ma + 0.75, mk = merged ? springAt(f, fps, ma + 0.75, {damping: 9, stiffness: 170, mass: 0.6}) : 0;
+  const end = at(n), total = n * val + (merged ? n * coin : 0), plus = got > 0 && !merged;
+  return <div style={{position: 'relative', width: W, height: 720}}>
+    <div style={{position: 'absolute', left: 0, top: 0, width: W, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26}}>
+      <div style={{position: 'relative', width: 170, height: 170, transform: `translateY(${Math.sin(t * 2.4) * 5}px)`}}><Icon name="bank" size={170} />
+        <div style={{position: 'absolute', left: 61, top: 27}}><Coin face="€" size={48} /></div></div>
+      <Txt size={128} c={merged ? col('lime') : INK} style={{transform: `scale(${merged ? 1 + 0.18 * (1 - clamp((t - ma - 0.75) / 0.5)) : 1})`}}>€{total}</Txt>
+      {plus && <Txt size={104} c={col('lime')}>+€{got * coin}</Txt>}
+    </div>
+    {Array.from({length: n}).map((_, i) => {
+      const p = at(i), ft = fa === undefined ? -1 : fa + (fd * i) / n, k = ft < 0 ? 1 : t < ft ? 0 : springAt(f, fps, ft, {damping: 12, stiffness: 170, mass: 0.6});
+      const isG = i >= n - green, hop = sa !== undefined ? Math.sin(Math.PI * clamp((t - sa - i * 0.09) / 0.3)) * 34 : 0, idle = Math.sin(t * 2.2 + i * 0.7) * 3;
+      const sc = isG && hi ? 1 + 0.22 * hk : 1, op = hi && !isG ? 1 - 0.68 * clamp(hk) : 1;
+      return <div key={i} style={{position: 'absolute', left: p.x, top: p.y - hop + idle - (1 - k) * 260, opacity: clamp(k * 2) * op, transform: `scale(${sc})`, zIndex: isG ? 2 : 1}}><Note v={`€${val}`} green={isG} ring={isG && hi} /></div>;
+    })}
+    {merged && <div style={{position: 'absolute', left: end.x, top: end.y, transform: `scale(${mk}) rotate(${(1 - mk) * -14}deg)`, zIndex: 4}}><Note v={`€${n * coin}`} green /></div>}
+    {merged && <Burst at={ma + 0.75} x={end.x + 106} y={end.y + 64} n={6} />}
+    {Array.from({length: n}).map((_, i) => {
+      const te = earnT(i); if (t < te) return null;
+      const p = at(i), isG = i >= n - green, k = te < 0 ? 1 : springAt(f, fps, te, {damping: 9, stiffness: 200, mass: 0.5});
+      const m = ma === undefined ? 0 : Easing.inOut(Easing.cubic)(clamp((t - ma - i * 0.02) / 0.6)); if (m >= 1) return null;
+      const x = p.x + 144 + (end.x + 62 - p.x - 144) * m + (isG ? 46 * hk : 0), y = p.y + 78 + (end.y + 22 - p.y - 78) * m + (isG ? 26 * hk : 0) - Math.sin(Math.PI * m) * 90;
+      const sc = (isG && hi ? 1 + 0.55 * hk : 1) * k;
+      return <div key={i} style={{position: 'absolute', left: x, top: y + Math.sin(t * 2.2 + i * 0.7) * 3, transform: `scale(${sc})`, opacity: hi && !isG ? 1 - 0.68 * clamp(hk) : 1, zIndex: 5}}><Coin face={`€${coin}`} size={88} /></div>;
+    })}
+  </div>;
+};
+const GameCase: React.FC<{tilt: number}> = ({tilt}) => (
+  <div style={{width: 118, height: 146, margin: '2px 16px', borderRadius: 12, background: `linear-gradient(145deg, ${PAL.purple[0]}, ${PAL.purple[2]})`, transform: `rotate(${tilt}deg)`, boxShadow: '0 12px 18px rgba(70,45,20,.28), inset 12px 0 0 rgba(0,0,0,.22), inset 0 3px 0 rgba(255,255,255,.4)',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingLeft: 12, boxSizing: 'border-box'}}>
+    <Img src={staticFile('icons/video_game.png')} style={{width: 82}} /><Txt size={27} c="#fff">RARE</Txt></div>
+);
+// a value growing step by step: columns drawn to scale, the part added each year in its own colour, "+10%" tags hop between them
+const Growth: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const vals: string[] = e.values.map(String), nums = vals.map((v) => (v.includes('?') ? NaN : parseFloat(v))), n = vals.length, labels: string[] = e.labels || vals.map((_, i) => (i ? `Year ${i}` : 'Start')), links: string[] = e.links || [];
+  const top0 = e.icon ? 140 : 0, H0 = 640, cw = 250, gap = 90, x0 = (W - n * cw - (n - 1) * gap) / 2, base = top0 + H0 - 76, max = Math.max(...nums.filter((x) => !isNaN(x))), known = nums.some(isNaN) ? 350 : 410;
+  const on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, debt = e.color === 'red', seg = debt ? [PAL.red, PAL.orange, PAL.yellow, PAL.pink] : [PAL.cyan, PAL.lime, PAL.yellow, PAL.orange], tag = col(debt ? 'red' : 'lime');
+  return <div style={{position: 'relative', width: W, height: top0 + H0}}>
+    <div style={{position: 'absolute', left: x0 - 40, right: x0 - 40, top: base, height: 10, borderRadius: 5, background: '#e0d2bd'}} />
+    {vals.map((v, i) => {
+      const ra = e.A.reveal?.[i], ta = ra ?? e.at, shown = t >= ta, k = ra === undefined ? 1 : shown ? springAt(f, fps, ra, {damping: 14, stiffness: 120, mass: 0.7}) : 0;
+      const q = isNaN(nums[i]), x = x0 + i * (cw + gap), h = (q ? 430 : (nums[i] / max) * known) * k, last = i === n - 1;
+      if (!shown) return null;
+      const parts = q ? [] : Array.from({length: i + 1}).map((_, j) => (j === 0 ? nums[0] : nums[j] - nums[j - 1]));
+      return <React.Fragment key={i}>
+        <div style={{position: 'absolute', left: x, top: base - h, width: cw, height: h, borderRadius: '26px 26px 0 0', overflow: 'hidden', display: 'flex', flexDirection: 'column-reverse', boxSizing: 'border-box',
+          boxShadow: q ? undefined : `0 18px 30px rgba(70,45,20,.2)${on && last ? `, 0 0 0 9px ${col('lime')}` : ''}`, border: q ? `8px dashed ${col('pink')}` : undefined, background: q ? 'rgba(234,60,114,.09)' : undefined, alignItems: q ? 'center' : undefined, justifyContent: q ? 'center' : undefined}}>
+          {q ? <Txt size={190} c={col('pink')} style={{transform: `scale(${1 + 0.07 * Math.sin(t * 5)})`}}>?</Txt> : parts.map((p, j) => <div key={j} style={{height: `${(100 * p) / nums[i]}%`, background: `linear-gradient(90deg, ${seg[j % 4][0]}, ${seg[j % 4][1]})`, borderTop: '4px solid rgba(255,255,255,.75)', boxSizing: 'border-box', flexShrink: 0}} />)}
+        </div>
+        {!q && <div style={{position: 'absolute', left: x - 40, width: cw + 80, top: base - h - 96, textAlign: 'center', opacity: clamp(k * 2)}}><Txt size={80} c={on && last ? col('lime') : INK}>{`€${v}`}</Txt></div>}
+        {e.icon && <div style={{position: 'absolute', left: x + cw / 2 - 75, top: base - h - (q ? 160 : 236)}}>{e.icon === 'game_case' ? <GameCase tilt={Math.sin(t * 2.4 + i) * 5} /> : <Icon name={e.icon} size={150} style={{transform: `rotate(${Math.sin(t * 2.4 + i) * 5}deg)`}} />}</div>}
+        <div style={{position: 'absolute', left: x - 40, width: cw + 80, top: base + 20, textAlign: 'center'}}><Txt size={48} w={600} c={MUTED}>{labels[i]}</Txt></div>
+        {i > 0 && links[i - 1] && <div style={{position: 'absolute', left: x - gap / 2 - 100, width: 200, top: base - 190 + Math.sin(t * 3 + i) * 5, display: 'flex', justifyContent: 'center', transform: `scale(${Math.min(1.1, k)})`, zIndex: 3}}>
+          <div style={{padding: '8px 22px', borderRadius: 40, background: '#fff', boxShadow: '0 10px 20px rgba(70,45,20,.25)', whiteSpace: 'nowrap'}}><Txt size={50} c={links[i - 1].includes('?') ? col('pink') : tag}>{links[i - 1]}</Txt></div></div>}
+      </React.Fragment>;
+    })}
+  </div>;
+};
 const IconEl: React.FC<P> = ({e}) => {
   const {t} = useT();
   const n = e.count || 1, size = (e.size || 300) / (n > 3 ? 1.6 : 1);
+  if (e.name === 'game_case') return <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20}}>
+    <div style={{width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><div style={{transform: `scale(${size / 155})`}}><GameCase tilt={Math.sin(t * 2.4) * 6} /></div></div>
+    {e.label && <Txt size={110} c={col(e.color)}>{e.label}</Txt>}</div>;
   return <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
     <div style={{display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 1000}}>{Array.from({length: n}).map((_, i) =>
       <Icon key={i} name={e.name} size={size} style={{transform: `translateY(${e.anim === 'still' ? 0 : Math.sin(t * 3 + i) * 10}px) rotate(${e.anim === 'still' ? 0 : Math.sin(t * 2 + i) * 3}deg)`}} />)}</div>
@@ -665,7 +745,7 @@ const Cta: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -687,6 +767,7 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'choice' && e.A.reveal_at !== undefined) add(e.A.reveal_at, 'ding', 0.6);
   if (e.type === 'pizza') { if (e.A.eat_at !== undefined) add(e.A.eat_at, 'whoosh', 0.4); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.4, 'thud', 0.4); }
   if (e.type === 'chocolate') { if (e.A.open_at !== undefined) add(e.A.open_at, 'whoosh', 0.35); if (e.A.snap_at !== undefined) add(e.A.snap_at, 'thud', 0.45); }
+  if (e.type === 'notes') { if (e.A.fill_at !== undefined) add(e.A.fill_at, 'whoosh', 0.35); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.75, 'ding', 0.5); }
   if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
   if (e.type === 'taxi' && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
   return out;
