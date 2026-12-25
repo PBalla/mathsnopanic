@@ -104,20 +104,55 @@ def make_bg():
     return THEME["draw"](THEME).convert("RGB")
 
 # ------------------------------------------------------------------ voice
+# Kokoro has no emotion control and rushes short lines, so each line gets a mood: how far the pitch swings around its middle
+# (`range`), how high it sits (`lift`, semitones), a speed factor and a loudness (dB). Default mood from the punctuation.
+MOODS = {"warm": dict(range=1.25, lift=0.0, pace=1.0, db=0.0), "curious": dict(range=1.45, lift=0.8, pace=0.95, db=0.0),
+         "excited": dict(range=1.5, lift=1.8, pace=1.0, db=1.5), "calm": dict(range=1.1, lift=-0.7, pace=0.92, db=-1.0)}
+LEAD_IN = 0.35                    # seconds of picture before the first word
+MAX_WPM, MAX_WPM_FIRST = 200, 175  # a line that comes out faster is spoken again, slower
+
+def mood_of(ln):
+    m = ln.get("mood") or ("excited" if "!" in ln["t"] else "curious" if ln["t"].rstrip().endswith("?") else "warm")
+    if m not in MOODS: sys.exit(f"unknown mood '{m}'. Options: {', '.join(MOODS)}")
+    return m
+
+def express(a, sr, m):
+    """Widen the pitch movement around the line's own median and lift it (PSOLA: timing and timbre stay the same)."""
+    import parselmouth
+    from parselmouth.praat import call
+    snd = parselmouth.Sound(a.astype(np.float64), sr); man = call(snd, "To Manipulation", 0.01, 90, 500)
+    tier = call(man, "Extract pitch tier"); n = call(tier, "Get number of points")
+    if n >= 3:
+        pts = [(call(tier, "Get time from index", i), call(tier, "Get value at index", i)) for i in range(1, n + 1)]
+        med = float(np.median([f for _, f in pts])); call(tier, "Remove points between", 0, snd.duration)
+        for tt, f in pts:
+            st = np.clip(12 * np.log2(f / med) * m["range"], -9, 11) + m["lift"]
+            call(tier, "Add point", tt, float(np.clip(med * 2 ** (st / 12), 95, 480)))
+        call([man, tier], "Replace pitch tier"); a = call(man, "Get resynthesis (overlap-add)").values[0]
+    return (a * 10 ** (m["db"] / 20)).astype(np.float32)
+
 def synth(spec, out):
     from kokoro_onnx import Kokoro
     import soundfile as sf
     k = Kokoro(f"{KOKORO}/kokoro-q8.onnx", f"{KOKORO}/voices.npz")
     voice, speed = spec.get("voice", "af_heart"), spec.get("speed", 0.95)
-    SR = 24000; chunks = []; t = 0.0; lines = []; scenes = []
+    SR = 24000; chunks = [np.zeros(int(LEAD_IN * SR), np.float32)]; t = len(chunks[0]) / SR; lines = []; scenes = []
+    def say(txt, sp):
+        a, _ = k.create(txt, voice=voice, speed=sp, lang="en-us")
+        nz = np.where(np.abs(a) > 0.01)[0]
+        return a[max(0, nz[0] - 500): nz[-1] + 1000]
     for si, sc in enumerate(spec["scenes"]):
-        st = t
+        st = t if si else 0.0
         for li, ln in enumerate(sc["say"]):
-            a, _ = k.create(ln["t"], voice=voice, speed=speed, lang="en-us")
-            nz = np.where(np.abs(a) > 0.01)[0]
-            a = a[max(0, nz[0] - 500): nz[-1] + 1000]
+            mood = mood_of(ln); m = MOODS[mood]; hook = si == 0 and li == 0; cap, low = (MAX_WPM_FIRST, 0.74) if hook else (MAX_WPM, 0.82)   # below `low` it starts to drag
+            sp = ln.get("speed", speed) * m["pace"]; a = say(ln["t"], sp); nw = len(ln["t"].split())
+            for _ in range(3):
+                wpm = nw / (len(a) / SR) * 60
+                if wpm <= cap * 1.02 or sp <= low: break
+                sp = max(low, sp * cap / wpm); a = say(ln["t"], sp)
+            a = express(a, SR, m)
             d = len(a) / SR
-            lines.append({"scene": si, "idx": li, "text": ln["t"], "start": t, "end": t + d})
+            lines.append({"scene": si, "idx": li, "text": ln["t"], "start": t, "end": t + d, "mood": mood, "speed": round(sp, 2), "wpm": round(nw / d * 60)})
             chunks.append(a); t += d
             gap = ln.get("pause", 0.4 if li < len(sc["say"]) - 1 else 0.65)
             chunks.append(np.zeros(int(gap * SR), np.float32)); t += gap
@@ -278,6 +313,8 @@ def height(e):
     if t in ("pizza", "clock"): return e.get("size", 620) + 80   # these four: Remotion only
     if t == "chocolate": return min(760 / e.get("cols", 4), 480 / e.get("rows", 3)) * e.get("rows", 3) + 80
     if t == "simplify": return 640
+    if t == "notes": return 720
+    if t == "growth": return 780 if e.get("icon") else 640
     if t == "graph": return 640
     if t == "taxi": return 420
     if t == "share": return 520
@@ -693,7 +730,7 @@ def prepare(spec, tl):
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
             for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "reveal_at", "flash_at",
-                        "eat_at", "merge_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at"):
+                        "eat_at", "merge_at", "earn_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
             for key in ("labels_at", "count_at"):
@@ -782,7 +819,7 @@ def frame(si, T):
     return im
 
 def init_worker(spec, tl):
-    apply_theme(spec.get("theme", "neon"))
+    apply_theme(spec["theme"] if spec.get("theme") in THEMES else "neon")   # Remotion has its own theme colours: remotion/src/themes.json
     G["spec"], G["tl"], G["bg"], G["caps"] = spec, tl, make_bg(), build_captions(tl)
 
 def render_scene(args):
@@ -875,7 +912,7 @@ def export_props(spec, tl, out, spec_path, report):
         scenes.append({"id": sc.get("id", str(si)), "start": tl["scenes"][si]["start"], "end": tl["scenes"][si]["end"],
                        "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "show": els})
     lines = [dict(l, words=[{"t0": round(a, 3), "t1": round(b, 3), "w": w} for a, b, w in line_words(l)]) for l in tl["lines"]]
-    props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "meta": spec.get("meta", {}), "scenes": scenes, "lines": lines}
+    props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "theme": spec.get("theme", "paper"), "meta": spec.get("meta", {}), "scenes": scenes, "lines": lines}
     json.dump(props, open(f"{out}/props.json", "w"), indent=1, ensure_ascii=False)
     meta = dict(spec.get("meta", {})); meta["duration"] = round(tl["total"], 2); meta["spec"] = os.path.basename(spec_path); meta["renderer"] = "remotion"
     json.dump(meta, open(f"{out}/meta.json", "w"), indent=1)
@@ -888,7 +925,7 @@ def main():
     spec_path, out = sys.argv[1], sys.argv[2]; stills = "--stills" in sys.argv
     os.makedirs(f"{out}/scenes", exist_ok=True)
     spec = json.load(open(spec_path))
-    apply_theme(spec.get("theme", "neon"))
+    apply_theme(spec["theme"] if spec.get("theme") in THEMES else "neon")   # Remotion has its own theme colours: remotion/src/themes.json
     for si, sc in enumerate(spec["scenes"]):
         if not sc.get("say"): sys.exit(f"scene {si} has no 'say' lines")
     tl = synth(spec, out)

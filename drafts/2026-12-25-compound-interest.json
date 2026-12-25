@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-25-compound-interest",
+ "title": "€100 in the bank: why does year 2 pay you more? 🏦",
+ "description": "10% on €100 is €10. But in year 2 your interest earns interest too: that's compound interest. Two challenges at the end: comment both letters 👇",
+ "tags": [
+  "GCSE maths",
+  "Junior Cycle maths",
+  "Leaving Cert Ordinary Level",
+  "GCSE Foundation",
+  "compound interest",
+  "percentages",
+  "money maths",
+  "maths revision"
+ ],
+ "answer": "1: B (10% every year gives 100, 110, 121; €10 every year gives 120). 2: A, €99 (100 − 10 = 90, then 10% of 90 is 9, 90 + 9 = 99)",
+ "first_comment": "",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "media_branch": "media/2026-12-25-compound-interest",
+ "duration": 69.1,
+ "ai_disclosure": true,
+ "format": "easy-first",
+ "hook": "easy-question",
+ "challenge_type": "real-world"
+}

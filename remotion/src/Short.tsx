@@ -1,17 +1,17 @@
 // Generic Short: renders any spec exported by `python3 engine/make_video.py SPEC OUT --export` (props.json).
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, staticFile, Easing} from 'remotion';
-import {Background, Captions, Progress, Timer, Sfx, useT, springAt, clamp, W, FONT} from './kit';
+import {setTheme, Background, Captions, Progress, Timer, Sfx, useT, springAt, clamp, W, FONT} from './kit';
 import {REGISTRY, heightOf, sfxFor, El} from './elements';
 
 export type Scene = {id: string; start: number; end: number; timer: [number, number] | null; timer_label: string; show: El[]};
-export type ShortProps = {id: string; total: number; meta: any; scenes: Scene[]; lines: any[]};
+export type ShortProps = {id: string; total: number; theme?: string; meta: any; scenes: Scene[]; lines: any[]};
 
 const AREA_TOP = 190, AREA_BOT = 1440, AREA_BOT_TIMER = 1165, TIMER_Y = 1300, GAP = 40;
 
 // auto-fit layout: stack flow elements in the content area and scale them up (to fill the frame) or down (to fit)
 // widest drawn content per type (px) -> caps how far an element may be scaled up without clipping
-const WIDTH: Record<string, number> = {graph: 1060, numberline: 1060, ladder: 1060, outline: 1040, pizza: 780, clock: 780, chocolate: 860, simplify: 1000, taxi: 1060, savings: 1060, share: 1000, choice: 1010, bar: 900,
+const WIDTH: Record<string, number> = {graph: 1060, numberline: 1060, ladder: 1060, outline: 1040, pizza: 780, clock: 780, chocolate: 860, simplify: 1000, taxi: 1060, savings: 1060, notes: 1040, growth: 1040, share: 1000, choice: 1010, bar: 900,
   rows: 880, steps: 880, triangle: 900, bag: 860, coins: 900, spinner: 760, grid: 900};
 const layout = (sc: Scene) => {
   const flow = sc.show.filter((e) => e.y === undefined);
@@ -62,6 +62,7 @@ const SceneView: React.FC<{sc: Scene; first?: boolean}> = ({sc, first}) => {
 };
 
 export const Short: React.FC<ShortProps> = (p) => {
+  setTheme(p.theme);      // before anything below is drawn
   const {t} = useT();
   const [h] = useState(() => delayRender('fonts'));
   useEffect(() => {

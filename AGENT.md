@@ -24,12 +24,17 @@ blur, springy motion, camera push-ins, whip transitions. A human approves every 
    names on screen (exam names go in tags only).
 8. **Respect.** Never "you're wrong" or "easy for most people". Say "most people guess…", "here's the trick".
 9. **One rule sentence**, 5–10 words, said and shown.
-10. **Two challenges at the end**: the safe one (same problem, one number changed, answerable from the screen), then
-    "Or try a harder one" (a real-world find-the-missing-value question, drawn). Ask for answers in the comments; both answers go
-    in `meta.answer`, never in the video. Rotate `meta.challenge_type`: harder-start → missing-number → real-world → bigger-jump.
+10. **Two challenges at the end, and they must be different kinds of question**, never the lesson again with new numbers.
+    - *Easy one*: the same idea, no long working ("Which pays more: €10 a year, or 10% a year?").
+    - *Harder one* ("Or try a harder one"): a new situation that needs one extra thought: spot the mistake, compare two deals,
+      work backwards, a percent down then up, a tempting wrong answer. Real-world and drawn.
+    - At least one of the two shows its answers as `choice` cards (A/B or A/B/C; the wrong options are the common mistakes).
+      No `reveal_at`, no `think_at`. When both have options, end with "Comment both letters!".
+    Ask for answers in the comments; both answers go in `meta.answer`, never in the video.
+    Rotate `meta.challenge_type`: harder-start → missing-number → real-world → bigger-jump.
 11. **Sound**: the renderer adds one effect per picture moment and none while the voice counts or lists; don't add `ding: true` to more than one element per scene.
-12. **Pace**: `"speed": 0.95`; sentences under 14 words; scenes 3–9 s; at most 3 elements and 2 text elements per scene.
-13. **Variety**: never reuse the previous video's main picture type. The look is one house style (no themes any more).
+12. **Voice and pace**: every line has a mood (section 4); use at least 3 moods per video. Open with a hook that has feeling and a natural pause ("Wait. Why does…?"), never a flat statement. `"speed": 0.95`; sentences under 14 words; scenes 3–9 s; at most 3 elements and 2 text elements per scene.
+13. **Variety**: never reuse the previous video's main picture type. Always soft-3D objects, but **change the background theme every video**: use the theme after the previous spec's `theme`, in this order, wrapping round: `chalkboard` → `notebook` → `neon` → `pop` → `clean` → `paper`.
 
 ## 2. Story formats (rotate daily; this is what we A/B test)
 
@@ -61,7 +66,7 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    message to the human (allowed on top of the usual two lines). On Mondays also add one line with its "Tuesday re-post ideas".
    Never re-post anything yourself.
 3. Pick today's **format** (section 2) and a main picture different from the last video.
-4. Write `specs/<YYYY-MM-DD>-<slug>.json` (structure: `specs/examples/gallery.json` shows every element). No `"theme"` key.
+4. Write `specs/<YYYY-MM-DD>-<slug>.json` (structure: `specs/examples/gallery.json` shows every element). Set `"theme"` (rule 13).
 5. Check the facts: work every number in the script out in python. Every spoken number must be right.
 6. Voice + timings: `python3 engine/make_video.py specs/<id>.json out/<id> --export` (writes `props.json`, `voice.wav`, `meta.json`).
 7. Layout check: `node remotion/render.mjs out/<id> --stills`, then **look at** `out/<id>/contact.jpg`.
@@ -88,21 +93,25 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
 ## 4. Spec reference
 
 ```jsonc
-{ "voice": "af_heart", "speed": 0.95,
+{ "voice": "af_heart", "speed": 0.95, "theme": "chalkboard",   // chalkboard | notebook | neon | pop | clean | paper
   "meta": { "topic": "<topic id>", "strand": "<strand>", "format": "easy-first", "hook": "easy-question", "challenge_type": "real-world",
             "title": "<≤70 chars, curiosity, no exam names>", "description": "<1–2 lines + call to comment>",
             "tags": ["GCSE maths", "Junior Cycle maths", "..."], "answer": "<both challenge answers, for the human to pin>" },
   "scenes": [ { "id": "hook", "timer": true,
-                "say":  [ { "t": "Spoken sentence.", "pause": 3.2 } ],   // pause = silence after the line, seconds
+                "say":  [ { "t": "Spoken sentence.", "pause": 3.2, "mood": "curious" } ],   // pause = silence after the line, seconds
                 "show": [ { "type": "spinner", ... }, ... ] } ] }
 ```
+
+**Moods** (`mood` on a line): `warm` (default), `curious` (default for lines ending in "?"), `excited` (default for lines with "!"),
+`calm` (serious or bad news). They change pitch movement, height, speed and loudness. Set one by hand when the punctuation doesn't say it.
+The engine re-records any line that comes out too fast (opening line above 175 words a minute) and leaves 0.35 s before the first word.
 
 Elements stack top-to-bottom, centred, in the order listed; the renderer scales the stack up to fill the frame (or down to
 fit). Set `"y"` (centre y in px, 0–1920) only when you must pin something. Captions sit at y ≈ 1500–1620: keep content above.
 Common keys: `at` (when it appears), `until` (when it disappears), `anim` (`pop`|`fade`|`slide`|`none`;
 default `pop`), `ding: true` (chime when it appears).
 **Anchors** (for `at`, `until`, `land`, `highlight_at`, `fill_at`, `grow_at`, `point_at`, `draw_at`, `drive_at`, `deal_at`, `drop_at`,
-`spin_at`, `pick_at`, `shake_at`, `hide_at`, `reveal_at`, `reveal[]`):
+`spin_at`, `pick_at`, `shake_at`, `hide_at`, `reveal_at`, `earn_at`, `merge_at`, `reveal[]`):
 `"w:word"` (when that word is spoken; `"w:word#2"` for its 2nd occurrence; case-insensitive), `"l:1"` (when line 1 starts, 0-based),
 `"end"` (when speech ends and the pause begins), or a number of seconds into the scene. Any of these
 can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actually in that scene's `say`.
@@ -133,8 +142,10 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `savings` | real-world money over time: piggy bank or bike + one € coin per year. `kind` "piggy"\|"bike", `start` ("€100": on the piggy / bike price tag), `years` ["+€10", …] ("?" hides that coin in pink), `label` ("SAVINGS", "LOAN"), `total` (text under; "?" turns pink), `note` (big pink text on the right when `years` is empty, e.g. "? years"), `drop_at`, `drop_dur` 1.5, `highlight_at`; ~520 px tall |
 | `spinner` | real spinner wheel (wheel turns with motion blur, pointer fixed on top, peg ticks): `sectors` [{`color`, `label`}] (equal parts), `size` 560, `spin_at`, `spin_dur` 3, `turns` 4, `land` (sector idx under the pointer at the end), `land_pos` .5, `reveal` [anchor per sector] (numbers 1..n pop in), `highlight` [idx], `highlight_at` (glow; others fade) |
 | `bag` | glass jar of 3D sweets with exact colours: `sweets` ["red","cyan","yellow","lime","purple","orange"] ("?" = grey mystery sweet), `label`, `total` ("?" turns pink), `fill_at`, `fill_dur` 1.2 (sweets drop in through the neck), `pick` idx + `pick_at` (jar tilts, that sweet arcs out and lands on the table with a ding), `highlight` colour + `highlight_at`, `shake_at`, `hide_at` (glass frosts over); ~820 px tall |
+| `notes` | real-world interest: a bank with a running total + `n` 10 notes of €`note` 10; each note earns one €`coin` 1 (so 10%). The last `green` 0 notes are green (interest). `fill_at` (notes drop in), `earn_at` + `earn_dur` 1.2 (a coin pops on each note, "+€n" counts), `earned` true (coins already there), `merge_at` (coins fly together into one new green note, total goes up), `shake_at` (notes hop one after the other: "count them"), `highlight_at` (green notes and their coins grow, the rest fades); max 12 notes, ~720 px tall |
+| `growth` | a € value growing year by year: columns to scale, each year's added part in its own colour. `values` [100, 110, 121] ("?" = pink dashed column), `labels` ["Start","Year 1",…], `links` ["+10%","+10%"] (tags between columns), `icon` (object on top of each column; an icon name or "game_case"), `color` "red" (debt), `reveal` [anchor per column], `highlight_at` (last column turns lime); 640 px tall, 780 with `icon` |
 | `numberline` | `from`, `to`, `step`, `point`, `point_at`, `label` |
-| `icon` | 3D object(s) from `remotion/public/icons/` (Fluent Emoji 3D): `name` (file stem, e.g. "taxi", "pizza", "cloud_with_rain", "mobile_phone", "money_bag", "pig_face", "stopwatch", "thermometer", "shopping_cart", "birthday_cake", "soccer_ball", "ladder", "house"; `ls remotion/public/icons`), `size` 300, `count` 1 (row of N), `label`, `anim` "bob"\|"still" |
+| `icon` | 3D object(s) from `remotion/public/icons/` (Fluent Emoji 3D): `name` (file stem, e.g. "taxi", "pizza", "cloud_with_rain", "mobile_phone", "money_bag", "pig_face", "stopwatch", "thermometer", "shopping_cart", "birthday_cake", "soccer_ball", "ladder", "house"; `ls remotion/public/icons`), `size` 300, `count` 1 (row of N), `label`, or `name` "game_case" (drawn box of a rare video game, big label), `anim` "bob"\|"still" |
 | `choice` | 2–3 big option cards (A/B/C) that bob while the viewer decides, then the right one lights up with a tick: `options` ["1/2","1/4"] (equation syntax), `correct` idx, `reveal_at` (anchor, usually on the spoken answer), `think_at` (usually "end") + `think_dur` 3 (3-2-1 countdown ring between the cards), `size` 120 |
 | `cta` | `text` "COMMENT YOUR ANSWER" (bouncing pill + arrow) |
 | `spacer` | `h` px |
@@ -151,6 +162,7 @@ challenges, lime for answers and wins.
 - [ ] Every question has ≥ 3 s thinking time with a timer or a `choice` (not the two end challenges: no timer, no gap).
 - [ ] Every named object is drawn and acts out the words; no "Real life" label.
 - [ ] No overlap or clipping, nothing hidden under the captions, in `contact.jpg`.
-- [ ] One idea; the rule sentence is said; both challenges answerable/drawn.
+- [ ] One idea; the rule sentence is said; both challenges answerable/drawn, different kinds of question, at least one with A/B(/C) options.
+- [ ] `theme` differs from the previous video; the opening line is not rushed; at least 3 moods.
 - [ ] Validator: 0 FAIL. Critic run, fixes applied or listed as skipped with reasons.
 - [ ] Title has no exam-board names; tags do.

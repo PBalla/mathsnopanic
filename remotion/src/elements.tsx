@@ -3,7 +3,7 @@
 import React from 'react';
 import {Img, staticFile, Easing} from 'remotion';
 import {CameraMotionBlur} from '@remotion/motion-blur';
-import {INK, MUTED, FONT, SHADOW, SOFT, PAL, pal, col, useT, clamp, ease, springAt, Sfx, Icon, Card, Burst, W} from './kit';
+import {INK, OBJ_INK, SURF, MUTED, FONT, SHADOW, SOFT, PAL, pal, col, useT, clamp, ease, springAt, Sfx, Icon, Card, Burst, W} from './kit';
 
 export type El = Record<string, any> & {type: string; at: number; until: number; A: Record<string, any>};
 type P = {e: El; h: number};
@@ -34,6 +34,8 @@ export const heightOf = (e: El): number => {
     case 'taxi': return 470;
     case 'share': return 580;
     case 'savings': return 580;
+    case 'notes': return 720;
+    case 'growth': return e.icon ? 780 : 640;
     case 'numberline': return 270;
     case 'spinner': return (e.size || 560) + 110;
     case 'bag': return 820;
@@ -84,7 +86,7 @@ const Die: React.FC<{face: number; size: number; rot?: number}> = ({face, size, 
   <div style={{width: size, height: size, borderRadius: size * 0.22, position: 'relative', transform: `rotate(${rot}deg)`,
     background: 'linear-gradient(145deg, #ffffff, #e9e4f2)', boxShadow: `0 ${size * 0.1}px ${size * 0.14}px rgba(70,45,20,.25), inset 0 -${size * 0.05}px 0 rgba(90,80,130,.15)`}}>
     {(PIPS[face] || []).map(([x, y], i) => <div key={i} style={{position: 'absolute', width: size * 0.18, height: size * 0.18, borderRadius: '50%',
-      left: size / 2 + x * size * 0.26 - size * 0.09, top: size / 2 + y * size * 0.26 - size * 0.09, background: `radial-gradient(circle at 35% 35%, #4a4f70, ${INK})`}} />)}
+      left: size / 2 + x * size * 0.26 - size * 0.09, top: size / 2 + y * size * 0.26 - size * 0.09, background: `radial-gradient(circle at 35% 35%, #4a4f70, ${OBJ_INK})`}} />)}
   </div>
 );
 
@@ -100,7 +102,7 @@ const Sweet: React.FC<{c: string; size: number; rot?: number; style?: React.CSSP
 );
 
 const Badge: React.FC<{n: React.ReactNode; s: number; size?: number}> = ({n, s, size = 68}) => (
-  <div style={{width: size, height: size, borderRadius: size / 2, background: 'linear-gradient(180deg,#fff,#f1e9dc)', boxShadow: '0 8px 16px rgba(70,45,20,.25)',
+  <div style={{width: size, height: size, borderRadius: size / 2, background: `linear-gradient(180deg,${SURF[0]},${SURF[1]})`, boxShadow: '0 8px 16px rgba(70,45,20,.25)',
     display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${s})`}}><Txt size={size * 0.62}>{n}</Txt></div>
 );
 
@@ -148,7 +150,7 @@ const Wheel: React.FC<{e: El; R: number}> = ({e, R}) => {
         return <text key={i} x={x} y={y + 22} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={s.label.length > 4 ? 52 : 64} fill="#fff" transform={`rotate(${-rot} ${x} ${y})`} style={{filter: 'drop-shadow(0 3px 0 rgba(0,0,0,.18))'}}>{s.label}</text>;
       })}
       <circle cx={cx} cy={cy} r={R * 0.16} fill="url(#hub)" />
-      <circle cx={cx} cy={cy} r={R * 0.06} fill={INK} opacity={0.85} />
+      <circle cx={cx} cy={cy} r={R * 0.06} fill={OBJ_INK} opacity={0.85} />
     </svg>
   );
 };
@@ -164,7 +166,7 @@ const Spinner: React.FC<P> = ({e}) => {
     <div style={{position: 'relative', width: 2 * R + 60, height: 2 * R + 60, filter: SHADOW, marginTop: 50}}>
       {g0 !== undefined ? <CameraMotionBlur samples={8} shutterAngle={200}><Wheel e={e} R={R} /></CameraMotionBlur> : <Wheel e={e} R={R} />}
       <svg width={120} height={150} style={{position: 'absolute', left: R + 30 - 60, top: -62, transform: `rotate(${-flick}deg)`, transformOrigin: '60px 30px'}}>
-        <defs><linearGradient id="ptr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#3a4c82" /><stop offset="100%" stopColor={INK} /></linearGradient></defs>
+        <defs><linearGradient id="ptr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#3a4c82" /><stop offset="100%" stopColor={OBJ_INK} /></linearGradient></defs>
         <path d="M60,138 C44,100 18,70 18,44 C18,20 38,6 60,6 C82,6 102,20 102,44 C102,70 76,100 60,138 Z" fill="url(#ptr)" />
         <circle cx={60} cy={42} r={14} fill="#fff" opacity={0.9} />
       </svg>
@@ -286,7 +288,7 @@ const Rows: React.FC<P> = ({e}) => {
     {e.items.map((it: any, i: number) => {
       const k = t < rev[i] ? 0 : springAt(f, fps, rev[i], {damping: 12, stiffness: 180, mass: 0.6}); const lit = on && hs.has(i), dim = on && e.dim_others !== false && hs.size > 0 && !lit;
       return <div key={i} style={{display: 'flex', alignItems: 'center', gap: 34, height: 128, padding: '0 34px', borderRadius: 34, opacity: k <= 0.01 ? 0.25 : dim ? 0.5 : 1,
-        background: lit ? `linear-gradient(160deg, #f1fff6, #d9f7e6)` : 'linear-gradient(160deg, #ffffff, #f7efe3)', boxShadow: lit ? `${SOFT}, 0 0 0 6px ${PAL.lime[1]}` : SOFT,
+        background: `linear-gradient(160deg, ${SURF[0]}, ${SURF[1]})`, boxShadow: lit ? `${SOFT}, 0 0 0 6px ${PAL.lime[1]}` : SOFT,
         transform: `translateX(${(1 - Math.min(1, k)) * 80}px) scale(${0.9 + 0.1 * Math.min(1, k)})`}}>
         <Txt size={40} c={MUTED} style={{width: 34}}>{i + 1}</Txt>
         {ncol > 0 && <div style={{display: 'flex', gap: 24, width: ncol * 124}}>{(it.icons || []).map((ic: string, j: number) => k > 0.01 && <RowIcon key={j} spec={ic} size={100 * Math.min(1, k)} i={j} />)}</div>}
@@ -362,7 +364,7 @@ const Triangle: React.FC<P> = ({e}) => {
     return <g key={name}><line x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} stroke={c} strokeWidth={lit ? 16 : 10} strokeLinecap="round" />
       {lab && <text x={(p[0] + q[0]) / 2 + off[0]} y={(p[1] + q[1]) / 2 + off[1]} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={64} fill={c}>{lab}</text>}</g>; };
   return <svg width={1080} height={580} style={{filter: SHADOW}}>
-    <defs><linearGradient id="trf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#ffffff" /><stop offset="100%" stopColor="#f3e8d8" /></linearGradient></defs>
+    <defs><linearGradient id="trf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={SURF[0]} /><stop offset="100%" stopColor={SURF[1]} /></linearGradient></defs>
     <polygon points={`${B} ${A} ${C}`} fill="url(#trf)" />
     <rect x={B[0]} y={B[1] - 54} width={54} height={54} fill="none" stroke={MUTED} strokeWidth={5} />
     {side(B, A, 'adj', e.adj, [0, 76])}{side(B, C, 'opp', e.opp, [-80, 20])}{side(C, A, 'hyp', e.hyp, [70, -30])}
@@ -378,7 +380,7 @@ const Graph: React.FC<P> = ({e}) => {
   const pts: string[] = []; for (let i = 0; i <= 160; i++) { const x = x0 + ((x1 - x0) * i) / 160; const y = fn(x); if (isFinite(y) && y >= y0 - 5 && y <= y1 + 5) pts.push(`${X(x)},${Y(y)}`); }
   const p = ease((t - (e.A.draw_at ?? e.at)) / 1.4), len = 3000; const tk = e.ticks;
   return <svg width={1080} height={680}><defs><clipPath id="gc"><rect x={L} y={T} width={Wd} height={Ht} /></clipPath></defs>
-    <rect x={L} y={T} width={Wd} height={Ht} rx={30} fill="#fff" opacity={0.75} />
+    <rect x={L} y={T} width={Wd} height={Ht} rx={30} fill={SURF[0]} opacity={0.75} />
     {tk && Array.from({length: Math.floor((x1 - x0) / tk[0]) + 1}).map((_, i) => { const x = Math.ceil(x0 / tk[0]) * tk[0] + i * tk[0]; return x <= x1 && <g key={'x' + i}><line x1={X(x)} y1={T} x2={X(x)} y2={T + Ht} stroke="#efe5d6" strokeWidth={3} /><text x={X(x)} y={Y(0) + 46} textAnchor="middle" fontFamily={FONT} fontSize={34} fill={MUTED}>{x}</text></g>; })}
     {tk && Array.from({length: Math.floor((y1 - y0) / tk[1]) + 1}).map((_, i) => { const y = Math.ceil(y0 / tk[1]) * tk[1] + i * tk[1]; return y <= y1 && y !== 0 && <g key={'y' + i}><line x1={L} y1={Y(y)} x2={L + Wd} y2={Y(y)} stroke="#efe5d6" strokeWidth={3} /><text x={X(0) - 18} y={Y(y) + 12} textAnchor="end" fontFamily={FONT} fontSize={34} fill={MUTED}>{y}</text></g>; })}
     <line x1={L} y1={Y(0)} x2={L + Wd} y2={Y(0)} stroke={INK} strokeWidth={5} /><line x1={X(0)} y1={T} x2={X(0)} y2={T + Ht} stroke={INK} strokeWidth={5} />
@@ -416,9 +418,9 @@ const Ladder: React.FC<P> = ({e}) => {
     {[1, -1].map((sg) => <line key={sg} x1={fx + sg * nx} y1={gy + sg * ny} x2={tx + sg * nx} y2={ty + sg * ny} stroke={lc} strokeWidth={14} strokeLinecap="round" />)}
     {Array.from({length: Math.floor(Lp / 62) - 1}).map((_, k) => { const px = fx + ux * (k + 1) * 62, py = gy + uy * (k + 1) * 62; return <line key={k} x1={px + nx} y1={py + ny} x2={px - nx} y2={py - ny} stroke={lc} strokeWidth={8} strokeLinecap="round" />; })}
     {e.angle && ph > 0.05 && <><path d={`M ${fx - 130} ${gy} A 130 130 0 0 1 ${fx - 130 * Math.cos(ph)} ${gy - 130 * Math.sin(ph)}`} fill="none" stroke={col('cyan')} strokeWidth={7} /><text x={fx - 200} y={gy - 30} fontFamily={FONT} fontWeight={700} fontSize={54} fill={col('cyan')}>{e.angle}</text></>}
-    {e.len && done && <text x={(fx + tx) / 2 + 100} y={(gy + ty) / 2 - 30} fontFamily={FONT} fontWeight={700} fontSize={64} fill={lc} stroke="#fff" strokeWidth={8} paintOrder="stroke">{e.len}</text>}
+    {e.len && done && <text x={(fx + tx) / 2 + 100} y={(gy + ty) / 2 - 30} fontFamily={FONT} fontWeight={700} fontSize={64} fill={lc} stroke={SURF[0]} strokeWidth={8} paintOrder="stroke">{e.len}</text>}
     {e.height && done && <g><line x1={wx + 45} y1={top + 10} x2={wx + 45} y2={gy - 10} stroke={hc} strokeWidth={8} strokeLinecap="round" />
-      <text x={wx + 75} y={(top + gy) / 2 + 20} fontFamily={FONT} fontWeight={700} fontSize={64} fill={hc} stroke="#fff" strokeWidth={8} paintOrder="stroke">{e.height}</text></g>}
+      <text x={wx + 75} y={(top + gy) / 2 + 20} fontFamily={FONT} fontWeight={700} fontSize={64} fill={hc} stroke={SURF[0]} strokeWidth={8} paintOrder="stroke">{e.height}</text></g>}
   </svg>;
 };
 // real-world perimeter: a rectangle (window with fairy lights / garden with a fence) whose edges fill in one after the other
@@ -474,7 +476,7 @@ const Outline: React.FC<P> = ({e}) => {
       {sides.map((lab, i) => { const la = lat[i]; if (!lab || (la !== undefined && t < la)) return null; const kk = la === undefined ? 1 : springAt(f, fps, la, {damping: 9, stiffness: 200, mass: 0.5});
         const act = !!rev && t >= rev[i] && t < rev[i] + dur + 0.35 && (i === 3 || t < rev[i + 1]), q = lab.includes('?');
         return <g key={i} transform={`translate(${L[i][0]},${L[i][1]}) scale(${kk * (act ? 1.18 : 1)})`}><text textAnchor={i === 1 ? 'start' : i === 3 ? 'end' : 'middle'} y={22} fontFamily={FONT} fontWeight={700} fontSize={68}
-          fill={q ? col('pink') : act ? col('lime') : INK} stroke="#fff" strokeWidth={10} paintOrder="stroke">{lab}</text></g>; })}
+          fill={q ? col('pink') : act ? col('lime') : INK} stroke={SURF[0]} strokeWidth={10} paintOrder="stroke">{lab}</text></g>; })}
     </svg>
     {lap && e.lap_icon && <Icon name={e.lap_icon} size={120} style={{position: 'absolute', left: lap[0] - 60, top: lap[1] - 60, transform: `rotate(${(t - e.at) * 300}deg)`}} />}
     {tot && (!e.count || sum > 0) && <div style={{position: 'absolute', left: 0, top: inside.length ? y0 + 34 : 370 - tsz * 0.62, width: W, display: 'flex', justifyContent: 'center'}}>
@@ -538,9 +540,9 @@ const Clock: React.FC<P> = ({e}) => {
       <radialGradient id="ckf" cx="40%" cy="30%" r="80%"><stop offset="0%" stopColor="#fff" /><stop offset="100%" stopColor="#efe7da" /></radialGradient></defs>
     <circle r={R + 26} fill="url(#ckr)" /><circle r={R} fill="url(#ckf)" />
     {a > 0.5 && <path d={a >= 359.9 ? `M0,${-r} A${r},${r} 0 1 1 -0.1,${-r} Z` : `M0,0 L0,${-r} A${r},${r} 0 ${a > 180 ? 1 : 0} 1 ${x},${y} Z`} fill={PAL.lime[0]} opacity={on ? 0.75 + 0.2 * Math.sin(t * 6) : 0.6} />}
-    {Array.from({length: 60}).map((_, i) => { const [x0, y0] = pt(i * 6, R * 0.95), [x1, y1] = pt(i * 6, R * (i % 5 ? 0.91 : 0.86)); return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={i % 5 ? '#b9b3a8' : INK} strokeWidth={i % 5 ? 4 : 9} strokeLinecap="round" />; })}
-    {[12, 3, 6, 9].map((h) => { const [tx, ty] = pt(h * 30, R * 0.7); return <text key={h} x={tx} y={ty + R * 0.085} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={R * 0.25} fill={INK}>{h}</text>; })}
-    {hand(min / 2, R * 0.34, 24, INK)}{hand(a, R * 0.54, 16, PAL.red[1])}<circle r={24} fill={INK} /><circle r={9} fill="#fff" />
+    {Array.from({length: 60}).map((_, i) => { const [x0, y0] = pt(i * 6, R * 0.95), [x1, y1] = pt(i * 6, R * (i % 5 ? 0.91 : 0.86)); return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={i % 5 ? '#b9b3a8' : OBJ_INK} strokeWidth={i % 5 ? 4 : 9} strokeLinecap="round" />; })}
+    {[12, 3, 6, 9].map((h) => { const [tx, ty] = pt(h * 30, R * 0.7); return <text key={h} x={tx} y={ty + R * 0.085} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={R * 0.25} fill={OBJ_INK}>{h}</text>; })}
+    {hand(min / 2, R * 0.34, 24, OBJ_INK)}{hand(a, R * 0.54, 16, PAL.red[1])}<circle r={24} fill={OBJ_INK} /><circle r={9} fill="#fff" />
   </svg>;
 };
 // chocolate bar: the wrapper slides off, then the last `gone` squares snap off and drop away
@@ -625,9 +627,87 @@ const Savings: React.FC<P> = ({e}) => {
     </div>
   </div>;
 };
+// money in the bank as n equal notes: at 10% every note earns one small coin; the coins can fly together into one new (green) note,
+// which then earns a coin of its own: interest on the interest
+const Note: React.FC<{v: string; green?: boolean; ring?: boolean}> = ({v, green, ring}) => {
+  const g = green ? PAL.lime : PAL.orange;
+  return <div style={{width: 212, height: 128, borderRadius: 22, background: `linear-gradient(145deg, ${g[0]}, ${g[1]})`, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    boxShadow: `0 14px 22px rgba(70,45,20,.22), inset 0 3px 0 rgba(255,255,255,.55), inset 0 -5px 0 ${g[2]}55${ring ? `, 0 0 0 9px #fff, 0 0 0 17px ${PAL.pink[1]}` : ''}`}}>
+    <div style={{position: 'absolute', inset: 11, borderRadius: 14, border: '3px solid rgba(255,255,255,.5)'}} />
+    <Txt size={62} c="#fff" style={{textShadow: `0 3px 0 ${g[2]}aa`}}>{v}</Txt></div>;
+};
+const Notes: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const n: number = e.n ?? 10, green: number = e.green ?? 0, val: number = e.note ?? 10, coin: number = e.coin ?? 1, cols = 4, cw = 240, rh = 172, x0 = (W - cols * cw) / 2, y0 = 206;
+  const at = (i: number) => ({x: x0 + (i % cols) * cw + (cw - 212) / 2, y: y0 + Math.floor(i / cols) * rh});
+  const {fill_at: fa, earn_at: ea, merge_at: ma, shake_at: sa, highlight_at: ha} = e.A, ed = e.earn_dur ?? 1.2, fd = e.fill_dur ?? 0.9;
+  const hi = ha !== undefined && t >= ha, hk = hi ? springAt(f, fps, ha, {damping: 10, stiffness: 150, mass: 0.6}) : 0;
+  const earnT = (i: number) => (e.earned ? -1 : ea === undefined ? 1e9 : ea + (ed * i) / n);
+  const got = Array.from({length: n}).filter((_, i) => t >= earnT(i)).length, merged = ma !== undefined && t >= ma + 0.75, mk = merged ? springAt(f, fps, ma + 0.75, {damping: 9, stiffness: 170, mass: 0.6}) : 0;
+  const end = at(n), total = n * val + (merged ? n * coin : 0), plus = got > 0 && !merged;
+  return <div style={{position: 'relative', width: W, height: 720}}>
+    <div style={{position: 'absolute', left: 0, top: 0, width: W, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 26}}>
+      <div style={{position: 'relative', width: 170, height: 170, transform: `translateY(${Math.sin(t * 2.4) * 5}px)`}}><Icon name="bank" size={170} />
+        <div style={{position: 'absolute', left: 61, top: 27}}><Coin face="€" size={48} /></div></div>
+      <Txt size={128} c={merged ? col('lime') : INK} style={{transform: `scale(${merged ? 1 + 0.18 * (1 - clamp((t - ma - 0.75) / 0.5)) : 1})`}}>€{total}</Txt>
+      {plus && <Txt size={104} c={col('lime')}>+€{got * coin}</Txt>}
+    </div>
+    {Array.from({length: n}).map((_, i) => {
+      const p = at(i), ft = fa === undefined ? -1 : fa + (fd * i) / n, k = ft < 0 ? 1 : t < ft ? 0 : springAt(f, fps, ft, {damping: 12, stiffness: 170, mass: 0.6});
+      const isG = i >= n - green, hop = sa !== undefined ? Math.sin(Math.PI * clamp((t - sa - i * 0.09) / 0.3)) * 34 : 0, idle = Math.sin(t * 2.2 + i * 0.7) * 3;
+      const sc = isG && hi ? 1 + 0.22 * hk : 1, op = hi && !isG ? 1 - 0.68 * clamp(hk) : 1;
+      return <div key={i} style={{position: 'absolute', left: p.x, top: p.y - hop + idle - (1 - k) * 260, opacity: clamp(k * 2) * op, transform: `scale(${sc})`, zIndex: isG ? 2 : 1}}><Note v={`€${val}`} green={isG} ring={isG && hi} /></div>;
+    })}
+    {merged && <div style={{position: 'absolute', left: end.x, top: end.y, transform: `scale(${mk}) rotate(${(1 - mk) * -14}deg)`, zIndex: 4}}><Note v={`€${n * coin}`} green /></div>}
+    {merged && <Burst at={ma + 0.75} x={end.x + 106} y={end.y + 64} n={6} />}
+    {Array.from({length: n}).map((_, i) => {
+      const te = earnT(i); if (t < te) return null;
+      const p = at(i), isG = i >= n - green, k = te < 0 ? 1 : springAt(f, fps, te, {damping: 9, stiffness: 200, mass: 0.5});
+      const m = ma === undefined ? 0 : Easing.inOut(Easing.cubic)(clamp((t - ma - i * 0.02) / 0.6)); if (m >= 1) return null;
+      const x = p.x + 144 + (end.x + 62 - p.x - 144) * m + (isG ? 46 * hk : 0), y = p.y + 78 + (end.y + 22 - p.y - 78) * m + (isG ? 26 * hk : 0) - Math.sin(Math.PI * m) * 90;
+      const sc = (isG && hi ? 1 + 0.55 * hk : 1) * k;
+      return <div key={i} style={{position: 'absolute', left: x, top: y + Math.sin(t * 2.2 + i * 0.7) * 3, transform: `scale(${sc})`, opacity: hi && !isG ? 1 - 0.68 * clamp(hk) : 1, zIndex: 5}}><Coin face={`€${coin}`} size={88} /></div>;
+    })}
+  </div>;
+};
+const GameCase: React.FC<{tilt: number}> = ({tilt}) => (
+  <div style={{width: 118, height: 146, margin: '2px 16px', borderRadius: 12, background: `linear-gradient(145deg, ${PAL.purple[0]}, ${PAL.purple[2]})`, transform: `rotate(${tilt}deg)`, boxShadow: '0 12px 18px rgba(70,45,20,.28), inset 12px 0 0 rgba(0,0,0,.22), inset 0 3px 0 rgba(255,255,255,.4)',
+    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingLeft: 12, boxSizing: 'border-box'}}>
+    <Img src={staticFile('icons/video_game.png')} style={{width: 82}} /><Txt size={27} c="#fff">RARE</Txt></div>
+);
+// a value growing step by step: columns drawn to scale, the part added each year in its own colour, "+10%" tags hop between them
+const Growth: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const vals: string[] = e.values.map(String), nums = vals.map((v) => (v.includes('?') ? NaN : parseFloat(v))), n = vals.length, labels: string[] = e.labels || vals.map((_, i) => (i ? `Year ${i}` : 'Start')), links: string[] = e.links || [];
+  const top0 = e.icon ? 140 : 0, H0 = 640, cw = 250, gap = 90, x0 = (W - n * cw - (n - 1) * gap) / 2, base = top0 + H0 - 76, max = Math.max(...nums.filter((x) => !isNaN(x))), known = nums.some(isNaN) ? 350 : 410;
+  const on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, debt = e.color === 'red', seg = debt ? [PAL.red, PAL.orange, PAL.yellow, PAL.pink] : [PAL.cyan, PAL.lime, PAL.yellow, PAL.orange], tag = col(debt ? 'red' : 'lime');
+  return <div style={{position: 'relative', width: W, height: top0 + H0}}>
+    <div style={{position: 'absolute', left: x0 - 40, right: x0 - 40, top: base, height: 10, borderRadius: 5, background: '#e0d2bd'}} />
+    {vals.map((v, i) => {
+      const ra = e.A.reveal?.[i], ta = ra ?? e.at, shown = t >= ta, k = ra === undefined ? 1 : shown ? springAt(f, fps, ra, {damping: 14, stiffness: 120, mass: 0.7}) : 0;
+      const q = isNaN(nums[i]), x = x0 + i * (cw + gap), h = (q ? 430 : (nums[i] / max) * known) * k, last = i === n - 1;
+      if (!shown) return null;
+      const parts = q ? [] : nums.some((x, j) => j > 0 && x < nums[j - 1]) ? [nums[i]] : Array.from({length: i + 1}).map((_, j) => (j === 0 ? nums[0] : nums[j] - nums[j - 1]));
+      return <React.Fragment key={i}>
+        <div style={{position: 'absolute', left: x, top: base - h, width: cw, height: h, borderRadius: '26px 26px 0 0', overflow: 'hidden', display: 'flex', flexDirection: 'column-reverse', boxSizing: 'border-box',
+          boxShadow: q ? undefined : `0 18px 30px rgba(70,45,20,.2)${on && last ? `, 0 0 0 9px ${col('lime')}` : ''}`, border: q ? `8px dashed ${col('pink')}` : undefined, background: q ? 'rgba(234,60,114,.09)' : undefined, alignItems: q ? 'center' : undefined, justifyContent: q ? 'center' : undefined}}>
+          {q ? <Txt size={190} c={col('pink')} style={{transform: `scale(${1 + 0.07 * Math.sin(t * 5)})`}}>?</Txt> : parts.map((p, j) => <div key={j} style={{height: `${(100 * p) / nums[i]}%`, background: `linear-gradient(90deg, ${seg[j % 4][0]}, ${seg[j % 4][1]})`, borderTop: '4px solid rgba(255,255,255,.75)', boxSizing: 'border-box', flexShrink: 0}} />)}
+        </div>
+        {!q && <div style={{position: 'absolute', left: x - 40, width: cw + 80, top: base - h - 96, textAlign: 'center', opacity: clamp(k * 2)}}><Txt size={80} c={on && last ? col('lime') : INK}>{`€${v}`}</Txt></div>}
+        {e.icon && <div style={{position: 'absolute', left: x + cw / 2 - 75, top: base - h - (q ? 160 : 236)}}>{e.icon === 'game_case' ? <GameCase tilt={Math.sin(t * 2.4 + i) * 5} /> : <Icon name={e.icon} size={150} style={{transform: `rotate(${Math.sin(t * 2.4 + i) * 5}deg)`}} />}</div>}
+        <div style={{position: 'absolute', left: x - 40, width: cw + 80, top: base + 20, textAlign: 'center'}}><Txt size={48} w={600} c={MUTED}>{labels[i]}</Txt></div>
+        {i > 0 && links[i - 1] && <div style={{position: 'absolute', left: x - gap / 2 - 100, width: 200, top: base - 190 + Math.sin(t * 3 + i) * 5, display: 'flex', justifyContent: 'center', transform: `scale(${Math.min(1.1, k)})`, zIndex: 3}}>
+          <div style={{padding: '8px 22px', borderRadius: 40, background: SURF[0], boxShadow: '0 10px 20px rgba(70,45,20,.25)', whiteSpace: 'nowrap'}}><Txt size={50} c={/[?−-]/.test(links[i - 1]) ? col('pink') : tag}>{links[i - 1]}</Txt></div></div>}
+      </React.Fragment>;
+    })}
+  </div>;
+};
 const IconEl: React.FC<P> = ({e}) => {
   const {t} = useT();
   const n = e.count || 1, size = (e.size || 300) / (n > 3 ? 1.6 : 1);
+  if (e.name === 'game_case') return <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20}}>
+    <div style={{width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><div style={{transform: `scale(${size / 155})`}}><GameCase tilt={Math.sin(t * 2.4) * 6} /></div></div>
+    {e.label && <Txt size={110} c={col(e.color)}>{e.label}</Txt>}</div>;
   return <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
     <div style={{display: 'flex', gap: 24, flexWrap: 'wrap', justifyContent: 'center', maxWidth: 1000}}>{Array.from({length: n}).map((_, i) =>
       <Icon key={i} name={e.name} size={size} style={{transform: `translateY(${e.anim === 'still' ? 0 : Math.sin(t * 3 + i) * 10}px) rotate(${e.anim === 'still' ? 0 : Math.sin(t * 2 + i) * 3}deg)`}} />)}</div>
@@ -638,17 +718,18 @@ const Choice: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
   const ra = e.A.reveal_at, rev = ra !== undefined && t >= ra, k = rev ? springAt(f, fps, ra, {damping: 9, stiffness: 180, mass: 0.6}) : 0, letters = ['A', 'B', 'C'];
   const th = e.A.think_at, td = e.think_dur ?? 3, rem = th === undefined ? 0 : th + td - t, ring = th !== undefined && t >= th - 0.05 && rem > 0 && !rev, C = 2 * Math.PI * 56, sec = Math.max(1, Math.ceil(rem - 0.05));
-  return <div style={{display: 'flex', gap: 50, position: 'relative'}}>
+  const three = e.options.length > 2;
+  return <div style={{display: 'flex', gap: three ? 36 : 50, position: 'relative'}}>
     {ring && <div style={{position: 'absolute', left: '50%', top: 85, width: 150, height: 150, marginLeft: -75, zIndex: 2, filter: SHADOW, transform: `scale(${springAt(f, fps, th)})`}}>
-      <svg width={150} height={150}><circle cx={75} cy={75} r={72} fill="#fff" /><circle cx={75} cy={75} r={56} fill="none" stroke="#efe6d8" strokeWidth={14} />
+      <svg width={150} height={150}><circle cx={75} cy={75} r={72} fill={SURF[0]} /><circle cx={75} cy={75} r={56} fill="none" stroke="#efe6d8" strokeWidth={14} />
         <circle cx={75} cy={75} r={56} fill="none" stroke={PAL.orange[1]} strokeWidth={14} strokeLinecap="round" strokeDasharray={`${C * clamp(rem / td)} ${C}`} transform="rotate(-90 75 75)" />
         <text x={75} y={98} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={66} fill={INK}>{sec}</text></svg></div>}
     {e.options.map((o: string, i: number) => {
     const right = i === e.correct, bob = rev ? 0 : Math.sin(t * 4 + i * Math.PI) * 10, sc = rev ? (right ? 1 + 0.12 * k : 1 - 0.1 * k) : 1 + 0.03 * Math.sin(t * 4 + i * Math.PI);
     const c = pal(['cyan', 'orange', 'purple'][i]);
     return <div key={i} style={{position: 'relative', transform: `translateY(${bob}px) scale(${sc})`, opacity: rev && !right ? 0.55 : 1}}>
-      <Card style={{width: 380, height: 320, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: rev && right ? `${SOFT}, 0 0 0 10px ${col('lime')}` : SOFT}}>
-        <Eq text={o} size={e.size || 120} color={rev && right ? col('lime') : INK} /></Card>
+      <Card style={{width: three ? 300 : 380, height: three ? 260 : 320, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: rev && right ? `${SOFT}, 0 0 0 10px ${col('lime')}` : SOFT}}>
+        <Eq text={o} size={e.size || (three ? 92 : 120)} color={rev && right ? col('lime') : INK} /></Card>
       <div style={{position: 'absolute', left: -20, top: -26, width: 92, height: 92, borderRadius: 46, background: `linear-gradient(145deg, ${c[0]}, ${c[1]})`, boxShadow: `0 10px 18px ${c[2]}55`,
         display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Txt size={56} c="#fff">{letters[i]}</Txt></div>
       {rev && <Icon name={right ? 'check_mark_button' : 'cross_mark'} size={120} style={{position: 'absolute', right: -30, top: -40, transform: `scale(${k})`}} />}
@@ -665,7 +746,7 @@ const Cta: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -687,6 +768,7 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'choice' && e.A.reveal_at !== undefined) add(e.A.reveal_at, 'ding', 0.6);
   if (e.type === 'pizza') { if (e.A.eat_at !== undefined) add(e.A.eat_at, 'whoosh', 0.4); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.4, 'thud', 0.4); }
   if (e.type === 'chocolate') { if (e.A.open_at !== undefined) add(e.A.open_at, 'whoosh', 0.35); if (e.A.snap_at !== undefined) add(e.A.snap_at, 'thud', 0.45); }
+  if (e.type === 'notes') { if (e.A.fill_at !== undefined) add(e.A.fill_at, 'whoosh', 0.35); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.75, 'ding', 0.5); }
   if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
   if (e.type === 'taxi' && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
   return out;

@@ -151,7 +151,7 @@
   "step": "Year two, compound: 10% of what?",
   "rule": "Compound means interest on the interest.",
   "visual": "bar + bignum",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "best-buy",
