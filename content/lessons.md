@@ -1,4 +1,8 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- #33 (density) was rejected: don't remake it, and never pick a physics topic (density, Ohm's law, forces…). Topics must be maths first (Prav, 2026-12-26, #33).
+- Speak slowly on every line, not only the opening one, and leave a clear pause after each new idea; if a scene runs long, cut words, never pauses (Prav, 2026-12-26, #33).
+- One idea and one main object per video; when a video feels unclear, remove things instead of adding labels or pictures (Prav, 2026-12-26, #33).
+- Never open a PR while the critic's pacing score is below 7: cut content and rate again (Prav, 2026-12-26, #33).
 - Change the background theme every video, in the AGENT.md rule 13 order; keep the soft-3D objects (Prav, 2026-12-25, #32).
 - Never rush the opening line, and give the voice feeling: a hook with a natural pause, at least 3 moods per video (Prav, 2026-12-25, #32).
 - Make the two end challenges different kinds of question, never the lesson again with new numbers (Prav, 2026-12-25, #32).
