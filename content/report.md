@@ -1,6 +1,6 @@
 # Shorts report
 
-Updated 2026-12-26 09:38 UTC by `publish/track.py`. Do not edit.
+Updated 2026-12-26 14:16 UTC by `publish/track.py`. Do not edit.
 
 ## Problems (last 4 days)
 None.
@@ -14,16 +14,17 @@ None.
 | format | youtube | instagram | tiktok |
 |---|---|---|---|
 | hard-first | 792 (n=1) | 113 (n=1) | 0 (n=1) |
-| all videos | 978 | 141 | 0 |
+| real-world-first | - | 174 (n=1) | 0 (n=1) |
+| all videos | 978 | 147 | 0 |
 
 Under about 5 videos per format, a difference is probably chance.
 
 ## Tuesday re-post ideas
 - `2026-12-18-simple-interest`: never reached YouTube
 - `2026-12-20-log-intro`: never reached YouTube
-- `2026-12-14-mean-average`: 54% of the usual views
-- `2026-12-15-sohcahtoa-sin`: 60% of the usual views
-- `2026-12-17-ratio-sharing`: 62% of the usual views
+- `2026-12-14-mean-average`: 52% of the usual views
+- `2026-12-19-speed-distance-time`: 56% of the usual views
+- `2026-12-15-sohcahtoa-sin`: 58% of the usual views
 
 ## Every post (views / reactions / comments; ↻ = re-post by hand, ? = not reported)
 
