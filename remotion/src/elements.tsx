@@ -36,12 +36,15 @@ export const heightOf = (e: El): number => {
     case 'savings': return 580;
     case 'notes': return 720;
     case 'growth': return e.icon ? 780 : 640;
+    case 'cubes': return 560;
+    case 'scales': return 680;
+    case 'tank': return 830;
     case 'numberline': return 270;
     case 'spinner': return (e.size || 560) + 110;
     case 'bag': return 820;
     case 'icon': return (e.size || 300) + (e.label ? 80 : 20);
     case 'choice': return 400;
-    case 'cta': return 220;
+    case 'cta': return e.recap ? 340 : 220;
     case 'spacer': return e.h || 40;
     default: return 200;
   }
@@ -702,6 +705,99 @@ const Growth: React.FC<P> = ({e}) => {
     })}
   </div>;
 };
+// ---------------------------------------------------------------- density: blocks made of 1 cm cubes, a balance scale, a water tank
+const MAT: Record<string, string[]> = { // front light, front dark, top, side, edge
+  brick: ['#e98a62', '#c4532f', '#f4ab88', '#9c3d20', '#8a3219'], wood: ['#e9bd7c', '#c98f45', '#f5d6a2', '#a06d2d', '#8d5f26'], stone: ['#b9c0d2', '#838ca6', '#d9deea', '#626a83', '#555d75'],
+  gold: ['#ffe07a', '#eda915', '#fff0b0', '#b87a00', '#a86f00'], steel: ['#a9b6cc', '#66748f', '#d3dcea', '#4b5670', '#414b63'],
+};
+const DX = 0.38, DY = 0.3; // how far one cube of depth shifts right / up
+const MatDefs: React.FC<{m: string}> = ({m}) => <defs><linearGradient id={`m_${m}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={MAT[m][0]} /><stop offset="100%" stopColor={MAT[m][1]} /></linearGradient></defs>;
+// w x h x d cubes of side u; (x, y) = top-left corner of the front face
+const Solid: React.FC<{m: string; x: number; y: number; u: number; w?: number; h?: number; d?: number}> = ({m, x, y, u, w = 1, h = 1, d = 1}) => {
+  const c = MAT[m], ox = d * DX * u, oy = d * DY * u, X = x + w * u, Y = y + h * u, ln = {stroke: c[4], strokeWidth: Math.max(2.5, u / 38), strokeLinejoin: 'round' as const, strokeLinecap: 'round' as const};
+  return <g>
+    <path d={`M${x},${y} l${ox},${-oy} H${X + ox} L${X},${y} Z`} fill={c[2]} {...ln} /><path d={`M${X},${y} l${ox},${-oy} V${Y - oy} L${X},${Y} Z`} fill={c[3]} {...ln} />
+    {Array.from({length: w * h}).map((_, i) => { const cx = x + (i % w) * u, cy = y + Math.floor(i / w) * u;
+      return <g key={i}><rect x={cx} y={cy} width={u} height={u} fill={`url(#m_${m})`} {...ln} /><path d={`M${cx + u * 0.12},${cy + u * 0.1} H${cx + u * 0.6}`} stroke="#fff" opacity={0.45} strokeWidth={u * 0.05} strokeLinecap="round" />
+        {(m === 'stone' || m === 'brick') && [[0.2, 0.75], [0.8, 0.3], [0.72, 0.86]].map(([a, b], j) => <circle key={j} cx={cx + a * u} cy={cy + b * u} r={u * 0.03} fill={c[4]} opacity={0.5} />)}
+        {m === 'wood' && [0.35, 0.65].map((b) => <path key={b} d={`M${cx + 4},${cy + b * u} q${u * 0.25},${-u * 0.09} ${u * 0.5},0 t${u * 0.5 - 8},0`} fill="none" stroke={c[4]} opacity={0.45} strokeWidth={3} />)}</g>; })}
+    {Array.from({length: w - 1}).map((_, i) => <path key={`t${i}`} d={`M${x + (i + 1) * u},${y} l${ox},${-oy}`} {...ln} />)}
+    {Array.from({length: h - 1}).map((_, i) => <path key={`s${i}`} d={`M${X},${y + (i + 1) * u} l${ox},${-oy}`} {...ln} />)}
+    {Array.from({length: d - 1}).map((_, i) => { const a = (i + 1) * DX * u, b = (i + 1) * DY * u; return <path key={`d${i}`} d={`M${x + a},${y - b} H${X + a} V${Y - b}`} fill="none" {...ln} />; })}
+  </g>;
+};
+const GRAM_POS: Record<number, number[][]> = {1: [[0.5, 0.52]], 2: [[0.27, 0.52], [0.73, 0.52]], 3: [[0.5, 0.29], [0.27, 0.72], [0.73, 0.72]], 4: [[0.27, 0.29], [0.73, 0.29], [0.27, 0.74], [0.73, 0.74]]};
+// a block cut into 1 cm cubes: 1 g weights wait above it, then fly into the cubes in equal shares
+const Cubes: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const n: number = e.n ?? 5, m: string = e.material || 'brick', G: number = e.grams ?? 0, per = n ? G / n : 0, sa = e.A.share_at, dur = e.share_dur ?? 1.2, la = e.A.label_at, ha = e.A.highlight_at;
+  const sp = e.shared ? 1 : sa === undefined ? 0 : springAt(f, fps, sa - 0.25, {damping: 14, stiffness: 120, mass: 0.7}), gap = 26 * sp, u = Math.min(230, (900 - 26 * (n - 1)) / (n + DX)), tot = n * u + (n - 1) * gap + DX * u;
+  const x0 = (W - tot) / 2, y0 = 445 - u, X = (i: number) => x0 + i * (u + gap), on = ha !== undefined && t >= ha, hk = on ? springAt(f, fps, ha, {damping: 8, stiffness: 180, mass: 0.6}) : 0;
+  const dk = e.A.drop_at === undefined ? 1 : t < e.A.drop_at ? 0 : springAt(f, fps, e.A.drop_at, {damping: 11, stiffness: 130, mass: 0.9}), tagTxt = e.A.drop_at === undefined ? e.tag : String(e.tag).replace(/\d+/, (v) => String(Math.round(Number(v) * ease((t - e.A.drop_at - 0.3) / 0.9)))); // the block lands, then its weight counts up
+  const ma = e.A.mass_at, va = e.A.volume_at, mk = ma !== undefined && t >= ma ? springAt(f, fps, ma) : 0, vk = va !== undefined && t >= va ? springAt(f, fps, va) : 0, bump = (at?: number) => (at === undefined ? 0 : Math.sin(Math.PI * clamp((t - at) / 0.5)));
+  const r = e.tag ? 0 : Math.min(u * 0.2, 44), step = Math.min(92, 900 / Math.max(1, G));
+  return <div style={{position: 'relative', width: W, height: 560}}>
+    {e.tag && <Card style={{position: 'absolute', left: W / 2 - 150, top: 10 + Math.sin(t * 2.6) * 6, width: 300, padding: '8px 0', textAlign: 'center'}}><Txt size={96}>{tagTxt}</Txt></Card>}
+    <svg width={W} height={560} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', filter: SHADOW}}><MatDefs m={m} />
+      {Array.from({length: n}).map((_, i) => <g key={i} transform={`translate(0,${Math.sin(t * 2.4 + i * 0.8) * 4 * sp - (1 - dk) * 420 - bump(va === undefined ? undefined : va + i * 0.12) * 26})`}><Solid m={m} x={X(i)} y={y0} u={u} /></g>)}</svg>
+    {!e.tag && Array.from({length: G}).map((_, j) => {
+      const c = j % n, slot = Math.floor(j / n), pp = (GRAM_POS[per] || GRAM_POS[4])[slot] || [0.5, 0.5], k = e.shared ? 1 : sa === undefined ? 0 : Easing.inOut(Easing.cubic)(clamp((t - sa - (dur * j) / G) / 0.45));
+      const ax = W / 2 + (j - (G - 1) / 2) * step, ay = 70 + Math.sin(t * 3 + j * 0.7) * 6, bx = X(c) + pp[0] * u, by = y0 + pp[1] * u, x = ax + (bx - ax) * k, y = ay + (by - ay) * k - Math.sin(Math.PI * k) * 60;
+      return <div key={j} style={{position: 'absolute', left: x - r, top: y - r, width: 2 * r, height: 2 * r, borderRadius: r, background: 'radial-gradient(circle at 34% 28%, #6f7fb8, #2c3d73 60%, #1a2550)', boxShadow: '0 8px 12px rgba(20,20,60,.35), inset 0 2px 0 rgba(255,255,255,.4)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 3, transform: `scale(${1 + 0.16 * Math.sin(Math.min(Math.PI, hk * Math.PI)) + 0.35 * bump(ma)})`}}><Txt size={r * 0.92} c="#fff">1 g</Txt></div>; })}
+    {mk > 0 && <div style={{position: 'absolute', left: 0, width: W, top: 40, textAlign: 'center', transform: `scale(${mk})`}}><Txt size={80} c={col('cyan')}>MASS = the grams</Txt></div>}
+    {vk > 0 && <div style={{position: 'absolute', left: 0, width: W, top: 466, textAlign: 'center', transform: `scale(${vk})`}}><Txt size={80} c={col('orange')} style={{color: PAL.orange[2]}}>VOLUME = the cubes</Txt></div>}
+    {e.edge && t >= (e.A.edge_at ?? e.at) && <svg width={W} height={560} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible', transform: `scale(${1.5 - 0.5 * springAt(f, fps, e.A.edge_at ?? e.at)})`, transformOrigin: '50% 60%'}}><path d={`M${X(0)},${y0 + u + 26} H${X(0) + u} M${X(0)},${y0 + u + 10} v32 M${X(0) + u},${y0 + u + 10} v32 M${X(0) - 26},${y0} V${y0 + u} M${X(0) - 42},${y0} h32 M${X(0) - 42},${y0 + u} h32`} stroke={INK} strokeWidth={6} strokeLinecap="round" />
+      <text x={X(0) + u / 2} y={y0 + u + 92} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={60} fill={INK}>{e.edge}</text><text x={X(0) - 60} y={y0 + u / 2 + 20} textAnchor="end" fontFamily={FONT} fontWeight={700} fontSize={60} fill={INK}>{e.edge}</text></svg>}
+    {e.note && <div style={{position: 'absolute', left: 0, width: W, top: 470, textAlign: 'center'}}><Txt size={66} c={col('cyan')}>{e.note}</Txt></div>}
+    {la !== undefined && t >= la && Array.from({length: n}).map((_, i) => <div key={i} style={{position: 'absolute', left: X(i) - 40, width: u + 80, top: 466, textAlign: 'center', transform: `scale(${springAt(f, fps, la + i * 0.08)})`}}>
+      <Txt size={Math.min(92, u * 0.5)} c={e.label === '?' ? col('pink') : col('lime')}>{e.label || `${per} g`}</Txt></div>)}
+  </div>;
+};
+const Feather: React.FC<{x: number; y: number; r: number; c: string}> = ({x, y, r, c}) => <g transform={`translate(${x},${y}) rotate(${r})`}>
+  <path d="M0,44 C-26,22 -24,-24 0,-50 C24,-24 26,22 0,44 Z" fill={c} stroke="#4f6db0" strokeWidth={3.5} /><path d="M0,-40 V62 M0,-14 L-13,-24 M0,-14 L13,-24 M0,8 L-16,-4 M0,8 L16,-4 M0,28 L-13,16 M0,28 L13,16" stroke="#4f6db0" strokeWidth={3.5} strokeLinecap="round" fill="none" /></g>;
+// balance scale: a box of feathers against a same-size block of steel; at tip_at the steel side drops
+const Scales: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const ta = e.A.tip_at, tipped = ta !== undefined && t >= ta, a = tipped ? 13 * springAt(f, fps, ta, {damping: 7, stiffness: 70, mass: 0.9}) : Math.sin(t * 2.2) * 2.2, L = 320, rad = (a * Math.PI) / 180, px = 540, py = 130, B = 190;
+  const side = (s: number) => { const x = px + s * L * Math.cos(rad), y = py + s * L * Math.sin(rad), q = y + 270, steel = s > 0;
+    return <g><path d={`M${x},${y} L${x - 142},${q} M${x},${y} L${x + 142},${q}`} stroke="#7a86a3" strokeWidth={6} /><path d={`M${x - 156},${q} H${x + 156} Q${x + 120},${q + 36} ${x},${q + 36} Q${x - 120},${q + 36} ${x - 156},${q} Z`} fill="url(#brass)" stroke="#a86f00" strokeWidth={3} />
+      {steel ? <Solid m="steel" x={x - B / 2 - 20} y={q - B} u={B} /> : <g>
+        <path d={`M${x - B / 2 - 20},${q - B} l${B * DX},${-B * DY} h${B} v${B} l${-B * DX},${B * DY} h${-B} Z`} fill="#eef6ff" stroke="#8fb2e0" strokeWidth={5} strokeLinejoin="round" />
+        {[[-52, -46, 20, '#fff'], [10, -120, -30, '#ff9dbd'], [54, -56, 60, '#fff'], [-50, -128, -60, '#7fc4ff'], [2, -60, -12, '#ffd968'], [70, -140, 25, '#fff'], [44, -120, 100, '#7fc4ff']].map(([dx, dy, r, c], i) => <Feather key={i} x={x - 16 + (dx as number)} y={q + (dy as number) + Math.sin(t * 2 + i) * 4} r={(r as number) + Math.sin(t * 1.6 + i * 2) * 5} c={c as string} />)}
+        <rect x={x - B / 2 - 20} y={q - B} width={B} height={B} fill="rgba(170,205,255,.10)" stroke="#8fb2e0" strokeWidth={5} /></g>}
+      <text x={x} y={q + 92} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={52} fill={steel && tipped ? col('lime') : INK}>{steel ? 'STEEL' : 'FEATHERS'}</text></g>; };
+  return <svg width={W} height={680} style={{overflow: 'visible', filter: SHADOW}}><MatDefs m="steel" /><defs><linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffe07a" /><stop offset="100%" stopColor="#e0a020" /></linearGradient></defs>
+    <rect x={px - 13} y={py} width={26} height={500} rx={13} fill="url(#brass)" stroke="#a86f00" strokeWidth={3} /><path d={`M${px - 150},660 Q${px - 120},610 ${px},610 Q${px + 120},610 ${px + 150},660 Z`} fill="url(#brass)" stroke="#a86f00" strokeWidth={3} />
+    {side(-1)}{side(1)}
+    <g transform={`translate(${px},${py}) rotate(${a})`}><rect x={-L - 14} y={-13} width={2 * L + 28} height={26} rx={13} fill="url(#brass)" stroke="#a86f00" strokeWidth={3} /></g>
+    <circle cx={px} cy={py} r={52} fill={tipped ? col('lime') : col('pink')} stroke="#fff" strokeWidth={6} /><text x={px} y={py + 25} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={70} fill="#fff">{tipped ? '!' : '?'}</text>
+  </svg>;
+};
+// glass water tank: a 5-cube brick sinks, a 30-cube block of wood (same cube size) floats half under water
+const Tank: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const da = e.A.drop_at, tau = da === undefined ? 99 : t - da, u = 74, S = 300, floor = 772, tags: string[] = e.tags || [], tl_ = e.A.labels_at || [], on = e.A.highlight_at !== undefined && t >= e.A.highlight_at;
+  const air = 0.32, y1 = -40, hit = S - u; // brick: falls through the air, then sinks steadily
+  const by = tau < 0 ? y1 : tau < air ? y1 + (hit - y1) * (tau / air) ** 2 : hit + (floor - u - hit) * (1 - (1 - clamp((tau - air) / 1.0)) ** 1.7), landed = tau > air + 1.0;
+  const wrest = S - 1.5 * u, wy = tau < 0 ? -190 : tau < air ? -190 + (wrest + 190) * (tau / air) ** 2 : wrest + 74 * Math.exp(-2 * (tau - air)) * Math.sin(6 * (tau - air)) + Math.sin(t * 2) * 6;
+  const bx = 100, wx = 556, wave = (y: number, ph: number) => `M44,${y} ` + Array.from({length: 25}).map((_, i) => `L${44 + (i + 1) * 39.7},${(y + Math.sin(t * 2.6 + i * 0.75 + ph) * 7 + (tau > air && tau < 3 ? Math.sin(t * 11 + i * 1.3) * 16 * Math.exp(-1.6 * (tau - air)) : 0)).toFixed(1)}`).join(' ') + ` L1036,790 L44,790 Z`;
+  const tag = (i: number, cx: number, y: number, c: string) => { const a = tl_[i] ?? e.at; if (!tags[i] || t < a) return null; const s = tl_[i] === undefined ? 1 : springAt(f, fps, a);
+    return <div style={{position: 'absolute', left: cx - 250, width: 500, top: y, display: 'flex', justifyContent: 'center', transform: `scale(${s})`}}><Card style={{padding: '4px 30px', whiteSpace: 'nowrap'}}><Txt size={tags[i].length > 14 ? 46 : 64} c={c}>{tags[i]}</Txt></Card></div>; };
+  return <div style={{position: 'relative', width: W, height: 830}}>
+    <svg width={W} height={830} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}><MatDefs m="brick" /><MatDefs m="wood" />
+      <defs><linearGradient id="wtr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#58b7f5" stopOpacity={0.5} /><stop offset="100%" stopColor="#1f6fd0" stopOpacity={0.62} /></linearGradient></defs>
+      <rect x={40} y={150} width={1000} height={650} rx={30} fill="rgba(255,255,255,.55)" /><path d={wave(S - 12, 1.6)} fill="#9fd6fa" opacity={0.55} />
+      {on && <rect x={bx - 14} y={by - u * DY - 14} width={5 * u + DX * u + 28} height={u * (1 + DY) + 28} rx={18} fill="none" stroke={PAL.yellow[1]} strokeWidth={12} />}
+      <g transform={`rotate(${Math.sin(t * 1.7) * 1.6},${wx + 2.5 * u},${wy + 1.5 * u})`}><Solid m="wood" x={wx} y={wy} u={u} w={5} h={3} d={2} /></g>
+      <path d={wave(S, 0)} fill="url(#wtr)" /><Solid m="brick" x={bx} y={by} u={u} w={5} />
+      {by > S - u && <rect x={bx} y={Math.max(S, by - u * DY)} width={u * (5 + DX)} height={Math.max(0, by + u - Math.max(S, by - u * DY))} fill="#2f86dd" opacity={0.16} />}
+      {tau > air && Array.from({length: 9}).map((_, i) => { const p = ((t * 0.55 + i * 0.23) % 1), x = bx + 40 + ((i * 97) % 330); return <circle key={i} cx={x + Math.sin(t * 4 + i) * 6} cy={by - 20 - p * Math.max(0, by - S - 20)} r={6 + (i % 3) * 4} fill="none" stroke="#fff" strokeWidth={3.5} opacity={0.85 * (1 - p) * (landed ? 0.7 : 1)} />; })}
+      <rect x={40} y={150} width={1000} height={650} rx={30} fill="none" stroke="#a9c4de" strokeWidth={14} /><path d="M72,200 V740" stroke="#fff" strokeWidth={12} strokeLinecap="round" opacity={0.7} />
+    </svg>
+    {tag(0, bx + 2.7 * u, by - 125, on ? col('lime') : INK)}{tag(1, wx + 2.7 * u, wy - 150, INK)}{tag(2, wx + 2.4 * u, 465, col('cyan'))}
+  </div>;
+};
 const IconEl: React.FC<P> = ({e}) => {
   const {t} = useT();
   const n = e.count || 1, size = (e.size || 300) / (n > 3 ? 1.6 : 1);
@@ -728,7 +824,7 @@ const Choice: React.FC<P> = ({e}) => {
     const right = i === e.correct, bob = rev ? 0 : Math.sin(t * 4 + i * Math.PI) * 10, sc = rev ? (right ? 1 + 0.12 * k : 1 - 0.1 * k) : 1 + 0.03 * Math.sin(t * 4 + i * Math.PI);
     const c = pal(['cyan', 'orange', 'purple'][i]);
     return <div key={i} style={{position: 'relative', transform: `translateY(${bob}px) scale(${sc})`, opacity: rev && !right ? 0.55 : 1}}>
-      <Card style={{width: three ? 300 : 380, height: three ? 260 : 320, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: rev && right ? `${SOFT}, 0 0 0 10px ${col('lime')}` : SOFT}}>
+      <Card style={{width: three ? 280 : 380, height: three ? 260 : 320, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: rev && right ? `${SOFT}, 0 0 0 10px ${col('lime')}` : SOFT}}>
         <Eq text={o} size={e.size || (three ? 92 : 120)} color={rev && right ? col('lime') : INK} /></Card>
       <div style={{position: 'absolute', left: -20, top: -26, width: 92, height: 92, borderRadius: 46, background: `linear-gradient(145deg, ${c[0]}, ${c[1]})`, boxShadow: `0 10px 18px ${c[2]}55`,
         display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Txt size={56} c="#fff">{letters[i]}</Txt></div>
@@ -739,14 +835,17 @@ const Choice: React.FC<P> = ({e}) => {
 const Cta: React.FC<P> = ({e}) => {
   const {t} = useT();
   const bob = Math.sin(t * 6) * 12;
-  return <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `translateY(${bob}px)`}}>
+  return <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+    {e.recap && <Card style={{display: 'flex', alignItems: 'center', gap: 20, padding: '6px 36px 6px 20px', marginBottom: 26, whiteSpace: 'nowrap'}}><Icon name={e.recap.icon} size={96} style={{transform: `rotate(${Math.sin(t * 3) * 6}deg)`}} /><Txt size={50}>{e.recap.text}</Txt></Card>}
+    <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', transform: `translateY(${bob}px)`}}>
     <Pill e={{...e, color: 'lime', size: e.size || 54, tilt: 0, text: e.text || 'COMMENT YOUR ANSWER'} as El} h={0} />
-    <svg width={90} height={70}><path d="M10,10 L80,10 L45,60 Z" fill={col('lime')} /></svg></div>;
+    <svg width={90} height={70}><path d="M10,10 L80,10 L45,60 Z" fill={col('lime')} /></svg></div></div>;
 };
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
   triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
+  cubes: Cubes, scales: Scales, tank: Tank,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -769,6 +868,10 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'pizza') { if (e.A.eat_at !== undefined) add(e.A.eat_at, 'whoosh', 0.4); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.4, 'thud', 0.4); }
   if (e.type === 'chocolate') { if (e.A.open_at !== undefined) add(e.A.open_at, 'whoosh', 0.35); if (e.A.snap_at !== undefined) add(e.A.snap_at, 'thud', 0.45); }
   if (e.type === 'notes') { if (e.A.fill_at !== undefined) add(e.A.fill_at, 'whoosh', 0.35); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.75, 'ding', 0.5); }
+  if (e.type === 'cubes' && e.A.share_at !== undefined) add(e.A.share_at, 'whoosh', 0.35);
+  if (e.type === 'cubes' && e.A.drop_at !== undefined) add(e.A.drop_at + 0.25, 'thud', 0.45);
+  if (e.type === 'scales' && e.A.tip_at !== undefined) add(e.A.tip_at + 0.15, 'thud', 0.45);
+  if (e.type === 'tank' && e.A.drop_at !== undefined) add(e.A.drop_at + 0.3, 'whoosh', 0.4);
   if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
   if (e.type === 'taxi' && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
   return out;

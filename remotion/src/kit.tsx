@@ -129,7 +129,7 @@ export const Captions: React.FC<{lines: {words: Word[]}[]}> = ({lines}) => {
         background: `${SURF[0]}ee`, boxShadow: '0 12px 30px rgba(20,20,20,.18)', transform: `scale(${0.85 + 0.15 * s})`}}>
         {g.map((x, i) => {
           const on = x.t0 <= t && t < x.t1 + 0.05;
-          return <span key={i} style={{fontFamily: FONT, fontWeight: 700, fontSize: 74, color: on ? col(THEME.dark ? 'yellow' : 'red') : INK, margin: '0 11px',
+          return <span key={i} style={{fontFamily: FONT, fontWeight: 700, fontSize: 74, color: on ? col(THEME.dark ? 'yellow' : 'red') : INK, margin: '0 15px',
             transform: `scale(${on ? 1.08 : 1})`, display: 'inline-block', whiteSpace: 'pre'}}>{x.w.toUpperCase()}</span>;
         })}
       </div>

@@ -1,0 +1,468 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "notebook",
+ "meta": {
+  "topic": "density",
+  "strand": "science",
+  "format": "hard-first",
+  "hook": "hard-question",
+  "challenge_type": "bigger-jump",
+  "title": "The lighter block sinks?! Here's why 🧱💧",
+  "description": "Same water, two blocks: the 10 g one sinks and the 15 g one floats. It's all about how much is packed into each cube. Two challenges at the end: comment both letters 👇",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "density",
+   "mass and volume",
+   "GCSE science",
+   "maths revision"
+  ],
+  "answer": "1: B, stays the same (half the grams in half the space). 2: B, fake (20 ÷ 2 = 10 g in each cube, real gold has about 19)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Wait. The lighter one sinks?",
+     "pause": 0.3
+    },
+    {
+     "t": "Ten grams, five cubes. What's its density?",
+     "pause": 0.3
+    },
+    {
+     "t": "Looks hard? Don't worry, let's decode it.",
+     "pause": 0.25,
+     "mood": "warm"
+    }
+   ],
+   "show": [
+    {
+     "type": "tank",
+     "drop_at": 0.15,
+     "tags": [
+      "10 g",
+      "15 g"
+     ],
+     "highlight_at": "w:Ten",
+     "at": 0,
+     "anim": "none",
+     "y": 670
+    },
+    {
+     "type": "pill",
+     "text": "WHY DOES IT SINK?",
+     "color": "pink",
+     "size": 78,
+     "y": 1240,
+     "at": "w:lighter",
+     "until": "w:What's-0.2"
+    },
+    {
+     "type": "pill",
+     "text": "DENSITY = ?",
+     "color": "pink",
+     "size": 84,
+     "at": "w:What's",
+     "y": 1240
+    }
+   ]
+  },
+  {
+   "id": "easy",
+   "timer": true,
+   "say": [
+    {
+     "t": "Start small. Same size, feathers or steel.",
+     "pause": 0.15
+    },
+    {
+     "t": "Which is heavier?",
+     "pause": 3.0
+    }
+   ],
+   "show": [
+    {
+     "type": "scales",
+     "at": 0
+    },
+    {
+     "type": "pill",
+     "text": "WHICH IS HEAVIER?",
+     "color": "pink",
+     "size": 66,
+     "at": "w:Which"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Steel! Same space, but much more packed in.",
+     "pause": 0.5
+    }
+   ],
+   "show": [
+    {
+     "type": "scales",
+     "tip_at": "w:Steel",
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "pill",
+     "text": "MORE PACKED IN",
+     "size": 72,
+     "at": "w:more"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Now a little stone. Two cubes, six grams."
+    },
+    {
+     "t": "The trick? Share the grams between the cubes.",
+     "mood": "curious"
+    },
+    {
+     "t": "Three grams in each cube!",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "cubes",
+     "n": 2,
+     "material": "stone",
+     "grams": 6,
+     "share_at": "w:Share",
+     "label_at": "w:Three",
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "pill",
+     "text": "SHARE THE GRAMS",
+     "size": 66,
+     "at": "w:Share"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "This is called density."
+    },
+    {
+     "t": "Density is mass divided by volume.",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "DENSITY",
+     "size": 92,
+     "at": "w:density"
+    },
+    {
+     "type": "cubes",
+     "n": 2,
+     "material": "stone",
+     "grams": 6,
+     "shared": true,
+     "at": 0,
+     "anim": "none",
+     "mass_at": "w:mass",
+     "volume_at": "w:volume"
+    },
+    {
+     "type": "equation",
+     "text": "mass ÷ volume",
+     "size": 88,
+     "at": "w:mass",
+     "highlight_at": "w:volume"
+    }
+   ]
+  },
+  {
+   "id": "units",
+   "say": [
+    {
+     "t": "One centimetre each side. So, three grams per cubic centimetre.",
+     "pause": 0.5
+    }
+   ],
+   "show": [
+    {
+     "type": "cubes",
+     "n": 1,
+     "material": "stone",
+     "grams": 3,
+     "shared": true,
+     "highlight_at": "w:three",
+     "at": 0,
+     "edge": "1 cm",
+     "edge_at": "w:centimetre"
+    },
+    {
+     "type": "equation",
+     "text": "3 g/cm^3",
+     "size": 150,
+     "at": "w:three",
+     "color": "lime"
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "timer": true,
+   "say": [
+    {
+     "t": "Back to our brick. Ten grams, five cubes.",
+     "mood": "warm"
+    },
+    {
+     "t": "What's its density?",
+     "pause": 3.4
+    }
+   ],
+   "show": [
+    {
+     "type": "cubes",
+     "n": 5,
+     "material": "brick",
+     "grams": 10,
+     "at": 0
+    },
+    {
+     "type": "pill",
+     "text": "10 g ÷ 5 CUBES = ?",
+     "color": "pink",
+     "size": 74,
+     "at": "w:Ten"
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "Share ten between five. Two grams in each cube!"
+    },
+    {
+     "t": "Density two. Nice!",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "cubes",
+     "n": 5,
+     "material": "brick",
+     "grams": 10,
+     "share_at": "w:Share",
+     "label_at": "w:Two",
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "equation",
+     "text": "10 ÷ 5 = 2 g/cm^3",
+     "size": 82,
+     "at": "w:Two",
+     "highlight_at": "w:Nice"
+    }
+   ]
+  },
+  {
+   "id": "sink",
+   "say": [
+    {
+     "t": "So why does it sink?"
+    },
+    {
+     "t": "Water has one gram in each cube. Our brick has two.",
+     "mood": "calm",
+     "pause": 0.4
+    }
+   ],
+   "show": [
+    {
+     "type": "tank",
+     "drop_at": "w:sink-0.3",
+     "tags": [
+      "2 g per cube",
+      "",
+      "Water: 1 g per cube"
+     ],
+     "labels_at": [
+      "w:two",
+      0,
+      "w:Water"
+     ],
+     "highlight_at": "w:brick",
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "pill",
+     "text": "DENSER = SINKS",
+     "size": 78,
+     "at": "w:two"
+    }
+   ]
+  },
+  {
+   "id": "float",
+   "say": [
+    {
+     "t": "The big wood block? Only half a gram per cube."
+    },
+    {
+     "t": "So it floats!",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "tank",
+     "tags": [
+      "2 g per cube",
+      "½ g per cube",
+      "Water: 1 g per cube"
+     ],
+     "labels_at": [
+      -1,
+      "w:half",
+      -1
+     ],
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "pill",
+     "text": "LESS DENSE = FLOATS",
+     "size": 70,
+     "at": "w:floats"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Snap a chocolate bar in half."
+    },
+    {
+     "t": "Does its density halve, stay the same, or double?",
+     "pause": 0.4
+    }
+   ],
+   "show": [
+    {
+     "type": "chocolate",
+     "cols": 4,
+     "rows": 4,
+     "gone": 8,
+     "snap_at": "w:Snap",
+     "at": 0
+    },
+    {
+     "type": "choice",
+     "options": [
+      "HALF",
+      "SAME",
+      "DOUBLE"
+     ],
+     "size": 58,
+     "at": "w:Does"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one. This gold bar weighs twenty grams."
+    },
+    {
+     "t": "Just one cube of real gold weighs about nineteen.",
+     "mood": "calm",
+     "pause": 0.3
+    }
+   ],
+   "show": [
+    {
+     "type": "cubes",
+     "n": 2,
+     "material": "gold",
+     "tag": "20 g",
+     "note": "This bar",
+     "drop_at": -0.1,
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "cubes",
+     "n": 1,
+     "material": "gold",
+     "tag": "19 g",
+     "note": "1 cube of real gold",
+     "at": "w:one#2"
+    }
+   ]
+  },
+  {
+   "id": "comment",
+   "say": [
+    {
+     "t": "So, is the bar real, or fake?",
+     "pause": 0.2
+    },
+    {
+     "t": "Comment both letters!",
+     "pause": 1.6
+    }
+   ],
+   "show": [
+    {
+     "type": "cubes",
+     "n": 2,
+     "material": "gold",
+     "tag": "20 g",
+     "at": 0,
+     "anim": "none",
+     "note": "Real gold: 19 g per cube"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "REAL",
+      "FAKE"
+     ],
+     "size": 84,
+     "at": 0.1
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH LETTERS",
+     "at": "l:1",
+     "recap": {
+      "icon": "chocolate_bar",
+      "text": "A half · B same · C double"
+     }
+    }
+   ]
+  }
+ ]
+}

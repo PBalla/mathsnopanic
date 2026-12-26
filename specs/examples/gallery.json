@@ -31,5 +31,9 @@
   {"id":"n","say":[{"t":"Half an hour goes by. Open the chocolate."}],
    "show":[{"type":"clock","minutes":30,"size":500,"sweep_at":"w:Half","highlight_at":"w:Open"},{"type":"chocolate","cols":4,"rows":3,"open_at":"w:Open"},{"type":"equation","text":"3/4 = ?/12"}]},
   {"id":"o","say":[{"t":"Every note earns a coin. They join into one new note."},{"t":"Year one, year two, and a question.","pause":0.6}],
-   "show":[{"type":"notes","n":10,"fill_at":0,"earn_at":"w:earns","merge_at":"w:join"},{"type":"growth","values":[100,110,"?"],"links":["+10%","+10%"],"reveal":["w:Year","w:year#2","w:question"]}]}
+   "show":[{"type":"notes","n":10,"fill_at":0,"earn_at":"w:earns","merge_at":"w:join"},{"type":"growth","values":[100,110,"?"],"links":["+10%","+10%"],"reveal":["w:Year","w:year#2","w:question"]}]},
+  {"id":"p","say":[{"t":"Steel is heavier. Share the grams."}],
+   "show":[{"type":"scales","tip_at":"w:Steel"},{"type":"cubes","n":2,"material":"stone","grams":6,"share_at":"w:Share","label_at":"w:grams"}]},
+  {"id":"q","say":[{"t":"The brick sinks and the wood floats.","pause":1.5}],
+   "show":[{"type":"tank","drop_at":0.2,"tags":["10 g","15 g","WATER"],"labels_at":["w:brick","w:wood","w:floats"],"highlight_at":"w:sinks"}]}
  ]}

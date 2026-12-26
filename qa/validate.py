@@ -20,25 +20,29 @@ sys.path.insert(0, os.path.join(ROOT, "engine"))
 W, H = 1080, 1920
 CAPTION_TOP = 1400
 # words in the script that promise a specific picture -> element types that deliver it
+CUBES = {"tank", "cubes:brick", "cubes:wood", "cubes:stone", "cubes:gold", "cubes:steel"}
 PROMISES = {
     "spinner": {"spinner"}, "spin": {"spinner"}, "coin": {"coins"}, "coins": {"coins"}, "dice": {"dice"}, "die": {"dice"},
     "sweet": {"bag", "share"}, "sweets": {"bag", "share"}, "bag": {"bag", "share"}, "ladder": {"ladder"},
     "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
     "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline"}, "triangle": {"triangle", "ladder"},
-    "squares": {"grid", "chocolate"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
+    "squares": {"grid", "chocolate"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag", "cubes:brick", "cubes:stone"},
     "window": {"outline:window"}, "lights": {"outline:window"}, "fence": {"outline:garden"}, "garden": {"outline:garden"}, "pitch": {"outline:pitch"},
     "pizza": {"pizza"}, "slice": {"pizza"}, "slices": {"pizza"}, "clock": {"clock"}, "chocolate": {"chocolate"},
+    "feathers": {"scales"}, "steel": {"scales"}, "water": {"tank"}, "brick": {"tank", "cubes:brick"}, "wood": {"tank", "cubes:wood"},
+    "stone": {"cubes:stone"}, "gold": {"cubes:gold"}, "cube": CUBES, "cubes": CUBES,
     "bank": {"notes"}, "note": {"notes"}, "notes": {"notes"},
 }
 ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", "taxi", "share", "savings",
-                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth"}
-REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate", "notes"}
+                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth", "scales", "tank"}
+REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate", "notes", "scales", "tank"}
 
 
 def picture(e):
     """The picture an element draws, or None. Each `icon` object is its own picture ("icon:ticket")."""
     if e["type"] == "icon": return f"icon:{e.get('name', '')}"
     if e["type"] == "outline": return f"outline:{e.get('kind', 'window')}"          # window, garden and pitch are different objects
+    if e["type"] == "cubes": return f"cubes:{e.get('material', 'brick')}"            # a brick, a stone and a gold bar are different objects
     return e["type"] if e["type"] in ILLUSTRATIONS else None
 
 
