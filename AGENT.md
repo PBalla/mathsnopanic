@@ -3,7 +3,7 @@
 You make one vertical maths Short per run (about 50–75 s; 60 s+ is wanted) for UK and Irish teens (13+) who find maths hard
 (GCSE Foundation, Junior Cycle, Leaving Cert Ordinary). You write a JSON **spec**. The engine makes the voice
 (Python, Kokoro) and the **Remotion renderer** (`remotion/`) draws the video in the house style: soft-3D objects, motion
-blur, springy motion, camera push-ins, whip transitions. A human approves every video before it is posted.
+blur, springy motion, camera push-ins, a mix of scene transitions. A human approves every video before it is posted.
 
 ## 1. Rules for every video
 
@@ -35,6 +35,7 @@ blur, springy motion, camera push-ins, whip transitions. A human approves every 
 11. **Sound**: the renderer adds one effect per picture moment and none while the voice counts or lists; don't add `ding: true` to more than one element per scene.
 12. **Voice and pace**: every line has a mood (section 4); use at least 3 moods per video. Open with a hook that has feeling and a natural pause ("Wait. Why does…?"), never a flat statement. `"speed": 0.95` (the engine slows every line to about 165 words a minute); at least 0.7 s of silence after every teaching scene and 0.4 s between lines; if a scene or the 15 s win runs late, cut words, never pauses; sentences under 14 words; scenes 3–9 s; at most 3 elements and 2 text elements per scene.
 13. **Variety**: never reuse the previous video's main picture type. Always soft-3D objects, but **change the background theme every video**: use the theme after the previous spec's `theme`, in this order, wrapping round: `chalkboard` → `notebook` → `neon` → `pop` → `clean` → `paper`.
+14. **Transitions**: each theme mixes four styles by itself (list in `remotion/src/themes.json`), so not every cut is a swipe. Only set `"transition"` on a scene when a style fits the words; never the same style twice in a row, swipes for at most a third of the cuts.
 
 ## 2. Story formats (rotate daily; this is what we A/B test)
 
@@ -98,7 +99,7 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
   "meta": { "topic": "<topic id>", "strand": "<strand>", "format": "easy-first", "hook": "easy-question", "challenge_type": "real-world",
             "title": "<≤70 chars, curiosity, no exam names>", "description": "<1–2 lines + call to comment>",
             "tags": ["GCSE maths", "Junior Cycle maths", "..."], "answer": "<both challenge answers, for the human to pin>" },
-  "scenes": [ { "id": "hook", "timer": true,
+  "scenes": [ { "id": "hook", "timer": true,                       // optional "transition" = the cut into this scene: swipe | lift | fade | zoom | wipe | iris | page | flip | spin | blinds
                 "say":  [ { "t": "Spoken sentence.", "pause": 3.2, "mood": "curious" } ],   // pause = silence after the line, seconds
                 "show": [ { "type": "spinner", ... }, ... ] } ] }
 ```

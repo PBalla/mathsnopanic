@@ -109,6 +109,9 @@ def main():
     nt = next((i for i, s in enumerate(scenes) if str(s.get("id", "")).startswith("chall")), max(1, len(scenes) - 2))
     rushed = [scenes[i].get("id", i) for i in range(nt) if tl["scenes"][i]["end"] - max(l["end"] for l in tl["lines"] if l["scene"] == i) < 0.68]
     M["breathing_pauses"] = item(rushed, not rushed, ">= 0.7 s of silence after every teaching scene")
+    cuts = [sc.get("transition") or rt["transitions"][i % len(rt["transitions"])] for i, sc in enumerate(scenes[1:])]
+    swipes = sum(c == "swipe" for c in cuts); twice = [a for a, b in zip(cuts, cuts[1:]) if a == b]
+    M["transitions"] = item(cuts, len(set(cuts)) >= 3 and swipes <= len(cuts) / 3 and not twice, ">= 3 styles, at most a third swipes, never the same twice in a row")
     M["scene_count"] = item(len(scenes), len(scenes) <= 10, "<= 10 scenes")
     first_q = next((l["end"] for l in tl["lines"] if "?" in l["text"]), None)
     M["first_question_at_s"] = item(round(first_q, 1) if first_q else None, bool(first_q) and first_q <= 5, "question asked within 5 s")

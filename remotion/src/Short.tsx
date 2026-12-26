@@ -2,9 +2,10 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, continueRender, delayRender, staticFile, Easing} from 'remotion';
 import {setTheme, Background, Captions, Progress, Timer, Sfx, useT, springAt, clamp, W, FONT} from './kit';
+import {styleFor, sceneStyle, loud} from './transitions';
 import {REGISTRY, heightOf, sfxFor, El} from './elements';
 
-export type Scene = {id: string; start: number; end: number; timer: [number, number] | null; timer_label: string; show: El[]};
+export type Scene = {id: string; start: number; end: number; timer: [number, number] | null; timer_label: string; transition?: string; show: El[]};
 export type ShortProps = {id: string; total: number; theme?: string; meta: any; scenes: Scene[]; lines: any[]};
 
 const AREA_TOP = 190, AREA_BOT = 1440, AREA_BOT_TIMER = 1165, TIMER_Y = 1300, GAP = 40;
@@ -45,19 +46,16 @@ const ElementView: React.FC<{e: El; cy: number; s: number; h: number}> = ({e, cy
   );
 };
 
-const SceneView: React.FC<{sc: Scene; first?: boolean}> = ({sc, first}) => {
+const SceneView: React.FC<{sc: Scene; into?: string; out?: string}> = ({sc, into, out}) => {
   const {t} = useT();
   const pos = layout(sc);
-  // camera: gentle push-in across the scene; whip in from the right, out to the left
+  // camera: gentle push-in across the scene; the cut itself comes from the theme's transition styles
   const push = 1 + 0.035 * clamp((t - sc.start) / Math.max(1, sc.end - sc.start));
-  let x = 0, b = 0;
-  if (!first && t < sc.start + 0.3) { const k = Easing.out(Easing.cubic)(clamp((t - sc.start) / 0.3)); x = (1 - k) * 1080; b = (1 - k) * 26; }
-  if (t > sc.end - 0.22) { const k = Easing.in(Easing.cubic)(clamp((t - (sc.end - 0.22)) / 0.22)); x = -k * 1080; b = k * 26; }
   return (
-    <AbsoluteFill style={{transform: `translateX(${x}px) scale(${push})`, transformOrigin: '50% 45%', filter: b > 0.5 ? `blur(${b}px)` : undefined}}>
+    <AbsoluteFill style={sceneStyle(t, sc.start, sc.end, into, out)}><AbsoluteFill style={{transform: `scale(${push})`, transformOrigin: '50% 45%'}}>
       {sc.show.map((e, i) => { const p = pos.get(e)!; return <ElementView key={i} e={e} cy={p.cy} s={p.s} h={p.h} />; })}
       {sc.timer && <Timer a={sc.timer[0]} b={sc.timer[1]} y={TIMER_Y} label={sc.timer_label} />}
-    </AbsoluteFill>
+    </AbsoluteFill></AbsoluteFill>
   );
 };
 
@@ -74,7 +72,7 @@ export const Short: React.FC<ShortProps> = (p) => {
   const sfx = React.useMemo(() => {
     const ev: {at: number; src: string; vol: number}[] = [];
     p.scenes.forEach((sc, si) => {
-      if (si > 0) ev.push({at: sc.start - 0.15, src: 'whoosh', vol: 0.22});
+      if (si > 0 && loud(styleFor(p.theme, si, sc.transition))) ev.push({at: sc.start - 0.15, src: 'whoosh', vol: 0.22});
       sc.show.forEach((e) => ev.push(...sfxFor(e)));
       if (sc.timer) for (let i = 0; i < Math.floor(sc.timer[1] - sc.timer[0]); i++) ev.push({at: sc.timer[0] + 0.1 + i, src: 'tick', vol: 0.45});
     });
@@ -91,7 +89,8 @@ export const Short: React.FC<ShortProps> = (p) => {
   return (
     <AbsoluteFill style={{fontFamily: FONT}}>
       <Background />
-      {p.scenes.map((sc, i) => (t >= sc.start - 0.02 && t < sc.end + 0.02) && <SceneView key={i} sc={sc} first={i === 0} />)}
+      {p.scenes.map((sc, i) => (t >= sc.start - 0.02 && t < sc.end + 0.02) && <SceneView key={i} sc={sc} into={i ? styleFor(p.theme, i, sc.transition) : undefined}
+        out={i < p.scenes.length - 1 ? styleFor(p.theme, i + 1, p.scenes[i + 1].transition) : undefined} />)}
       <Progress total={p.total} />
       <Captions lines={p.lines} />
       <Audio src={staticFile(`run/${p.id}/voice.wav`)} />

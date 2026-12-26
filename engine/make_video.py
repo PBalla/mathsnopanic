@@ -910,7 +910,7 @@ def export_props(spec, tl, out, spec_path, report):
             d["at"] = e["_at"]; d["until"] = e["_until"]; d["A"] = e["_t"]
             els.append(d)
         scenes.append({"id": sc.get("id", str(si)), "start": tl["scenes"][si]["start"], "end": tl["scenes"][si]["end"],
-                       "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "show": els})
+                       "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "transition": sc.get("transition"), "show": els})
     lines = [dict(l, words=[{"t0": round(a, 3), "t1": round(b, 3), "w": w} for a, b, w in line_words(l)]) for l in tl["lines"]]
     props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "theme": spec.get("theme", "paper"), "meta": spec.get("meta", {}), "scenes": scenes, "lines": lines}
     json.dump(props, open(f"{out}/props.json", "w"), indent=1, ensure_ascii=False)
