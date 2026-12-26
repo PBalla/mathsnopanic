@@ -101,11 +101,19 @@ def main():
     M["longest_scene_s"] = item(round(max(lens), 1), max(lens) <= 10, "<= 10 s", warn=max(lens) <= 12,
                                 note=scenes[lens.index(max(lens))].get("id", ""))
     wpm = words / max(1e-6, talk) * 60
-    M["speech_wpm"] = item(round(wpm), 130 <= wpm <= 210, "130-210 words/min while talking (gaps excluded)", warn=True)
+    M["speech_wpm"] = item(round(wpm), 120 <= wpm <= 170, "120-170 words/min while talking (gaps excluded)")
+    pace = [(len(l["text"].split()) / max(1e-6, l["end"] - l["start"]) * 60, l["text"]) for l in tl["lines"]]; fast = max(pace)
+    M["fastest_line_wpm"] = item(round(fast[0]), fast[0] <= 195, "<= 195 words/min on every line (very short lines measure high)", note=fast[1])
+    M["words_total"] = item(words, words <= 150, "<= 150 spoken words: if it runs long, cut words, never pauses")
+    # the teaching part = everything before the end challenges
+    nt = next((i for i, s in enumerate(scenes) if str(s.get("id", "")).startswith("chall")), max(1, len(scenes) - 2))
+    rushed = [scenes[i].get("id", i) for i in range(nt) if tl["scenes"][i]["end"] - max(l["end"] for l in tl["lines"] if l["scene"] == i) < 0.68]
+    M["breathing_pauses"] = item(rushed, not rushed, ">= 0.7 s of silence after every teaching scene")
+    M["scene_count"] = item(len(scenes), len(scenes) <= 10, "<= 10 scenes")
     first_q = next((l["end"] for l in tl["lines"] if "?" in l["text"]), None)
     M["first_question_at_s"] = item(round(first_q, 1) if first_q else None, bool(first_q) and first_q <= 5, "question asked within 5 s")
     first = tl["lines"][0]; fw = len(first["text"].split()) / max(1e-6, first["end"] - first["start"]) * 60
-    M["first_line_wpm"] = item(round(fw), fw <= 180, "<= 180 words/min on the opening line")
+    M["first_line_wpm"] = item(round(fw), fw <= 175, "<= 175 words/min on the opening line")
     M["voice_moods"] = item(sorted({l.get("mood", "") for l in tl["lines"]}), len({l.get("mood") for l in tl["lines"]}) >= 3, ">= 3 different voice moods")
     # thinking time = a timer, or a `choice` with a countdown ring (`think_at`) and >= 3 s of silence (the pick-one format, AGENT.md rule 3)
     timers = [s for s in scenes if s.get("timer") or (any(e["type"] == "choice" and "think_at" in e for e in s.get("show", [])) and s["say"][-1].get("pause", 0) >= 3)]
@@ -166,7 +174,9 @@ def main():
                 if not (si and draws(w, pics_per_scene[si - 1])): broken.append(f"{sc.get('id', si)}: says '{w}' but shows {sorted(have) or 'nothing'}")
     M["says_but_not_shown"] = item(broken, not broken, "every object named in the script is drawn on screen")
     kinds = set().union(*pics_per_scene)
-    M["illustration_kinds"] = item(sorted(kinds), len(kinds) >= 3, ">= 3 different picture types", warn=len(kinds) >= 2)
+    M["illustration_kinds"] = item(sorted(kinds), len(kinds) >= 2, ">= 2 different picture types")
+    taught = set().union(*pics_per_scene[:nt])
+    M["teaching_pictures"] = item(sorted(taught), len(taught) <= 3, "<= 3 picture types before the challenges: one main object, plus the everyday example")
     real = {k for k in kinds if k in REAL_WORLD or k.startswith(("icon:", "outline:"))}
     M["real_world_pictures"] = item(sorted(real), bool(real), ">= 1 real-world object drawn")
     prev = sorted(p for p in os.listdir(os.path.join(ROOT, "specs")) if p.endswith(".json") and p < os.path.basename(spec_path))

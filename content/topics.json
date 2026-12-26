@@ -172,24 +172,6 @@
   "status": "published"
  },
  {
-  "id": "density",
-  "strand": "science",
-  "win": "Same-size box of feathers or of steel: which is heavier?",
-  "step": "Density of 10 g in 5 cm³?",
-  "rule": "Density is mass divided by volume.",
-  "visual": "equation",
-  "status": "todo"
- },
- {
-  "id": "ohms-law",
-  "strand": "science",
-  "win": "More push, more flow?",
-  "step": "V = I × R: current with 6 V and 3 Ω?",
-  "rule": "Current is voltage divided by resistance.",
-  "visual": "equation",
-  "status": "todo"
- },
- {
   "id": "dice-odd",
   "strand": "probability",
   "win": "Dice: chance of a 6?",

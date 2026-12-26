@@ -109,7 +109,7 @@ def make_bg():
 MOODS = {"warm": dict(range=1.25, lift=0.0, pace=1.0, db=0.0), "curious": dict(range=1.45, lift=0.8, pace=0.95, db=0.0),
          "excited": dict(range=1.5, lift=1.8, pace=1.0, db=1.5), "calm": dict(range=1.1, lift=-0.7, pace=0.92, db=-1.0)}
 LEAD_IN = 0.35                    # seconds of picture before the first word
-MAX_WPM, MAX_WPM_FIRST = 200, 175  # a line that comes out faster is spoken again, slower
+MAX_WPM = 165  # every line, not only the opening one: a line that comes out faster is spoken again, slower
 
 def mood_of(ln):
     m = ln.get("mood") or ("excited" if "!" in ln["t"] else "curious" if ln["t"].rstrip().endswith("?") else "warm")
@@ -144,7 +144,7 @@ def synth(spec, out):
     for si, sc in enumerate(spec["scenes"]):
         st = t if si else 0.0
         for li, ln in enumerate(sc["say"]):
-            mood = mood_of(ln); m = MOODS[mood]; hook = si == 0 and li == 0; cap, low = (MAX_WPM_FIRST, 0.74) if hook else (MAX_WPM, 0.82)   # below `low` it starts to drag
+            mood = mood_of(ln); m = MOODS[mood]; cap, low = MAX_WPM, 0.70   # below `low` it starts to drag
             sp = ln.get("speed", speed) * m["pace"]; a = say(ln["t"], sp); nw = len(ln["t"].split())
             for _ in range(3):
                 wpm = nw / (len(a) / SR) * 60
@@ -154,7 +154,7 @@ def synth(spec, out):
             d = len(a) / SR
             lines.append({"scene": si, "idx": li, "text": ln["t"], "start": t, "end": t + d, "mood": mood, "speed": round(sp, 2), "wpm": round(nw / d * 60)})
             chunks.append(a); t += d
-            gap = ln.get("pause", 0.4 if li < len(sc["say"]) - 1 else 0.65)
+            gap = ln.get("pause", 0.5 if li < len(sc["say"]) - 1 else 0.9)
             chunks.append(np.zeros(int(gap * SR), np.float32)); t += gap
         # frame-align scene boundaries so video and audio never drift
         t_al = round(t * FPS) / FPS
