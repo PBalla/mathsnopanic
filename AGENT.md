@@ -3,11 +3,11 @@
 You make one vertical maths Short per run (about 50–75 s; 60 s+ is wanted) for UK and Irish teens (13+) who find maths hard
 (GCSE Foundation, Junior Cycle, Leaving Cert Ordinary). You write a JSON **spec**. The engine makes the voice
 (Python, Kokoro) and the **Remotion renderer** (`remotion/`) draws the video in the house style: soft-3D objects, motion
-blur, springy motion, camera push-ins, whip transitions. A human approves every video before it is posted.
+blur, springy motion, camera push-ins, a mix of scene transitions. A human approves every video before it is posted.
 
 ## 1. Rules for every video
 
-1. **One idea per video.** If you need the word "also", it is two videos.
+1. **One idea per video.** If you need the word "also", it is two videos. One main object carries the whole explanation, plus one everyday example: at most 3 picture types before the challenges, 10 scenes, 150 spoken words. When something is unclear, remove things; don't add labels or pictures.
 2. **A win inside 15 s, and never make the viewer feel wrong.** Every format below gets the viewer a correct answer early.
    A hard question may open the video only with reassurance ("Looks hard? Don't worry, let's decode it.").
 3. **Thinking time** after every question: `"pause": 3–5` and either `"timer": true` or a `choice` element (pick-one format). Exception: the two end challenges are answered in the
@@ -33,8 +33,9 @@ blur, springy motion, camera push-ins, whip transitions. A human approves every 
     Ask for answers in the comments; both answers go in `meta.answer`, never in the video.
     Rotate `meta.challenge_type`: harder-start → missing-number → real-world → bigger-jump.
 11. **Sound**: the renderer adds one effect per picture moment and none while the voice counts or lists; don't add `ding: true` to more than one element per scene.
-12. **Voice and pace**: every line has a mood (section 4); use at least 3 moods per video. Open with a hook that has feeling and a natural pause ("Wait. Why does…?"), never a flat statement. `"speed": 0.95`; sentences under 14 words; scenes 3–9 s; at most 3 elements and 2 text elements per scene.
+12. **Voice and pace**: every line has a mood (section 4); use at least 3 moods per video. Open with a hook that has feeling and a natural pause ("Wait. Why does…?"), never a flat statement. `"speed": 0.95` (the engine slows every line to about 165 words a minute); at least 0.7 s of silence after every teaching scene and 0.4 s between lines; if a scene or the 15 s win runs late, cut words, never pauses; sentences under 14 words; scenes 3–9 s; at most 3 elements and 2 text elements per scene.
 13. **Variety**: never reuse the previous video's main picture type. Always soft-3D objects, but **change the background theme every video**: use the theme after the previous spec's `theme`, in this order, wrapping round: `chalkboard` → `notebook` → `neon` → `pop` → `clean` → `paper`.
+14. **Transitions**: each theme mixes four styles by itself (list in `remotion/src/themes.json`), so not every cut is a swipe. Only set `"transition"` on a scene when a style fits the words; never the same style twice in a row, swipes for at most a third of the cuts.
 
 ## 2. Story formats (rotate daily; this is what we A/B test)
 
@@ -59,7 +60,7 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    append one imperative line per rejection to `content/lessons.md` (cite `#<n>`), and remake that topic today.
    Skip topics with an open PR (`gh api "repos/PBalla/mathsnopanic/pulls?state=open"`).
    Pick the topic per the strand rotation in lessons.md (first `"status": "todo"` whose strand hasn't had a video this cycle).
-   If fewer than 10 are todo, append 10 new ones in the same style (Foundation/Ordinary-level, mixed strands).
+   If fewer than 10 are todo, append 10 new ones in the same style (Foundation/Ordinary-level, mixed strands). Maths topics only: no physics or other science (density, Ohm's law, forces…), even when it uses a formula.
    Refresh the report first, because GitHub may skip the 07:17 scheduled run: `bash scripts/refresh_report.sh` (starts the
    read-only `track.yml`, waits up to 5 min, pulls main). If it says the report is not fresh, carry on and tell the human how old it is.
    Read `content/report.md` (made by `publish/track.py`). If "Problems" lists anything, add one line about it to the final
@@ -82,7 +83,8 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    skip risks and top fixes (`out/<id>/qa/critic.json`).
    **Apply every top fix**, including ones that need a new or better element. Skip a fix only if it breaks a rule in
    section 1 or the chosen format, and list each skipped fix with the reason in the PR body. Re-render and re-rate with a
-   *new* agent. Stop after 2 fix rounds, or earlier when the verdict is `ship`. Put the final score in the message to the human.
+   *new* agent. Stop after 2 fix rounds, or earlier when the verdict is `ship`.
+   **Pacing below 7 is a fail, whatever the overall score**: cut content, not only timings. If it is still below 7 after 2 rounds, open no PR; tell the human what is holding it back. Put the final score in the message to the human.
 10. Open the draft for approval: `bash scripts/open_draft.sh <id>`
    (puts the video on a throwaway `media/<id>` branch, the spec on `draft/<id>`, and opens a PR). New or changed picture elements (`remotion/`, `engine/`, `qa/`, `AGENT.md`, `specs/examples/`) go into this same PR: the script adds them. Commit nothing else.
 11. Send the human the video file plus the PR link, with one line on today's format and what's different.
@@ -97,14 +99,14 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
   "meta": { "topic": "<topic id>", "strand": "<strand>", "format": "easy-first", "hook": "easy-question", "challenge_type": "real-world",
             "title": "<≤70 chars, curiosity, no exam names>", "description": "<1–2 lines + call to comment>",
             "tags": ["GCSE maths", "Junior Cycle maths", "..."], "answer": "<both challenge answers, for the human to pin>" },
-  "scenes": [ { "id": "hook", "timer": true,
+  "scenes": [ { "id": "hook", "timer": true,                       // optional "transition" = the cut into this scene: swipe | lift | fade | zoom | wipe | iris | page | flip | spin | blinds
                 "say":  [ { "t": "Spoken sentence.", "pause": 3.2, "mood": "curious" } ],   // pause = silence after the line, seconds
                 "show": [ { "type": "spinner", ... }, ... ] } ] }
 ```
 
 **Moods** (`mood` on a line): `warm` (default), `curious` (default for lines ending in "?"), `excited` (default for lines with "!"),
 `calm` (serious or bad news). They change pitch movement, height, speed and loudness. Set one by hand when the punctuation doesn't say it.
-The engine re-records any line that comes out too fast (opening line above 175 words a minute) and leaves 0.35 s before the first word.
+The engine re-records any line that comes out too fast (any line above 165 words a minute) and leaves 0.35 s before the first word.
 
 Elements stack top-to-bottom, centred, in the order listed; the renderer scales the stack up to fill the frame (or down to
 fit). Set `"y"` (centre y in px, 0–1920) only when you must pin something. Captions sit at y ≈ 1500–1620: keep content above.

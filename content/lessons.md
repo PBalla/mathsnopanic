@@ -1,4 +1,5 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Mix the scene transitions and match them to the theme; never make every cut a swipe (Prav, 2026-12-26, #34).
 - #33 (density) was rejected: don't remake it, and never pick a physics topic (density, Ohm's law, forces…). Topics must be maths first (Prav, 2026-12-26, #33).
 - Speak slowly on every line, not only the opening one, and leave a clear pause after each new idea; if a scene runs long, cut words, never pauses (Prav, 2026-12-26, #33).
 - One idea and one main object per video; when a video feels unclear, remove things instead of adding labels or pictures (Prav, 2026-12-26, #33).

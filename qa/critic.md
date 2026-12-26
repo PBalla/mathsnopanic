@@ -19,7 +19,7 @@ Open every image. Do not score from the metrics alone.
 2. **Pictures match the words**: when the voice names a thing (a spinner, a bag of sweets, a ladder) is *that thing* drawn, and does it act out what is said (spins, gets picked, gets counted)? Generic bars/boxes/text standing in for a named object score ≤ 4.
 3. **Visual variety and motion**: does the screen change every 2–3 s? Different kinds of pictures, or the same card/list/text over and over? Long stretches of text-only or near-empty screen?
 4. **Clarity and legibility (UI)**: readable at phone size, good contrast, nothing overlapping or hidden behind captions, one focal point per frame, colours mean something consistent.
-5. **Pacing**: thinking pauses feel purposeful (timer visible), no dead air, no rushing; length feels earned (60 s+ is fine if it holds attention).
+5. **Pacing**: calm enough for a struggling teen to follow the first time, one idea before the next (too many facts, numbers or objects scores ≤ 5); thinking pauses feel purposeful (timer visible), no dead air, no rushing; length feels earned (60 s+ is fine if it holds attention).
 6. **Payoff and participation**: satisfying "I got it" moments (dings, highlights, reveals), the challenge is clear and doable from the screen, and the ending makes you want to comment.
 7. **Retention overall**: your honest estimate of how much of this a struggling teen watches.
 
@@ -43,5 +43,5 @@ Return **only** this JSON (also write it to `out/<id>/qa/critic.json` if you can
  "top_fixes": [""],
  "verdict": "ship | fix-then-ship | remake"}
 ```
-`overall` = mean of the 7 scores, one decimal. Verdict: `ship` if overall ≥ 7 and no score < 5; `remake` if overall < 5;
+`overall` = mean of the 7 scores, one decimal. Verdict: `ship` if overall ≥ 7, pacing ≥ 7 and no score < 5; `remake` if overall < 5;
 otherwise `fix-then-ship`.
