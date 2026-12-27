@@ -836,5 +836,43 @@
   "service": "youtube",
   "updated_at": "2026-12-26T19:46:10.758Z",
   "video": "2026-12-25-compound-interest"
+ },
+ "6b30e8c33e18cd5004a08367": {
+  "metrics": {
+   "averageTimeWatched": 0,
+   "comments": 0,
+   "engagementRate": 0,
+   "reach": 0,
+   "reactions": 0,
+   "shares": 0,
+   "totalTimeWatched": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-27T10:32:11.828Z",
+  "service": "tiktok",
+  "updated_at": "2026-12-27T10:30:27.961Z",
+  "video": "2026-12-27-rounding"
+ },
+ "6b30e8ce3e18cd5004a08655": {
+  "metrics": {
+   "comments": 0,
+   "engagementRate": 0,
+   "reactions": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-27T10:30:41.476Z",
+  "service": "youtube",
+  "updated_at": "2026-12-27T10:32:10.032Z",
+  "video": "2026-12-27-rounding"
+ },
+ "6b30e8d17b4f623d925fad33": {
+  "metrics": {},
+  "repost": false,
+  "sent_at": "2026-12-27T10:32:31.508Z",
+  "service": "instagram",
+  "updated_at": "2026-12-27T10:30:41.944Z",
+  "video": "2026-12-27-rounding"
  }
 }
