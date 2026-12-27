@@ -187,7 +187,7 @@
   "step": "Round 3.45 to one decimal place.",
   "rule": "Look one digit right: 5 or more rounds up.",
   "visual": "numberline",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "squares-and-roots",

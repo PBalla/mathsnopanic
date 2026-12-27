@@ -316,6 +316,8 @@ def height(e):
     if t == "notes": return 720
     if t == "growth": return 780 if e.get("icon") else 640
     if t == "graph": return 640
+    if t == "hill": return 690                     # hill, crowd: Remotion only
+    if t == "crowd": return 560
     if t == "taxi": return 420
     if t == "share": return 520
     if t == "savings": return 520
@@ -730,10 +732,10 @@ def prepare(spec, tl):
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
             for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "reveal_at", "flash_at",
-                        "eat_at", "merge_at", "earn_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at"):
+                        "eat_at", "merge_at", "earn_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at", "enter_at", "settle_at", "leave_at", "keep_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
-            for key in ("labels_at", "count_at"):
+            for key in ("labels_at", "count_at", "balls_at", "rolls_at", "zones_at", "signs_at"):
                 if key in e: A[key] = [resolve(r, si, tl) for r in e[key]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
             e["_t"] = A
