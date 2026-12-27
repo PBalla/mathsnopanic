@@ -640,5 +640,50 @@
   "renderer": "pil",
   "theme": "chalkboard",
   "youtube_at": "2026-12-25T15:34:46.000Z"
+ },
+ {
+  "id": "2026-12-27-rounding",
+  "title": "Round 3.47 to 1 decimal place? Let the ball decide ⚽",
+  "date": "2026-12-27",
+  "visuals": [
+   "choice",
+   "crowd",
+   "equation",
+   "hill",
+   "pizza"
+  ],
+  "answer": "1: B, 7 (the next digit is 5, and 5 or more rounds up). 2: B, 3 buses (2 buses take 20 kids, so the last 4 need a third bus)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b30e8c33e18cd5004a08367"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b30e8ce3e18cd5004a08655"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b30e8d17b4f623d925fad33"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "hard-first",
+  "hook": "hard-question",
+  "challenge_type": "bigger-jump",
+  "strand": "number",
+  "topic": "rounding",
+  "duration": 68.61,
+  "renderer": "pil",
+  "theme": "notebook",
+  "youtube_at": "2026-12-27T10:30:38.000Z"
  }
 ]
