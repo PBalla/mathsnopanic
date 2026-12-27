@@ -1,6 +1,6 @@
 # Shorts report
 
-Updated 2026-12-26 14:16 UTC by `publish/track.py`. Do not edit.
+Updated 2026-12-27 09:38 UTC by `publish/track.py`. Do not edit.
 
 ## Problems (last 4 days)
 None.
@@ -14,37 +14,37 @@ None.
 | format | youtube | instagram | tiktok |
 |---|---|---|---|
 | hard-first | 792 (n=1) | 113 (n=1) | 0 (n=1) |
-| real-world-first | - | 174 (n=1) | 0 (n=1) |
-| all videos | 978 | 147 | 0 |
+| real-world-first | 158 (n=1) | 174 (n=1) | 0 (n=1) |
+| all videos | 885 | 147 | 0 |
 
 Under about 5 videos per format, a difference is probably chance.
 
 ## Tuesday re-post ideas
 - `2026-12-18-simple-interest`: never reached YouTube
 - `2026-12-20-log-intro`: never reached YouTube
-- `2026-12-14-mean-average`: 52% of the usual views
-- `2026-12-19-speed-distance-time`: 56% of the usual views
-- `2026-12-15-sohcahtoa-sin`: 58% of the usual views
+- `2026-12-14-mean-average`: 53% of the usual views
+- `2026-12-19-speed-distance-time`: 57% of the usual views
+- `2026-12-15-sohcahtoa-sin`: 59% of the usual views
 
 ## Every post (views / reactions / comments; ↻ = re-post by hand, ? = not reported)
 
 | video | youtube | instagram | tiktok |
 |---|---|---|---|
-| 2026-12-25-compound-interest | 0 / 0 / 0 | 14 / 0 / 0 | 0 / 0 / 0 |
-| 2026-12-24-simplify-fractions | 918 / 8 / 0 | 1383 / 19 / 0 | 0 / 0 / 0 |
-| 2026-12-23-perimeter | 155 / 1 / 0 | 174 / 0 / 0 | 0 / 0 / 0 |
+| 2026-12-25-compound-interest | 29 / 1 / 0 | 44 / 0 / 0 | 0 / 0 / 0 |
+| 2026-12-24-simplify-fractions | 1036 / 9 / 0 | 1384 / 19 / 0 | 0 / 0 / 0 |
+| 2026-12-23-perimeter | 158 / 1 / 0 | 174 / 0 / 0 | 0 / 0 / 0 |
 | 2026-12-22-solve-2x | 792 / 1 / 2 | 113 / 2 / 0 | 0 / 0 / 0 |
-| 2026-12-21-spinner-quarters | 1008 / 8 / 11 | 1343 / 30 / 0 | 2 / 0 / 0 |
+| 2026-12-21-spinner-quarters | 1009 / 8 / 11 | 1343 / 30 / 0 | 2 / 0 / 0 |
 | 2026-12-20-log-intro | - | 497 / 11 / 0 | 1 / 0 / 0 |
-| 2026-12-19-speed-distance-time | 153 / 3 / 1 | 141 / 2 / 0 | 1 / 0 / 0 |
+| 2026-12-19-speed-distance-time | 157 / 3 / 1 | 141 / 2 / 0 | 1 / 0 / 0 |
 | 2026-12-18-simple-interest | - | 40 / 0 / 0 | 1 / 0 / 0 |
 | 2026-12-17-ratio-sharing | 407 / 5 / 0 | 117 / 1 / 0 | 0 / 0 / 0 |
 | 2026-12-16-straight-line-graph | ↻ 813 / 6 / 1 | 153 / 2 / 0 | 0 / 0 / 0 |
-| 2026-12-15-sohcahtoa-sin | 281 / 5 / 1 | 128 / 0 / 0 | 0 / 0 / 0 |
+| 2026-12-15-sohcahtoa-sin | 282 / 5 / 1 | 128 / 0 / 0 | 0 / 0 / 0 |
 | 2026-12-14-mean-average | 260 / 3 / 0 | 114 / 4 / 0 | 0 / 0 / 0 |
 | 2026-12-13-area-rectangle | 978 / 8 / 1 | 138 / 4 / 0 | 0 / 0 / 0 |
 | 2026-12-12-solve-x-plus | 1233 / 14 / 2 | 138 / 2 / 0 | 0 / 0 / 0 |
 | 2026-12-11-half-of-a-half | 1813 / 18 / 6 | 2359 / 16 / 2 | 0 / 0 / 0 |
-| 2026-12-10-negative-numbers | 1508 / 14 / 4 | 1398 / 10 / 0 | 0 / 0 / 0 |
+| 2026-12-10-negative-numbers | 1509 / 14 / 4 | 1398 / 10 / 0 | 0 / 0 / 0 |
 | 2026-12-09-ten-percent | 1381 / 11 / 3 | 1354 / 13 / 1 | 0 / 0 / 0 |
-| 2026-12-08-two-coins | ↻ 294 / 3 / 2 | 162 / 2 / 0 | - |
+| 2026-12-08-two-coins | ↻ 295 / 3 / 2 | 162 / 2 / 0 | - |
