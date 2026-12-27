@@ -29,10 +29,11 @@ PROMISES = {
     "window": {"outline:window"}, "lights": {"outline:window"}, "fence": {"outline:garden"}, "garden": {"outline:garden"}, "pitch": {"outline:pitch"},
     "pizza": {"pizza"}, "slice": {"pizza"}, "slices": {"pizza"}, "clock": {"clock"}, "chocolate": {"chocolate"},
     "bank": {"notes"}, "note": {"notes"}, "notes": {"notes"},
+    "ball": {"hill"}, "hill": {"hill"}, "kids": {"crowd"}, "bus": {"crowd"}, "buses": {"crowd"},
 }
 ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", "taxi", "share", "savings",
-                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth"}
-REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate", "notes"}
+                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth", "hill", "crowd"}
+REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate", "notes", "hill", "crowd"}
 
 
 def picture(e):

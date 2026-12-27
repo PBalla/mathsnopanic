@@ -36,6 +36,8 @@ export const heightOf = (e: El): number => {
     case 'savings': return 580;
     case 'notes': return 720;
     case 'growth': return e.icon ? 780 : 640;
+    case 'hill': return 690;
+    case 'crowd': return 560;
     case 'numberline': return 270;
     case 'spinner': return (e.size || 560) + 110;
     case 'bag': return 820;
@@ -713,6 +715,59 @@ const IconEl: React.FC<P> = ({e}) => {
       <Icon key={i} name={e.name} size={size} style={{transform: `translateY(${e.anim === 'still' ? 0 : Math.sin(t * 3 + i) * 10}px) rotate(${e.anim === 'still' ? 0 : Math.sin(t * 2 + i) * 3}deg)`}} />)}</div>
     {e.label && <Txt size={52} c={col(e.color)}>{e.label}</Txt>}</div>;
 };
+// rounding: a football on a grassy hill between two numbers. Digits 0-10 run along the slope, 5 is the very top;
+// below 5 the ball rolls back to `from`, from 5 on it rolls to `to`
+const Hill: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const X = (d: number) => 120 + d * 84, Y = (d: number) => 505 - 145 * (1 - Math.cos((d * Math.PI) / 5)), R = 58, base = 690;
+  const balls: number[] = e.balls || [], on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, za = e.A.zones_at || [];
+  const path = Array.from({length: 121}).map((_, i) => { const d = -1.3 + (12.6 * i) / 120; return `${X(d)},${Y(d)}`; }).join(' L');
+  const look = ({grass: ['#7ed66f', '#2f8f4a', '#c5f2a0', 16], snow: ['#6fa8e8', '#2c5aa8', '#ffffff', 34], sunset: ['#b48cf0', '#6440b0', '#ffc36b', 18]} as Record<string, any[]>)[e.look || 'grass'];
+  const goal = balls.length ? (balls[balls.length - 1] >= 5 ? 1 : 0) : -1;
+  const sign = (d: number, txt: string, i: number) => { const sa = e.A.signs_at?.[i]; if (sa !== undefined && t < sa) return null; const pk = sa === undefined ? 1 : springAt(f, fps, sa, {damping: 9, stiffness: 190, mass: 0.6}); const lit = on && goal === i, q = String(txt).includes('?'), k = lit ? springAt(f, fps, e.A.highlight_at, {damping: 8, stiffness: 180, mass: 0.6}) : 0;
+    return <div key={d} style={{position: 'absolute', left: X(d) - 93, top: 584, width: 186, height: 102, borderRadius: 26, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${pk * (1 + 0.1 * k)})`,
+      background: lit ? `linear-gradient(160deg, ${PAL.lime[0]}, ${PAL.lime[1]})` : '#fffdf6', border: `7px solid ${lit ? '#fff' : '#b98246'}`, boxSizing: 'border-box', boxShadow: '0 12px 20px rgba(30,50,20,.3)'}}>
+      <Txt size={74} c={lit ? '#fff' : q ? PAL.pink[1] : OBJ_INK}>{txt}</Txt></div>; };
+  return <div style={{position: 'relative', width: W, height: 690}}>
+    {(e.look === 'snow' ? ['snowflake', 'snowflake'] : e.look === 'sunset' ? ['sparkles', 'sparkles', 'rainbow'] : ['sun']).map((nm, i) => <Icon key={'s' + i} name={nm} size={[130, 90, 210][i]} style={{position: 'absolute', left: [70, 270, 30][i] + Math.sin(t * 0.9 + i) * 14, top: [20, 120, 250][i] + Math.cos(t * 1.1 + i) * 10, opacity: 0.9}} />)}
+    <svg width={W} height={690} style={{position: 'absolute', left: 0, top: 0, filter: SHADOW}}>
+      <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={look[0]} /><stop offset="100%" stopColor={look[1]} /></linearGradient></defs>
+      <path d={`M${path} L${X(11.3)},${base - 40} Q${X(11.3)},${base} ${X(11.3) - 40},${base} L${X(-1.3) + 40},${base} Q${X(-1.3)},${base} ${X(-1.3)},${base - 40} Z`} fill="url(#hg)" />
+      <path d={`M${path}`} fill="none" stroke={look[2]} strokeWidth={look[3]} strokeLinecap="round" />
+      {e.digits !== false && Array.from({length: 9}).map((_, i) => { const d = i + 1, zi = d < 5 ? 0 : 1, z = za[zi] !== undefined && t >= za[zi], hit = e.mark_digit === d, k = z ? springAt(f, fps, za[zi] + (d < 5 ? 4 - d : d - 5) * 0.08) : 0;
+        return <g key={d} transform={`translate(${X(d)},${Y(d) + 58})`}>{(z || hit) && <circle r={35 * (hit ? 1 : k)} fill={hit ? PAL.pink[1] : zi ? PAL.orange[1] : PAL.cyan[1]} />}
+          <text y={18} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={52} fill="#fff">{d}</text></g>; })}
+    </svg>
+    {sign(0, e.from, 0)}{sign(10, e.to, 1)}
+    {e.A.highlight_at !== undefined && goal >= 0 && <Burst at={e.A.highlight_at} x={X(goal ? 9.6 : 0.4)} y={470} n={9} />}
+    {balls.map((d0, i) => { const ap = e.A.balls_at?.[i] ?? e.at, ra = e.A.rolls_at?.[i]; if (t < ap) return null;
+      const T = d0 >= 5 ? 10 : 0, dir = T ? 1 : -1, dur = 0.55 + 0.11 * Math.abs(T - d0), u = ra === undefined ? 0 : (t - ra) / dur;
+      const top = e.A.settle_at !== undefined ? 5 : d0, en = i === 0 && e.A.enter_at !== undefined ? clamp((t - e.A.enter_at) / 1.3) : 1;
+      const d = u <= 0 ? (en < 1 || (e.A.settle_at !== undefined && t < e.A.settle_at) ? -1 + (top + 1) * ease(en) + (en < 1 ? 0 : Math.sin(t * 5) * 0.3) : top + (d0 - top) * ease((t - (e.A.settle_at ?? 0)) / 0.8) + Math.sin(t * 5) * (e.A.enter_at !== undefined ? 0.22 : 0.06)) : u < 1 ? d0 + (T - d0) * Math.pow(u, d0 === 5 ? 2.4 : 1.8) : T + dir * 0.5 * Math.exp(-3 * (t - ra - dur)) * Math.sin(8 * (t - ra - dur));
+      const sl = (Y(d + 0.01) - Y(d - 0.01)) / (X(d + 0.01) - X(d - 0.01)), n = Math.hypot(1, sl), cx = X(d) + (sl / n) * (R + 6), cy = Y(d) - (1 / n) * (R + 6), k = springAt(f, fps, ap, {damping: 9, stiffness: 190, mass: 0.6});
+      const lab: string | undefined = e.labels?.[i], m = e.mark || 0, kp = e.A.keep_at !== undefined && t >= e.A.keep_at, lx = Math.max(150, Math.min(W - 150, cx));
+      return <React.Fragment key={i}>
+        <Img src={staticFile('icons/soccer_ball.png')} style={{position: 'absolute', left: cx - R, top: cy - R, width: 2 * R, height: 2 * R, transform: `scale(${k}) rotate(${((X(d) - X(d0)) / R) * 57.3}deg)`}} />
+        {lab && <div style={{position: 'absolute', left: lx - 140, top: cy - R - 128, width: 280, display: 'flex', justifyContent: 'center', transform: `scale(${k})`, transformOrigin: '50% 100%'}}>
+          <div style={{padding: '4px 30px 8px', borderRadius: 34, background: '#fff', boxShadow: '0 12px 22px rgba(30,40,60,.28)'}}><Txt size={86} c={OBJ_INK}>{kp ? <span style={{borderBottom: `9px solid ${OBJ_INK}`}}>{lab.slice(0, -m)}</span> : m ? lab.slice(0, -m) : lab}{m > 0 && <span style={{color: PAL.pink[1]}}>{lab.slice(-m)}</span>}</Txt></div></div>}
+      </React.Fragment>; })}
+  </div>;
+};
+// a crowd of `n` people plus one vehicle with its number of seats on it: "how many buses?"
+const Crowd: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const n: number = e.n || 24, cols: number = e.cols || 8, s = 100, k = e.A.drive_at === undefined ? 1 : ease((t - e.A.drive_at) / 1.1);
+  const la = e.A.leave_at, cap: number = e.board || 0, q = la === undefined ? 0 : t - la, go = Math.pow(clamp((q - 1) / 0.8), 2), back = ease((q - 1.8) / 1);   // `board` people hop on, the bus drives off, the next one pulls in
+  return <div style={{position: 'relative', width: W, height: 560}}>
+    <div style={{position: 'absolute', left: (W - cols * s) / 2, top: 0, width: cols * s, display: 'flex', flexWrap: 'wrap', justifyContent: 'center'}}>
+      {Array.from({length: n}).map((_, i) => <Icon key={i} name={e.icon || 'smiling_face_with_sunglasses'} size={s - 8} style={{margin: 4, ...(() => { const b = i < cap ? ease((q - 0.05 * i) / 0.45) : 0, c = i % cols, r = Math.floor(i / cols), bx = 325 - ((W - cols * s) / 2 + c * s + s / 2), by = 420 - (r * s + s / 2);
+        if (b >= 1) return {opacity: 0.28 * clamp((q - 0.05 * i - 0.6) / 0.4), filter: 'grayscale(1)'};      // already on a bus: a faded face keeps the full crowd countable
+        return {transform: `translate(${b * bx}px, ${b * by + Math.sin(t * 5 + i * 1.7) * 6}px) scale(${springAt(f, fps, e.at + 0.03 * i) * (1 - 0.5 * b)})`}; })()}} />)}</div>
+    <div style={{position: 'absolute', left: 60, right: 60, top: 520, height: 26, borderRadius: 13, background: 'linear-gradient(180deg,#8d93a8,#6d7389)'}} />
+    <Icon name={e.vehicle || 'bus'} size={270} style={{position: 'absolute', left: go < 1 ? W + 20 - k * (W - 190) - go * 520 : W + 20 - back * (W - 190), top: 290 + Math.sin(t * 18) * 3 * (1 - k)}} />
+    {e.seats && k > 0.9 && <Card style={{position: 'absolute', left: 520, top: 350, padding: '14px 44px', transform: `scale(${springAt(f, fps, (e.A.drive_at ?? e.at) + 0.7)})`}}><Txt size={76}>{e.seats}</Txt></Card>}
+  </div>;
+};
 // two big options instead of a timer: viewer picks one, then the right one lights up
 const Choice: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
@@ -746,7 +801,7 @@ const Cta: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -770,6 +825,7 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'chocolate') { if (e.A.open_at !== undefined) add(e.A.open_at, 'whoosh', 0.35); if (e.A.snap_at !== undefined) add(e.A.snap_at, 'thud', 0.45); }
   if (e.type === 'notes') { if (e.A.fill_at !== undefined) add(e.A.fill_at, 'whoosh', 0.35); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.75, 'ding', 0.5); }
   if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
-  if (e.type === 'taxi' && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
+  if (e.type === 'hill') (e.A.rolls_at || []).forEach((x: number) => add(x, 'whoosh', 0.35));
+  if ((e.type === 'taxi' || e.type === 'crowd') && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
   return out;
 };

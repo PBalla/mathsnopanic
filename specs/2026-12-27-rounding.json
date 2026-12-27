@@ -1,0 +1,382 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "notebook",
+ "meta": {
+  "topic": "rounding",
+  "strand": "number",
+  "format": "hard-first",
+  "hook": "hard-question",
+  "challenge_type": "bigger-jump",
+  "title": "Round 3.47 to 1 decimal place? Let the ball decide ⚽",
+  "description": "Rounding looks hard until you put a ball on a hill: under 5 it rolls back, 5 or more it rolls on. Two challenges at the end: comment both letters 👇",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "rounding",
+   "decimal places",
+   "decimals",
+   "maths revision"
+  ],
+  "answer": "1: B, 7 (the next digit is 5, and 5 or more rounds up). 2: B, 3 buses (2 buses take 20 kids, so the last 4 need a third bus)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Round 3.47, to one decimal place?",
+     "mood": "curious"
+    },
+    {
+     "t": "Looks hard? Don't worry.",
+     "mood": "warm",
+     "pause": 0.7
+    }
+   ],
+   "show": [
+    {
+     "type": "hill",
+     "from": "3.4",
+     "to": "3.5",
+     "balls": [
+      7
+     ],
+     "labels": [
+      "3.47"
+     ],
+     "digits": false,
+     "at": 0,
+     "anim": "none",
+     "enter_at": 0,
+     "settle_at": "w:Don't"
+    },
+    {
+     "type": "pill",
+     "text": "ROUND TO 1 DECIMAL PLACE",
+     "color": "pink",
+     "size": 46,
+     "at": 0,
+     "anim": "none"
+    }
+   ]
+  },
+  {
+   "id": "easy",
+   "timer": true,
+   "say": [
+    {
+     "t": "Start small. Is 4.8 closer to 4, or 5?",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "hill",
+     "from": "4",
+     "to": "5",
+     "balls": [
+      8
+     ],
+     "labels": [
+      "4.8"
+     ],
+     "at": 0,
+     "anim": "none"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Five! The ball rolls to the nearest end.",
+     "mood": "excited",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "hill",
+     "from": "4",
+     "to": "5",
+     "balls": [
+      8
+     ],
+     "labels": [
+      "4.8"
+     ],
+     "rolls_at": [
+      0.2
+     ],
+     "highlight_at": 1.0,
+     "at": 0,
+     "anim": "none"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Here's the trick. Look at the next digit."
+    },
+    {
+     "t": "Four or less rolls back."
+    },
+    {
+     "t": "Five or more rounds up."
+    },
+    {
+     "t": "This is called rounding.",
+     "mood": "calm",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "ROUNDING",
+     "size": 76,
+     "at": "w:called"
+    },
+    {
+     "type": "hill",
+     "from": "4",
+     "to": "5",
+     "balls": [
+      4,
+      5
+     ],
+     "labels": [
+      "4.4",
+      "4.5"
+     ],
+     "mark": 1,
+     "balls_at": [
+      "w:trick",
+      "l:2-0.1"
+     ],
+     "rolls_at": [
+      "w:rolls",
+      "w:rounds"
+     ],
+     "zones_at": [
+      "l:1",
+      "l:2"
+     ],
+     "at": 0,
+     "anim": "none",
+     "highlight_at": "w:up"
+    },
+    {
+     "type": "title",
+     "text": "5 or more rounds up",
+     "size": 74,
+     "color": "lime",
+     "at": "l:2"
+    }
+   ]
+  },
+  {
+   "id": "hard",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now the hard one. Keep one digit after the dot."
+    },
+    {
+     "t": "3.4, or 3.5?",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "hill",
+     "from": "3.4",
+     "to": "3.5",
+     "balls": [
+      7
+     ],
+     "labels": [
+      "3.47"
+     ],
+     "mark": 1,
+     "at": 0,
+     "anim": "none",
+     "look": "snow",
+     "keep_at": "w:Keep",
+     "signs_at": [
+      "w:3.4",
+      "w:3.5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "The next digit is seven. So it rolls on."
+    },
+    {
+     "t": "3.5! You did it.",
+     "mood": "excited"
+    },
+    {
+     "t": "3.47 is about 3.5.",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "hill",
+     "from": "3.4",
+     "to": "3.5",
+     "balls": [
+      7
+     ],
+     "labels": [
+      "3.47"
+     ],
+     "mark": 1,
+     "mark_digit": 7,
+     "rolls_at": [
+      "w:rolls"
+     ],
+     "highlight_at": "l:1",
+     "at": 0,
+     "anim": "none",
+     "look": "snow"
+    },
+    {
+     "type": "equation",
+     "text": "3.47 ≈ 3.5",
+     "size": 130,
+     "at": "l:2"
+    }
+   ]
+  },
+  {
+   "id": "everyday",
+   "say": [
+    {
+     "t": "A pizza costs eight euros seventy?"
+    },
+    {
+     "t": "Say about nine euros.",
+     "mood": "warm",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "pizza",
+     "slices": 8,
+     "size": 640,
+     "y": 620,
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "equation",
+     "text": "€8.70 ≈ ?",
+     "size": 140,
+     "y": 1130,
+     "at": "w:eight",
+     "until": "w:nine-0.1"
+    },
+    {
+     "type": "equation",
+     "text": "€8.70 ≈ €9",
+     "size": 140,
+     "y": 1130,
+     "at": "w:nine",
+     "highlight_at": "w:nine+0.1"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Round 6.5 to a whole number."
+    },
+    {
+     "t": "A, six? Or B, seven?",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "hill",
+     "from": "6",
+     "to": "7",
+     "balls": [
+      5
+     ],
+     "labels": [
+      "6.5"
+     ],
+     "at": 0,
+     "anim": "none",
+     "look": "sunset"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "6",
+      "7"
+     ],
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one. 24 kids. One bus takes ten."
+    },
+    {
+     "t": "Nobody stays behind! How many buses altogether?",
+     "pause": 0.25
+    },
+    {
+     "t": "Comment both letters!",
+     "mood": "excited",
+     "pause": 1.4
+    }
+   ],
+   "show": [
+    {
+     "type": "crowd",
+     "n": 24,
+     "cols": 8,
+     "vehicle": "bus",
+     "seats": "10 seats",
+     "drive_at": "w:harder",
+     "at": 0,
+     "anim": "none",
+     "board": 10,
+     "leave_at": "w:ten-0.1"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "2",
+      "3"
+     ],
+     "at": "w:many"
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH LETTERS",
+     "at": "l:2"
+    }
+   ]
+  }
+ ]
+}

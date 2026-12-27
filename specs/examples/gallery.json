@@ -31,5 +31,7 @@
   {"id":"n","say":[{"t":"Half an hour goes by. Open the chocolate."}],
    "show":[{"type":"clock","minutes":30,"size":500,"sweep_at":"w:Half","highlight_at":"w:Open"},{"type":"chocolate","cols":4,"rows":3,"open_at":"w:Open"},{"type":"equation","text":"3/4 = ?/12"}]},
   {"id":"o","say":[{"t":"Every note earns a coin. They join into one new note."},{"t":"Year one, year two, and a question.","pause":0.6}],
-   "show":[{"type":"notes","n":10,"fill_at":0,"earn_at":"w:earns","merge_at":"w:join"},{"type":"growth","values":[100,110,"?"],"links":["+10%","+10%"],"reveal":["w:Year","w:year#2","w:question"]}]}
+   "show":[{"type":"notes","n":10,"fill_at":0,"earn_at":"w:earns","merge_at":"w:join"},{"type":"growth","values":[100,110,"?"],"links":["+10%","+10%"],"reveal":["w:Year","w:year#2","w:question"]}]},
+  {"id":"p","say":[{"t":"The ball rolls on. Kids wait for a bus."}],
+   "show":[{"type":"hill","from":"4","to":"5","balls":[8],"labels":["4.8"],"mark":1,"mark_digit":8,"rolls_at":["w:rolls"],"highlight_at":"w:on"},{"type":"crowd","n":24,"seats":"10 seats","drive_at":"w:bus"}]}
  ]}
