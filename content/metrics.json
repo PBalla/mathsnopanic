@@ -884,5 +884,43 @@
   "service": "instagram",
   "updated_at": "2026-12-27T22:30:59.635Z",
   "video": "2026-12-27-rounding"
+ },
+ "6b3247eff9cc51f51ed400e5": {
+  "metrics": {
+   "averageTimeWatched": 0,
+   "comments": 0,
+   "engagementRate": 0,
+   "reach": 0,
+   "reactions": 0,
+   "shares": 0,
+   "totalTimeWatched": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-28T11:30:30.524Z",
+  "service": "tiktok",
+  "updated_at": "2026-12-28T11:28:47.855Z",
+  "video": "2026-12-28-percent-change"
+ },
+ "6b3247fa566862e1b5c6b859": {
+  "metrics": {
+   "comments": 0,
+   "engagementRate": 0,
+   "reactions": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-28T11:29:00.214Z",
+  "service": "youtube",
+  "updated_at": "2026-12-28T11:30:25.604Z",
+  "video": "2026-12-28-percent-change"
+ },
+ "6b3247fdf9cc51f51ed40206": {
+  "metrics": {},
+  "repost": false,
+  "sent_at": "2026-12-28T11:29:59.288Z",
+  "service": "instagram",
+  "updated_at": "2026-12-28T11:29:01.059Z",
+  "video": "2026-12-28-percent-change"
  }
 }

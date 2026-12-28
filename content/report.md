@@ -1,6 +1,6 @@
 # Shorts report
 
-Updated 2026-12-28 09:38 UTC by `publish/track.py`. Do not edit.
+Updated 2026-12-28 17:55 UTC by `publish/track.py`. Do not edit.
 
 ## Problems (last 4 days)
 None.
@@ -13,24 +13,26 @@ None.
 
 | format | youtube | instagram | tiktok |
 |---|---|---|---|
+| easy-first | 31 (n=1) | 44 (n=1) | 0 (n=1) |
 | hard-first | 792 (n=1) | 113 (n=1) | 0 (n=1) |
 | pick-one | 1054 (n=1) | 1384 (n=1) | 0 (n=1) |
 | real-world-first | 158 (n=1) | 174 (n=1) | 0 (n=1) |
-| all videos | 978 | 153 | 0 |
+| all videos | 885 | 147 | 0 |
 
 Under about 5 videos per format, a difference is probably chance.
 
 ## Tuesday re-post ideas
 - `2026-12-18-simple-interest`: never reached YouTube
 - `2026-12-20-log-intro`: never reached YouTube
-- `2026-12-14-mean-average`: 51% of the usual views
-- `2026-12-19-speed-distance-time`: 54% of the usual views
-- `2026-12-15-sohcahtoa-sin`: 56% of the usual views
+- `2026-12-14-mean-average`: 53% of the usual views
+- `2026-12-19-speed-distance-time`: 57% of the usual views
+- `2026-12-15-sohcahtoa-sin`: 59% of the usual views
 
 ## Every post (views / reactions / comments; ↻ = re-post by hand, ? = not reported)
 
 | video | youtube | instagram | tiktok |
 |---|---|---|---|
+| 2026-12-28-percent-change | 0 / 0 / 0 | ? / ? / ? | 0 / 0 / 0 |
 | 2026-12-27-rounding | 64 / 0 / 0 | 1298 / 30 / 0 | 0 / 0 / 0 |
 | 2026-12-25-compound-interest | 31 / 1 / 0 | 44 / 0 / 0 | 0 / 0 / 0 |
 | 2026-12-24-simplify-fractions | 1054 / 9 / 0 | 1384 / 19 / 0 | 0 / 0 / 0 |
