@@ -685,5 +685,48 @@
   "renderer": "pil",
   "theme": "notebook",
   "youtube_at": "2026-12-27T10:30:38.000Z"
+ },
+ {
+  "id": "2026-12-28-percent-change",
+  "title": "€40 to €50: how many percent is that? 🛹",
+  "date": "2026-12-28",
+  "visuals": [
+   "choice",
+   "equation",
+   "price"
+  ],
+  "answer": "1: B, 50% (€1 extra on an old price of €2). 2: B, No (€10 goes up to €15, then half of €15 comes off: €7.50)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b3247eff9cc51f51ed400e5"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "post": {
+     "id": "6b3247fa566862e1b5c6b859"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b3247fdf9cc51f51ed40206"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "real-world-first",
+  "hook": "scenario",
+  "challenge_type": "harder-start",
+  "strand": "percentages",
+  "topic": "percent-change",
+  "duration": 56.73,
+  "renderer": "pil",
+  "theme": "neon",
+  "youtube_at": "2026-12-28T11:28:58.000Z"
  }
 ]
