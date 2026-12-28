@@ -29,7 +29,7 @@ PROMISES = {
     "window": {"outline:window"}, "lights": {"outline:window"}, "fence": {"outline:garden"}, "garden": {"outline:garden"}, "pitch": {"outline:pitch"},
     "pizza": {"pizza"}, "slice": {"pizza"}, "slices": {"pizza"}, "clock": {"clock"}, "chocolate": {"chocolate"},
     "bank": {"notes"}, "note": {"notes"}, "notes": {"notes"},
-    "ball": {"hill"}, "hill": {"hill"}, "kids": {"crowd"}, "bus": {"crowd"}, "buses": {"crowd"},
+    "ball": {"hill", "icon:basketball", "icon:soccer_ball"}, "hill": {"hill"}, "kids": {"crowd"}, "bus": {"crowd"}, "buses": {"crowd"},
 }
 ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", "taxi", "share", "savings",
                  "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth", "hill", "crowd"}
@@ -39,6 +39,7 @@ REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", 
 def picture(e):
     """The picture an element draws, or None. Each `icon` object is its own picture ("icon:ticket")."""
     if e["type"] == "icon": return f"icon:{e.get('name', '')}"
+    if e["type"] == "price": return f"icon:{e.get('icon', '')}"                      # a thing with a price tag
     if e["type"] == "outline": return f"outline:{e.get('kind', 'window')}"          # window, garden and pitch are different objects
     return e["type"] if e["type"] in ILLUSTRATIONS else None
 

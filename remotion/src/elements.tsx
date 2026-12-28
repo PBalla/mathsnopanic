@@ -16,7 +16,7 @@ export const heightOf = (e: El): number => {
     case 'title': return lines(e.text, e.size || 120, 960) * (e.size || 120) * 1.12;
     case 'text': return lines(e.text, e.size || 50, 960, 0.52) * (e.size || 50) * 1.3;
     case 'pill': return (e.size || 60) + 64;
-    case 'equation': return (e.size || 96) * (hasFrac(e.text) ? 2.1 : 1.3) + 70;
+    case 'equation': return (e.size || 96) * (hasFrac(e.text) ? 2.1 : 1.3) + 70 + (e.caption ? 80 : 0);
     case 'bignum': return (e.size || 220) * 1.05 + (e.label ? 80 : 0);
     case 'rows': return e.items.length * 150 + (e.headers ? 60 : 0);
     case 'coins': return (e.size || 300) + (e.labels ? 80 : 30);
@@ -38,6 +38,7 @@ export const heightOf = (e: El): number => {
     case 'growth': return e.icon ? 780 : 640;
     case 'hill': return 690;
     case 'crowd': return 560;
+    case 'price': return e.coins ? 760 : e.trail ? 640 : 440;
     case 'numberline': return 270;
     case 'spinner': return (e.size || 560) + 110;
     case 'bag': return 820;
@@ -54,7 +55,7 @@ const Txt: React.FC<{c?: string; size: number; w?: number; children: React.React
   <span style={{fontFamily: FONT, fontWeight: w, fontSize: size, color: c || INK, lineHeight: 1.1, ...style}}>{children}</span>
 );
 
-export const Eq: React.FC<{text: string; size: number; color: string}> = ({text, size, color}) => (
+export const Eq: React.FC<{text: string; size: number; color: string; seen?: (i: number) => number}> = ({text, size, color, seen}) => (
   <div style={{display: 'flex', alignItems: 'center', gap: size * 0.28, fontFamily: FONT, fontWeight: 700, color}}>
     {String(text).split(/\s+/).map((tok, i) => {
       if (/^(-?\d+|\?)\/(\d+|\?)$/.test(tok)) {
@@ -63,7 +64,7 @@ export const Eq: React.FC<{text: string; size: number; color: string}> = ({text,
           <span style={n === '?' ? {color: PAL.pink[1]} : undefined}>{n}</span><div style={{alignSelf: 'stretch', minWidth: size * 0.6, height: Math.max(6, size / 12), borderRadius: 4, background: color, margin: `${size * 0.06}px 0`}} /><span>{d}</span></div>;
       }
       if (tok.includes('^')) { const [b, x] = tok.split('^'); return <span key={i} style={{fontSize: size}}>{b}<sup style={{fontSize: size * 0.55}}>{x}</sup></span>; }
-      return <span key={i} style={{fontSize: size}}>{tok}</span>;
+      return <span key={i} style={{fontSize: size, ...(seen ? {opacity: clamp(seen(i) * 2), transform: `scale(${seen(i)})`} : {})}}>{tok}</span>;
     })}
   </div>
 );
@@ -260,8 +261,9 @@ const Pill: React.FC<P> = ({e}) => {
 const Equation: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
   const hl = e.A.highlight_at, on = hl !== undefined && t >= hl, k = on ? springAt(f, fps, hl, {damping: 8, stiffness: 200, mass: 0.5}) : 0;
-  return <Card style={{padding: '22px 56px', transform: `scale(${1 + 0.08 * Math.sin(Math.min(Math.PI, k * Math.PI))})`, boxShadow: on ? `${SOFT}, 0 0 0 8px ${PAL.lime[1]}55` : SOFT}}>
-    <Eq text={e.text} size={e.size || 96} color={on ? col(e.highlight_color, 'lime') : col(e.color)} /></Card>;
+  return <Card style={{padding: '22px 56px', textAlign: 'center', transform: `scale(${1 + 0.08 * Math.sin(Math.min(Math.PI, k * Math.PI))})`, boxShadow: on ? `${SOFT}, 0 0 0 8px ${PAL.lime[1]}55` : SOFT}}>
+    {e.caption && <div style={{marginBottom: 14}}><Txt size={64} c={col('yellow')}>{e.caption}</Txt></div>}
+    <Eq text={e.text} size={e.size || 96} seen={e.A.tokens_at ? (i) => { const a = e.A.tokens_at[Math.min(i, e.A.tokens_at.length - 1)]; return t < a ? 0 : springAt(f, fps, a, {damping: 10, stiffness: 200, mass: 0.5}); } : undefined} color={on ? col(e.highlight_color, 'lime') : col(e.color)} /></Card>;
 };
 const BigNum: React.FC<P> = ({e}) => {
   const {t} = useT();
@@ -768,6 +770,51 @@ const Crowd: React.FC<P> = ({e}) => {
     {e.seats && k > 0.9 && <Card style={{position: 'absolute', left: 520, top: 350, padding: '14px 44px', transform: `scale(${springAt(f, fps, (e.A.drive_at ?? e.at) + 0.7)})`}}><Txt size={76}>{e.seats}</Txt></Card>}
   </div>;
 };
+// a thing with a swinging price tag that flips to a new price; underneath, the old price as coins and the extra coin(s) next to it.
+// match: the old coins are counted one by one next to the extra coin, so "1 out of 4" can be seen (percentage change). trail: every price change stays on screen as a chain
+const PCoin: React.FC<{v: string; size: number; green?: boolean}> = ({v, size, green}) => {
+  const g = green ? PAL.lime : ['#ffe8a3', '#f5bd2e', '#a86f00'];
+  return <div style={{width: size, height: size, borderRadius: '50%', background: `radial-gradient(circle at 35% 30%, ${g[0]}, ${g[1]} 60%, ${g[2]})`, boxShadow: `0 ${size * 0.08}px ${size * 0.12}px rgba(20,10,40,.35), inset 0 0 0 ${size * 0.06}px ${g[2]}66`,
+    display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Txt size={size * (v.length > 2 ? 0.36 : 0.42)} c={green ? '#fff' : '#6b4500'}>{v}</Txt></div>;
+};
+const Price: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const prices: string[] = e.prices || ['€10'], badges: string[] = e.badges || [], fl: number[] = e.A.flip_at || prices.slice(1).map(() => -9), dur = 0.45;
+  const cur = fl.filter((x) => t >= x + dur / 2).length, last = cur > 0 ? fl[cur - 1] : -9, act = fl.find((x) => t >= x && t < x + dur), rx = act === undefined ? 0 : ((t - act) / dur) * 180, turn = rx > 90 ? rx - 180 : rx;
+  const on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, q = prices[cur].includes('?'), sw = Math.sin(t * 2.3) * 3 + (cur ? Math.sin((t - last) * 9) * 9 * Math.exp(-(t - last) * 2.2) : 0);
+  const ri = e.A.roll_at === undefined ? 1 : ease((t - e.A.roll_at + 0.15) / 0.6);
+  const ba = e.A.badge_at, bi = ba === undefined ? cur : t >= ba ? cur : -1, bt = ba ?? last, hop = Math.sin(Math.PI * clamp((t - last) / 0.4)) * 30;
+  const n: number = e.coins || 0, m: number = e.extra || 0, cols = n > 5 ? Math.ceil(n / 2) : n, rows = n > 5 ? 2 : 1, s = rows > 1 ? 106 : 138, g = 16, tw = cols * s + (cols - 1) * g + 60, th = 280, top = 480;
+  const ew = m * s + 60, x0 = (W - tw - 50 - ew) / 2, xa = e.A.extra_at, hidden = xa !== undefined && t < xa, xk = xa === undefined ? 1 : springAt(f, fps, xa, {damping: 9, stiffness: 150, mass: 0.6});
+  const oa = e.A.old_at, og = oa !== undefined && t >= oa, ma = e.A.match_at, md = 0.14, cnt = (i: number) => (e.matched ? 1 : ma === undefined || t < ma + i * md ? 0 : springAt(f, fps, ma + i * md, {damping: 9, stiffness: 220, mass: 0.5})), done = !!e.matched || (ma !== undefined && t >= ma + n * md), pa = e.A.pulse_at, pu = pa !== undefined && t >= pa ? 1 + 0.22 * Math.abs(Math.sin((t - pa) * 5)) * Math.exp(-(t - pa) * 0.9) : 1, cy0 = top + (th - rows * s - (rows - 1) * g) / 2;
+  const pos = (i: number) => ({x: x0 + 30 + (i % cols) * (s + g), y: cy0 + Math.floor(i / cols) * (s + g)});
+  const lab = (x: number, w: number, txt: string, c: string) => <div style={{position: 'absolute', left: x - 60, width: w + 120, top: top - 58, textAlign: 'center'}}><Txt size={44} c={c}>{txt}</Txt></div>;
+  return <div style={{position: 'relative', width: W, height: n ? 760 : e.trail ? 640 : 440}}>
+    {e.glow && <div style={{position: 'absolute', left: -15, top: -85, width: 580, height: 580, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,224,130,.75) 0%, rgba(255,150,90,.35) 40%, transparent 68%)', transform: `scale(${1 + 0.05 * Math.sin(t * 3)})`}} />}
+    <Icon name={e.icon} size={370} style={{position: 'absolute', left: 90 - 520 * (1 - ri), top: 20 - hop + Math.sin(t * 2.1) * 6, transform: `rotate(${-50 * (1 - ri) + (e.glow ? Math.sin((t - last) * 22) * 10 * Math.exp(-Math.max(0, t - last) * 3) : 0)}deg)`}} />
+    {e.no && <div style={{position: 'absolute', left: 60, top: -10, width: 96, height: 96, borderRadius: 48, background: `linear-gradient(145deg, ${PAL.pink[0]}, ${PAL.pink[1]})`, boxShadow: '0 10px 18px rgba(0,0,0,.35)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 5}}><Txt size={62} c="#fff">{e.no}</Txt></div>}
+    <div style={{position: 'absolute', left: 500, top: 70, width: 450, height: 230, transformOrigin: '0% 50%', transform: `rotate(${sw}deg)`}}>
+      <svg width={130} height={60} style={{position: 'absolute', left: -88, top: 85, overflow: 'visible'}}><path d="M0,10 Q60,70 128,30" fill="none" stroke={MUTED} strokeWidth={7} strokeLinecap="round" /></svg>
+      <div style={{width: '100%', height: '100%', transform: `perspective(1200px) rotateX(${turn}deg)`, filter: SHADOW}}>
+        <svg width={450} height={230} style={{position: 'absolute', inset: 0}}><defs><linearGradient id="ptag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffffff" /><stop offset="100%" stopColor="#ffe9b8" /></linearGradient></defs>
+          <path d="M84,8 H418 Q442,8 442,32 V198 Q442,222 418,222 H84 L12,140 Q2,115 12,90 Z" fill="url(#ptag)" stroke={on ? PAL.lime[0] : '#e6b94f'} strokeWidth={on ? 12 : 6} strokeLinejoin="round" /><circle cx={50} cy={115} r={17} fill="#3a2c5a" /></svg>
+        <div style={{position: 'absolute', left: 74, right: 10, top: 0, bottom: 0, display: 'flex', alignItems: 'center', justifyContent: 'center'}}><Txt size={prices[cur].length > 4 ? 104 : 136} c={q ? PAL.pink[1] : on ? PAL.lime[1] : OBJ_INK}>{prices[cur]}</Txt></div></div></div>
+    {cur > 0 && !q && e.was !== false && <div style={{position: 'absolute', left: 640, top: -14, transform: `scale(${springAt(f, fps, last + 0.3)})`}}><Txt size={64} c={MUTED} style={{textDecoration: 'line-through', textDecorationThickness: 7, textDecorationColor: col('pink')}}>{prices[cur - 1]}</Txt></div>}
+    {bi >= 0 && badges[bi] && !e.trail && <div style={{position: 'absolute', left: 620, top: 300, transform: `scale(${springAt(f, fps, bt + 0.15)}) rotate(-4deg)`, padding: '8px 34px', borderRadius: 50, background: `linear-gradient(180deg, ${(badges[bi].includes('?') || badges[bi][0] === '-' ? PAL.pink : PAL.lime).slice(0, 2).join(',')})`, boxShadow: '0 12px 22px rgba(0,0,0,.3)'}}>
+      <Txt size={68} c="#fff">{badges[bi]}</Txt></div>}
+    {e.trail && <div style={{position: 'absolute', left: 0, width: W, top: 440, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22}}>{prices.map((p, i) => i > cur ? null : <React.Fragment key={i}>
+      {i > 0 && <div style={{textAlign: 'center', transform: `scale(${springAt(f, fps, fl[i - 1] + 0.15)})`}}><Txt size={56} c={col(badges[i]?.[0] === '-' ? 'pink' : 'lime')}>{badges[i]}</Txt><svg width={150} height={34} style={{display: 'block', margin: '4px auto 0'}}><path d="M6,17 H138 M120,4 L140,17 L120,30" fill="none" stroke={INK} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" /></svg></div>}
+      <Card style={{padding: '22px 34px', transform: `scale(${i ? springAt(f, fps, fl[i - 1] + 0.35) : 1})`}}><Txt size={84} c={p.includes('?') ? col('pink') : INK}>{p}</Txt></Card></React.Fragment>)}</div>}
+    {n > 0 && <>
+      {lab(x0, tw, done ? `OLD PRICE: ${n} COINS` : 'OLD PRICE', og ? col('yellow') : MUTED)}
+      <div style={{position: 'absolute', left: x0, top, width: tw, height: th, borderRadius: 44, background: `linear-gradient(180deg,${SURF[0]},${SURF[1]})`, boxShadow: og ? `${SOFT}, 0 0 0 ${8 + 3 * Math.sin((t - oa) * 6)}px ${PAL.yellow[1]}` : SOFT}} />
+      {Array.from({length: n}).map((_, i) => { const p = pos(i), h = og ? Math.sin(Math.PI * clamp((t - oa - i * 0.06) / 0.35)) * 22 : 0; return <div key={i} style={{position: 'absolute', left: p.x, top: p.y - h}}><PCoin v={e.coin || '€1'} size={s} />{cnt(i) > 0 && <div style={{position: 'absolute', right: -14, top: -16}}><div style={{width: 48, height: 48, borderRadius: 24, background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 5px 10px rgba(0,0,0,.35)', transform: `scale(${cnt(i)})`}}><Txt size={32} c={OBJ_INK}>{i + 1}</Txt></div></div>}</div>; })}
+      {m > 0 && <>{lab(x0 + tw + 50, ew, done ? `${m} EXTRA` : 'EXTRA', hidden ? col('pink') : col('lime'))}
+        <div style={{position: 'absolute', left: x0 + tw + 50, top, width: ew, height: th, borderRadius: 44, boxSizing: 'border-box', border: `7px dashed ${hidden ? col('pink') : col('lime')}`, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>{hidden && <Txt size={130} c={col('pink')} style={{transform: `scale(${1 + 0.08 * Math.sin(t * 5)})`}}>?</Txt>}</div>
+        {!hidden && Array.from({length: m}).map((_, i) => <div key={i} style={{position: 'absolute', left: x0 + tw + 80 + i * s, top: top + (th - s) / 2 - (1 - xk) * 300, opacity: clamp(xk * 3), transform: `scale(${pu * (done && ma !== undefined ? 1 + 0.06 * Math.sin((t - ma) * 5) : 1)})`}}><PCoin v={e.coin || '€1'} size={s} green /></div>)}</>}
+    </>}
+  </div>;
+};
 // two big options instead of a timer: viewer picks one, then the right one lights up
 const Choice: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
@@ -801,7 +848,7 @@ const Cta: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, price: Price, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -826,6 +873,7 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'notes') { if (e.A.fill_at !== undefined) add(e.A.fill_at, 'whoosh', 0.35); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.75, 'ding', 0.5); }
   if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
   if (e.type === 'hill') (e.A.rolls_at || []).forEach((x: number) => add(x, 'whoosh', 0.35));
+  if (e.type === 'price') { (e.A.flip_at || []).forEach((x: number) => add(x, 'whoosh', 0.35)); if (e.A.extra_at !== undefined) add(e.A.extra_at + 0.3, 'ding', 0.45); }
   if ((e.type === 'taxi' || e.type === 'crowd') && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
   return out;
 };

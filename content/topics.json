@@ -250,6 +250,96 @@
   "step": "As a percentage?",
   "rule": "Change over original, times 100.",
   "visual": "bar + bignum",
+  "status": "published"
+ },
+ {
+  "id": "mode-median",
+  "strand": "statistics",
+  "win": "Which number shows up most: 2, 3, 3?",
+  "step": "Median of 7, 2 and 5?",
+  "rule": "Put them in order, then take the middle one.",
+  "visual": "rows",
+  "status": "todo"
+ },
+ {
+  "id": "range-spread",
+  "strand": "statistics",
+  "win": "Biggest of 3, 8 and 5?",
+  "step": "Range of 4, 9 and 12?",
+  "rule": "Range is biggest take away smallest.",
+  "visual": "numberline",
+  "status": "todo"
+ },
+ {
+  "id": "sohcahtoa-cos",
+  "strand": "trigonometry",
+  "win": "Which side is next to the angle?",
+  "step": "cos θ when adjacent is 4 and hypotenuse is 5?",
+  "rule": "Cos is adjacent over hypotenuse.",
+  "visual": "ladder",
+  "status": "todo"
+ },
+ {
+  "id": "gradient",
+  "strand": "graphs",
+  "win": "Up 2 for every 1 along: how steep?",
+  "step": "Up 6 for 3 along: the gradient?",
+  "rule": "Gradient is up divided by along.",
+  "visual": "graph",
+  "status": "todo"
+ },
+ {
+  "id": "ratio-simplify",
+  "strand": "ratio",
+  "win": "2 red, 2 blue: same amount of each?",
+  "step": "Simplify the ratio 6 to 9.",
+  "rule": "Divide both sides by the same number.",
+  "visual": "share",
+  "status": "todo"
+ },
+ {
+  "id": "log-base-ten",
+  "strand": "logs",
+  "win": "10 × 10?",
+  "step": "log base 10 of 1000?",
+  "rule": "Count how many tens you multiply.",
+  "visual": "rows + equation",
+  "status": "todo"
+ },
+ {
+  "id": "percent-of-reverse",
+  "strand": "percentages",
+  "win": "Half price is €5. Full price?",
+  "step": "20% is €4. What's 100%?",
+  "rule": "Find 10% first, then times by ten.",
+  "visual": "price",
+  "status": "todo"
+ },
+ {
+  "id": "add-fractions",
+  "strand": "fractions",
+  "win": "1/4 + 1/4?",
+  "step": "1/2 + 1/4?",
+  "rule": "Make the bottoms match, then add the tops.",
+  "visual": "pizza",
+  "status": "todo"
+ },
+ {
+  "id": "order-of-operations",
+  "strand": "number",
+  "win": "3 × 2, then add 1?",
+  "step": "1 + 3 × 2?",
+  "rule": "Times before plus.",
+  "visual": "equation",
+  "status": "todo"
+ },
+ {
+  "id": "circle-parts",
+  "strand": "geometry",
+  "win": "Halfway across a circle: radius or diameter?",
+  "step": "Radius is 4. The diameter?",
+  "rule": "The diameter is two radiuses.",
+  "visual": "pizza",
   "status": "todo"
  }
 ]

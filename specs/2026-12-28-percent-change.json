@@ -1,0 +1,365 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "neon",
+ "meta": {
+  "topic": "percent-change",
+  "strand": "percentages",
+  "format": "real-world-first",
+  "hook": "scenario",
+  "challenge_type": "harder-start",
+  "title": "€40 to €50: how many percent is that? 🛹",
+  "description": "A price goes up. What percent is that? Compare the extra with the old price and you've got it. Two challenges at the end: comment both answers 👇",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "percentage change",
+   "percentages",
+   "percentage increase",
+   "maths revision"
+  ],
+  "answer": "1: B, 50% (€1 extra on an old price of €2). 2: B, No (€10 goes up to €15, then half of €15 comes off: €7.50)"
+ },
+ "scenes": [
+  {
+   "id": "easy",
+   "timer": true,
+   "say": [
+    {
+     "t": "A ten euro pizza... now costs eleven!",
+     "mood": "excited"
+    },
+    {
+     "t": "How much extra?",
+     "mood": "curious",
+     "pause": 3
+    }
+   ],
+   "show": [
+    {
+     "type": "price",
+     "at": 0,
+     "anim": "none",
+     "icon": "pizza",
+     "prices": [
+      "€10",
+      "€11"
+     ],
+     "coins": 10,
+     "coin": "€1",
+     "extra": 1,
+     "glow": true,
+     "roll_at": 0,
+     "flip_at": [
+      "w:eleven-0.25"
+     ],
+     "extra_at": 999
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "One euro! Nice.",
+     "mood": "excited",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "price",
+     "at": 0,
+     "anim": "none",
+     "icon": "pizza",
+     "prices": [
+      "€10",
+      "€11"
+     ],
+     "coins": 10,
+     "coin": "€1",
+     "extra": 1,
+     "extra_at": "w:One",
+     "highlight_at": "w:Nice"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "Now look at the old price."
+    },
+    {
+     "t": "One extra, out of ten."
+    },
+    {
+     "t": "That's ten percent!",
+     "mood": "excited",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "price",
+     "at": 0,
+     "anim": "none",
+     "icon": "pizza",
+     "prices": [
+      "€10",
+      "€11"
+     ],
+     "coins": 10,
+     "coin": "€1",
+     "extra": 1,
+     "old_at": "w:old",
+     "match_at": "w:extra",
+     "badges": [
+      "",
+      "+10%"
+     ],
+     "badge_at": "w:ten#2"
+    },
+    {
+     "type": "equation",
+     "text": "1/10 = 10%",
+     "size": 120,
+     "at": "w:That's",
+     "highlight_at": "w:percent"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "This is called percentage change.",
+     "mood": "calm"
+    },
+    {
+     "t": "Extra, divided by old price, times a hundred.",
+     "mood": "warm",
+     "pause": 0.9
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "PERCENTAGE CHANGE",
+     "size": 68,
+     "at": "w:called"
+    },
+    {
+     "type": "price",
+     "at": 0,
+     "anim": "none",
+     "icon": "pizza",
+     "prices": [
+      "€10",
+      "€11"
+     ],
+     "coins": 10,
+     "coin": "€1",
+     "extra": 1,
+     "pulse_at": "w:Extra",
+     "old_at": "w:old"
+    },
+    {
+     "type": "equation",
+     "text": "1 ÷ 10 × 100 = 10%",
+     "caption": "extra ÷ old price × 100",
+     "size": 92,
+     "at": "l:1",
+     "tokens_at": [
+      "w:Extra",
+      "w:divided",
+      "w:old",
+      "w:times",
+      "w:hundred",
+      "w:hundred+0.4",
+      "w:hundred+0.4"
+     ],
+     "highlight_at": "w:hundred+0.5"
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now a skateboard. Old price, four tens."
+    },
+    {
+     "t": "One ten extra. What percent?",
+     "mood": "curious",
+     "pause": 4
+    }
+   ],
+   "show": [
+    {
+     "type": "price",
+     "at": 0,
+     "anim": "none",
+     "icon": "skateboard",
+     "prices": [
+      "€40",
+      "€50"
+     ],
+     "coins": 4,
+     "coin": "€10",
+     "extra": 1,
+     "old_at": "w:old",
+     "extra_at": "l:1",
+     "badges": [
+      "",
+      "+ ? %"
+     ],
+     "badge_at": "w:What"
+    }
+   ]
+  },
+  {
+   "id": "answer",
+   "say": [
+    {
+     "t": "One out of four. That's a quarter."
+    },
+    {
+     "t": "Twenty-five percent! You did it.",
+     "mood": "excited",
+     "pause": 0.9
+    }
+   ],
+   "show": [
+    {
+     "type": "price",
+     "at": 0,
+     "anim": "none",
+     "icon": "skateboard",
+     "prices": [
+      "€40",
+      "€50"
+     ],
+     "coins": 4,
+     "coin": "€10",
+     "extra": 1,
+     "match_at": "w:One",
+     "badges": [
+      "",
+      "+25%"
+     ],
+     "badge_at": "l:1"
+    },
+    {
+     "type": "equation",
+     "text": "1/4 = 25%",
+     "size": 120,
+     "at": "w:quarter",
+     "highlight_at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. A drink goes from two euros to three."
+    },
+    {
+     "t": "A, ten percent? Or B, fifty percent?",
+     "mood": "curious",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "price",
+     "at": 0,
+     "anim": "none",
+     "no": "1",
+     "icon": "cup_with_straw",
+     "prices": [
+      "€2",
+      "€3"
+     ],
+     "flip_at": [
+      "w:three-0.25"
+     ],
+     "coins": 2,
+     "coin": "€1",
+     "extra": 1,
+     "extra_at": "w:three+0.3"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "10%",
+      "50%"
+     ],
+     "at": "l:1"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one."
+    },
+    {
+     "t": "A ten euro ball: up fifty percent, then down fifty percent."
+    },
+    {
+     "t": "Is it ten euros again?",
+     "mood": "curious",
+     "pause": 0.3
+    },
+    {
+     "t": "Comment both answers!",
+     "mood": "excited",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "price",
+     "at": 0,
+     "anim": "none",
+     "no": "2",
+     "icon": "basketball",
+     "prices": [
+      "€10",
+      "€?",
+      "€?"
+     ],
+     "flip_at": [
+      "w:up",
+      "w:down"
+     ],
+     "trail": true,
+     "badges": [
+      "",
+      "+50%",
+      "-50%"
+     ]
+    },
+    {
+     "type": "choice",
+     "options": [
+      "Yes",
+      "No"
+     ],
+     "at": "w:Is"
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH ANSWERS",
+     "at": "l:3"
+    }
+   ]
+  }
+ ]
+}
