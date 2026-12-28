@@ -33,5 +33,7 @@
   {"id":"o","say":[{"t":"Every note earns a coin. They join into one new note."},{"t":"Year one, year two, and a question.","pause":0.6}],
    "show":[{"type":"notes","n":10,"fill_at":0,"earn_at":"w:earns","merge_at":"w:join"},{"type":"growth","values":[100,110,"?"],"links":["+10%","+10%"],"reveal":["w:Year","w:year#2","w:question"]}]},
   {"id":"p","say":[{"t":"The ball rolls on. Kids wait for a bus."}],
-   "show":[{"type":"hill","from":"4","to":"5","balls":[8],"labels":["4.8"],"mark":1,"mark_digit":8,"rolls_at":["w:rolls"],"highlight_at":"w:on"},{"type":"crowd","n":24,"seats":"10 seats","drive_at":"w:bus"}]}
+   "show":[{"type":"hill","from":"4","to":"5","balls":[8],"labels":["4.8"],"mark":1,"mark_digit":8,"rolls_at":["w:rolls"],"highlight_at":"w:on"},{"type":"crowd","n":24,"seats":"10 seats","drive_at":"w:bus"}]},
+  {"id":"q","say":[{"t":"The price goes up. One extra, out of four.","pause":0.6}],
+   "show":[{"type":"price","icon":"skateboard","prices":["€40","€50"],"flip_at":["w:up"],"badges":["","+25%"],"coins":4,"coin":"€10","extra":1,"extra_at":"w:extra","old_at":"w:out","match_at":"w:four"}]}
  ]}
