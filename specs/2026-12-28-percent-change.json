@@ -9,7 +9,7 @@
   "hook": "scenario",
   "challenge_type": "harder-start",
   "title": "€40 to €50: how many percent is that? 🛹",
-  "description": "A price goes up. What percent is that? Compare the extra with the old price and you've got it. Two challenges at the end: comment both letters 👇",
+  "description": "A price goes up. What percent is that? Compare the extra with the old price and you've got it. Two challenges at the end: comment both answers 👇",
   "tags": [
    "GCSE maths",
    "Junior Cycle maths",
@@ -24,49 +24,12 @@
  },
  "scenes": [
   {
-   "id": "hook",
-   "say": [
-    {
-     "t": "Wait. Fifty euros? This skateboard was forty!",
-     "mood": "excited"
-    },
-    {
-     "t": "What percent is that?",
-     "mood": "curious",
-     "pause": 0.8
-    }
-   ],
-   "show": [
-    {
-     "type": "price",
-     "at": 0,
-     "anim": "none",
-     "icon": "skateboard",
-     "prices": [
-      "€40",
-      "€50"
-     ],
-     "glow": true,
-     "roll_at": 0,
-     "flip_at": [
-      "w:Fifty-0.2"
-     ]
-    },
-    {
-     "type": "pill",
-     "text": "UP BY ? %",
-     "color": "pink",
-     "size": 96,
-     "at": "w:forty"
-    }
-   ]
-  },
-  {
    "id": "easy",
    "timer": true,
    "say": [
     {
-     "t": "Start small. A ten euro pizza now costs eleven."
+     "t": "A ten euro pizza... now costs eleven!",
+     "mood": "excited"
     },
     {
      "t": "How much extra?",
@@ -87,6 +50,8 @@
      "coins": 10,
      "coin": "€1",
      "extra": 1,
+     "glow": true,
+     "roll_at": 0,
      "flip_at": [
       "w:eleven-0.25"
      ],
@@ -225,7 +190,7 @@
    "timer": true,
    "say": [
     {
-     "t": "Back to the skateboard. Old price, four tens."
+     "t": "Now a skateboard. Old price, four tens."
     },
     {
      "t": "One ten extra. What percent?",
@@ -353,7 +318,7 @@
      "pause": 0.3
     },
     {
-     "t": "Comment both letters!",
+     "t": "Comment both answers!",
      "mood": "excited",
      "pause": 1.1
     }
@@ -391,8 +356,7 @@
     },
     {
      "type": "cta",
-     "text": "1: A OR B?  +  2: A OR B?",
-     "size": 60,
+     "text": "COMMENT BOTH ANSWERS",
      "at": "l:3"
     }
    ]
