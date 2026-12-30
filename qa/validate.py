@@ -24,7 +24,7 @@ PROMISES = {
     "spinner": {"spinner"}, "spin": {"spinner"}, "coin": {"coins"}, "coins": {"coins"}, "dice": {"dice"}, "die": {"dice"},
     "sweet": {"bag", "share"}, "sweets": {"bag", "share"}, "bag": {"bag", "share"}, "ladder": {"ladder"},
     "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
-    "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline"}, "triangle": {"triangle", "ladder"},
+    "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline", "lineup:penguin", "lineup:phone"}, "penguin": {"lineup:penguin"}, "penguins": {"lineup:penguin"}, "phone": {"lineup:phone"}, "phones": {"lineup:phone"}, "triangle": {"triangle", "ladder"},
     "squares": {"grid", "chocolate"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
     "window": {"outline:window"}, "lights": {"outline:window"}, "fence": {"outline:garden"}, "garden": {"outline:garden"}, "pitch": {"outline:pitch"},
     "pizza": {"pizza"}, "slice": {"pizza"}, "slices": {"pizza"}, "clock": {"clock"}, "chocolate": {"chocolate"},
@@ -41,6 +41,7 @@ def picture(e):
     if e["type"] == "icon": return f"icon:{e.get('name', '')}"
     if e["type"] == "price": return f"icon:{e.get('icon', '')}"                      # a thing with a price tag
     if e["type"] == "outline": return f"outline:{e.get('kind', 'window')}"          # window, garden and pitch are different objects
+    if e["type"] == "lineup": return f"lineup:{e.get('kind', 'penguin')}"           # penguins and phones are different objects
     return e["type"] if e["type"] in ILLUSTRATIONS else None
 
 
@@ -182,7 +183,7 @@ def main():
     M["illustration_kinds"] = item(sorted(kinds), len(kinds) >= 2, ">= 2 different picture types")
     taught = set().union(*pics_per_scene[:nt])
     M["teaching_pictures"] = item(sorted(taught), len(taught) <= 3, "<= 3 picture types before the challenges: one main object, plus the everyday example")
-    real = {k for k in kinds if k in REAL_WORLD or k.startswith(("icon:", "outline:"))}
+    real = {k for k in kinds if k in REAL_WORLD or k.startswith(("icon:", "outline:", "lineup:"))}
     M["real_world_pictures"] = item(sorted(real), bool(real), ">= 1 real-world object drawn")
     prev = sorted(p for p in os.listdir(os.path.join(ROOT, "specs")) if p.endswith(".json") and p < os.path.basename(spec_path))
     if prev:
@@ -214,7 +215,7 @@ def main():
     mean_db, max_db = loudness(video)
     M["audio_mean_db"] = item(mean_db, mean_db is not None and -24 <= mean_db <= -12, "-24..-12 dB mean")
     M["audio_peak_db"] = item(max_db, max_db is not None and max_db <= -0.3, "<= -0.3 dB peak (no clipping)")
-    dings = sum(1 for sc in scenes for e in sc.get("show", []) if e.get("ding") or "highlight_at" in e)
+    dings = sum(1 for sc in scenes for e in sc.get("show", []) if e.get("ding") or "highlight_at" in e or "mid_at" in e)
     M["reward_sounds"] = item(dings, dings >= 3, ">= 3 dings/highlights (small rewards keep viewers in)", warn=True)
 
     # ---------------- ending

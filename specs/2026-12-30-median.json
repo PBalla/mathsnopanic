@@ -1,0 +1,371 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "pop",
+ "meta": {
+  "topic": "mode-median",
+  "strand": "statistics",
+  "format": "pick-one",
+  "hook": "choice",
+  "challenge_type": "missing-number",
+  "title": "7, 2, 5: which one is the middle? Ask the penguins 🐧",
+  "description": "The middle number has a name and a two-step trick: line up, then look. Two challenges at the end: comment both letters 👇",
+  "tags": [
+   "GCSE maths",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "GCSE Foundation",
+   "median",
+   "averages",
+   "statistics",
+   "maths revision"
+  ],
+  "answer": "1: A, 3 (in order: 3, 4, 9, so 4 is the middle; with 6 the median would be 6). 2: B, No (1, 2, 3, 4, 12: the middle is still 3 hours)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Penguins, line up!",
+     "mood": "excited"
+    },
+    {
+     "t": "Who's in the middle?",
+     "mood": "curious"
+    },
+    {
+     "t": "Five, or seven?",
+     "mood": "curious",
+     "pause": 3.2
+    }
+   ],
+   "show": [
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "pop",
+     "values": [
+      7,
+      2,
+      5
+     ],
+     "sort_at": "w:line-0.3"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "5",
+      "7"
+     ],
+     "correct": 0,
+     "at": "w:middle",
+     "think_at": "end"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Five! Nice.",
+     "mood": "excited",
+     "pause": 0.9
+    }
+   ],
+   "show": [
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "none",
+     "values": [
+      2,
+      5,
+      7
+     ],
+     "mid_at": "w:Five"
+    },
+    {
+     "type": "choice",
+     "anim": "none",
+     "at": 0,
+     "options": [
+      "5",
+      "7"
+     ],
+     "correct": 0,
+     "reveal_at": "w:Five"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "say": [
+    {
+     "t": "Uh oh. They swapped places!",
+     "mood": "excited"
+    },
+    {
+     "t": "Which number is middle-sized now? Two, or five?",
+     "mood": "curious",
+     "pause": 3.5
+    }
+   ],
+   "show": [
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "none",
+     "values": [
+      2,
+      5,
+      7
+     ],
+     "shuffle": [
+      7,
+      2,
+      5
+     ],
+     "shuffle_at": "w:swapped"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "2",
+      "5"
+     ],
+     "correct": 1,
+     "at": "w:Two",
+     "think_at": "end"
+    }
+   ]
+  },
+  {
+   "id": "trick",
+   "say": [
+    {
+     "t": "The trick? Line up, smallest first!",
+     "mood": "excited"
+    },
+    {
+     "t": "Now the middle is five.",
+     "mood": "warm",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "none",
+     "values": [
+      7,
+      2,
+      5
+     ],
+     "spot_at": 0.2,
+     "sort_at": "w:Line",
+     "mid_at": "w:five"
+    },
+    {
+     "type": "choice",
+     "anim": "none",
+     "at": 0,
+     "options": [
+      "2",
+      "5"
+     ],
+     "correct": 1,
+     "reveal_at": "w:five"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "That's called the median.",
+     "mood": "calm",
+     "pause": 0.6
+    },
+    {
+     "t": "Put them in order, then take the middle.",
+     "mood": "warm",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "MEDIAN",
+     "size": 90,
+     "at": "w:That's"
+    },
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "none",
+     "values": [
+      2,
+      5,
+      7
+     ],
+     "mid_at": "w:median"
+    },
+    {
+     "type": "title",
+     "text": "Order first, then middle",
+     "size": 70,
+     "at": "w:Put"
+    }
+   ]
+  },
+  {
+   "id": "phones",
+   "say": [
+    {
+     "t": "Your screen time, five days.",
+     "mood": "warm"
+    },
+    {
+     "t": "Line up, smallest first.",
+     "mood": "warm",
+     "pause": 0.8
+    },
+    {
+     "t": "Cross off both ends. And again.",
+     "mood": "warm"
+    },
+    {
+     "t": "Three hours. That's the median!",
+     "mood": "excited",
+     "pause": 0.8
+    }
+   ],
+   "show": [
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "pop",
+     "values": [
+      4,
+      1,
+      9,
+      2,
+      3
+     ],
+     "kind": "phone",
+     "max": 12,
+     "sort_at": "w:Line",
+     "out_at": [
+      "w:Cross",
+      "w:again"
+     ],
+     "mid_at": "w:Three"
+    },
+    {
+     "type": "equation",
+     "text": "median = 3",
+     "size": 120,
+     "at": "w:Three",
+     "highlight_at": "w:median"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. One penguin is hiding.",
+     "mood": "warm"
+    },
+    {
+     "t": "The median is four. Who's hiding: three, or six?",
+     "mood": "curious",
+     "pause": 0.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "MEDIAN = 4",
+     "size": 76,
+     "at": "w:median"
+    },
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "pop",
+     "values": [
+      4,
+      9,
+      "?"
+     ],
+     "no": "1"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "3",
+      "6"
+     ],
+     "at": "w:hiding"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one: nine hours jumps to twelve!",
+     "mood": "excited"
+    },
+    {
+     "t": "Does the median change?",
+     "mood": "curious",
+     "pause": 0.3
+    },
+    {
+     "t": "Comment both letters!",
+     "mood": "excited",
+     "pause": 1.3
+    }
+   ],
+   "show": [
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "pop",
+     "values": [
+      1,
+      2,
+      3,
+      4,
+      9
+     ],
+     "kind": "phone",
+     "max": 12,
+     "change": [
+      9,
+      12
+     ],
+     "change_at": "w:jumps",
+     "no": "2"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "Yes",
+      "No"
+     ],
+     "at": "w:Does"
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH LETTERS",
+     "at": "l:2"
+    }
+   ]
+  }
+ ]
+}

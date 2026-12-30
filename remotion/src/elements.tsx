@@ -38,6 +38,7 @@ export const heightOf = (e: El): number => {
     case 'growth': return e.icon ? 780 : 640;
     case 'hill': return 690;
     case 'crowd': return 560;
+    case 'lineup': return 640;
     case 'price': return e.coins ? 760 : e.trail ? 640 : 440;
     case 'numberline': return 270;
     case 'spinner': return (e.size || 560) + 110;
@@ -770,6 +771,65 @@ const Crowd: React.FC<P> = ({e}) => {
     {e.seats && k > 0.9 && <Card style={{position: 'absolute', left: 520, top: 350, padding: '14px 44px', transform: `scale(${springAt(f, fps, (e.A.drive_at ?? e.at) + 0.7)})`}}><Txt size={76}>{e.seats}</Txt></Card>}
   </div>;
 };
+// numbered penguins on an ice floe, or phones on a shelf, that swap places, line up smallest to biggest, and lose both ends until the middle one is left (median)
+const Penguin: React.FC<{v: string; c: string[]; q?: boolean; flap: number; blink: boolean; nc: string}> = ({v, c, q, flap, blink, nc}) => {
+  const id = 'pg' + c[1].slice(1), wing = (d: 1 | -1) => <ellipse cx={120 + d * 92} cy={196} rx={20} ry={66} fill="#26345c" transform={`rotate(${-d * (14 + flap)} ${120 + d * 84} 145)`} />;
+  if (q) return <g><path d="M120,14 C190,14 214,90 214,196 C214,290 184,322 120,322 C56,322 26,290 26,196 C26,90 50,14 120,14 Z" fill="#ffffffcc" stroke={PAL.pink[1]} strokeWidth={8} strokeDasharray="22 16" strokeLinecap="round" />
+    <text x={120} y={236} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={170} fill={PAL.pink[1]}>?</text></g>;
+  return <g>
+    <defs><radialGradient id={id} cx="38%" cy="22%" r="85%"><stop offset="0%" stopColor="#5b6fa8" /><stop offset="55%" stopColor="#2b3a66" /><stop offset="100%" stopColor="#161f3d" /></radialGradient>
+      <radialGradient id={id + 'b'} cx="45%" cy="30%" r="80%"><stop offset="0%" stopColor="#fff" /><stop offset="100%" stopColor="#d8e2f4" /></radialGradient></defs>
+    <ellipse cx={80} cy={320} rx={36} ry={15} fill="#ff9a2e" /><ellipse cx={160} cy={320} rx={36} ry={15} fill="#ff9a2e" />
+    {wing(-1)}{wing(1)}
+    <path d="M120,10 C190,10 214,90 214,196 C214,288 184,320 120,320 C56,320 26,288 26,196 C26,90 50,10 120,10 Z" fill={`url(#${id})`} />
+    <path d="M120,140 C176,140 188,180 188,216 C188,280 160,308 120,308 C80,308 52,280 52,216 C52,180 64,140 120,140 Z" fill={`url(#${id}b)`} />
+    <ellipse cx={92} cy={76} rx={34} ry={37} fill="#fff" /><ellipse cx={148} cy={76} rx={34} ry={37} fill="#fff" />
+    {[98, 142].map((x) => <g key={x}><ellipse cx={x} cy={74} rx={12} ry={blink ? 2 : 15} fill="#161f3d" />{!blink && <circle cx={x + 4} cy={68} r={5} fill="#fff" />}</g>)}
+    <path d="M100,92 Q120,82 140,92 Q120,120 100,92 Z" fill="#ff9a2e" />
+    <path d="M36,122 Q120,160 204,122 L208,150 Q120,190 32,150 Z" fill={c[1]} /><path d="M160,150 l34,-8 l10,58 l-34,6 Z" fill={c[0]} />
+    <text x={114} y={282} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={v.length > 1 ? 92 : 112} fill={nc}>{v}</text></g>;
+};
+const Lineup: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const vals: (number | string)[] = e.values || [7, 2, 5], n = vals.length, phone = e.kind === 'phone', A = e.A, num = vals.filter((v) => v !== '?').map(Number);
+  const top = e.max ?? Math.max(...num), lo = Math.min(...num), slot = Math.min(300, 1000 / n), X = (i: number) => W / 2 + (i - (n - 1) / 2) * slot, FL = 540, mid = (n - 1) / 2;
+  const sorted = num.length < n ? vals : [...num].sort((a, b) => a - b), orders: [number, any[]][] = [[-99, vals]];
+  if (e.shuffle) orders.push([A.shuffle_at ?? e.at, e.shuffle]);
+  if (A.sort_at !== undefined) orders.push([A.sort_at, sorted]);
+  const DUR = 0.95, fin = orders[orders.length - 1][1], colours = ['cyan', 'orange', 'purple', 'lime', 'red'];
+  const mOn = A.mid_at !== undefined && t >= A.mid_at, sOn = A.spot_at !== undefined && t >= A.spot_at, sk = sOn ? springAt(f, fps, A.spot_at) : mOn ? springAt(f, fps, A.mid_at) : 0;
+  return <div style={{position: 'relative', width: W, height: 640}}>
+    <svg width={W} height={640} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+      <defs><linearGradient id="floe" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffffff" /><stop offset="100%" stopColor="#c4e4fb" /></linearGradient></defs>
+      {phone ? <rect x={30} y={FL} width={W - 60} height={40} rx={18} fill="#b5763c" stroke="#8a5424" strokeWidth={5} />
+        : <><path d={`M36,${FL + 8} L90,${FL + 78} H990 L1044,${FL + 8} Z`} fill="#6fb6ea" /><ellipse cx={W / 2} cy={FL + 6} rx={506} ry={46} fill="url(#floe)" /></>}
+      {sk > 0 && <g transform={`translate(${W / 2},${phone ? FL + 20 : FL + 14}) scale(${sk})`}><ellipse rx={slot * 0.46} ry={phone ? 15 : 28} fill={mOn ? PAL.lime[1] : PAL.pink[1]} /></g>}
+    </svg>
+    {vals.map((v, i) => {
+      let x = X(i), hop = 0, z = 1;
+      for (let o = 1; o < orders.length; o++) { const [at, ord] = orders[o], u = clamp((t - at) / DUR), to = X(ord.indexOf(v)); if (u > 0 && u < 1 && Math.abs(to - x) > 1) { hop = Math.abs(Math.sin(u * Math.PI * 3)) * 34; z = to > x ? 3 : 2; } x += (to - x) * Easing.inOut(Easing.cubic)(u); }
+      const rank = fin.indexOf(v), edge = Math.min(rank, n - 1 - rank), oa = A.out_at?.[edge], gone = oa !== undefined && edge < mid ? ease((t - oa) / 0.4) : 0, isMid = rank === mid;
+      const k = isMid && mOn ? springAt(f, fps, A.mid_at, {damping: 9, stiffness: 170, mass: 0.7}) : 0, pop = springAt(f, fps, e.at + (e.anim === 'none' ? -9 : 0.08 * i));
+      const jump = k > 0 ? Math.abs(Math.sin((t - A.mid_at) * 5)) * 26 * Math.exp(-(t - A.mid_at) * 0.6) : 0;
+      const ch = e.change && e.change[0] === v && A.change_at !== undefined && t >= A.change_at, shown = ch ? e.change[1] : v, ck = ch ? ease((t - A.change_at) / 0.7) : 0;
+      const val = v === '?' ? (top + lo) / 2 : Number(v) + (ch ? (Number(e.change[1]) - Number(v)) * ck : 0);
+      const wrap: React.CSSProperties = {position: 'absolute', zIndex: k > 0 ? 5 : z, transformOrigin: '50% 100%', opacity: 1 - 0.5 * gone, filter: SHADOW + (gone ? ` grayscale(${gone})` : '')};
+      const cross = gone > 0 && <svg key="x" viewBox="0 0 100 100" style={{position: 'absolute', left: X(rank) - 48, top: FL - 116, width: 96, height: 96, zIndex: 6, transform: `scale(${springAt(f, fps, oa)})`}}><path d="M20,20 L80,80 M80,20 L20,80" stroke={PAL.pink[1]} strokeWidth={17} strokeLinecap="round" /></svg>;
+      if (phone) { const w = slot * 0.84, h = 350, bh = (h - 44) * clamp(val / top);
+        return <React.Fragment key={i}><div style={{...wrap, left: x - w / 2, top: FL - h - hop - jump, width: w, height: h, transform: `scale(${pop * (1 + 0.1 * k)}) rotate(${ch ? Math.sin((t - A.change_at) * 34) * 4 * Math.exp(-(t - A.change_at) * 2.5) : hop ? Math.sin(t * 16) * 4 : 0}deg)`}}>
+          <div style={{position: 'absolute', inset: 0, borderRadius: 32, background: 'linear-gradient(145deg,#46507a,#171e38)', boxShadow: k > 0 ? `0 0 0 ${9 * k}px ${PAL.lime[1]}` : undefined}} />
+          <div style={{position: 'absolute', left: 11, right: 11, top: 22, bottom: 22, borderRadius: 18, overflow: 'hidden', background: '#f3f6ff'}}>
+            <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: bh, background: k > 0 ? 'linear-gradient(180deg,#8ff0b6,#4fcf88)' : ch ? 'linear-gradient(180deg,#ffb3c9,#ff7aa2)' : 'linear-gradient(180deg,#a9ccff,#6aa8ff)'}} />
+            <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingBottom: 80}}><Txt size={String(shown).length > 1 ? 104 : 124} c={OBJ_INK}>{shown}</Txt><Txt size={46} c={OBJ_INK}>{e.unit || 'hours'}</Txt></div></div></div>{cross}</React.Fragment>; }
+      const s = (slot / 300) * (0.86 + 0.52 * (top === lo ? 1 : (val - lo) / (top - lo))), w = 240 * s, h = 334 * s, seed = Number(v) || 3;
+      return <React.Fragment key={i}><svg viewBox="0 0 240 334" style={{...wrap, overflow: 'visible', left: x - w / 2, top: FL + 14 - h - hop - jump, width: w, height: h,
+        transform: `scale(${pop * (1 + 0.08 * k)}) rotate(${hop ? Math.sin(t * 17) * 7 : Math.sin(t * 2.2 + seed) * 2}deg)`}}>
+        <Penguin v={String(shown)} q={v === '?'} c={PAL[colours[num.slice().sort((a, b) => a - b).indexOf(Number(v)) % 5] || 'cyan']} flap={hop || jump ? 22 * Math.abs(Math.sin(t * 14)) : 4 + 4 * Math.sin(t * 3 + seed)} blink={(t + seed * 0.7) % 2.9 < 0.12} nc={k > 0 ? PAL.lime[1] : OBJ_INK} />
+      </svg>{cross}</React.Fragment>; })}
+    {mOn && <Burst at={A.mid_at} x={W / 2} y={FL - 220} n={9} />}
+    {e.no && <div style={{position: 'absolute', left: 40, top: 20, width: 100, height: 100, borderRadius: 50, background: `linear-gradient(145deg,${PAL.pink[0]},${PAL.pink[1]})`, boxShadow: SOFT, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${springAt(f, fps, e.at)})`}}><Txt size={68} c="#fff">{e.no}</Txt></div>}
+  </div>;
+};
 // a thing with a swinging price tag that flips to a new price; underneath, the old price as coins and the extra coin(s) next to it.
 // match: the old coins are counted one by one next to the extra coin, so "1 out of 4" can be seen (percentage change). trail: every price change stays on screen as a chain
 const PCoin: React.FC<{v: string; size: number; green?: boolean}> = ({v, size, green}) => {
@@ -848,7 +908,7 @@ const Cta: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, price: Price, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -873,6 +933,7 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'notes') { if (e.A.fill_at !== undefined) add(e.A.fill_at, 'whoosh', 0.35); if (e.A.merge_at !== undefined) add(e.A.merge_at + 0.75, 'ding', 0.5); }
   if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
   if (e.type === 'hill') (e.A.rolls_at || []).forEach((x: number) => add(x, 'whoosh', 0.35));
+  if (e.type === 'lineup') { [e.A.shuffle_at, e.A.sort_at, e.A.change_at].forEach((x) => add(x, 'whoosh', 0.35)); add(e.A.mid_at, 'ding', 0.5); }
   if (e.type === 'price') { (e.A.flip_at || []).forEach((x: number) => add(x, 'whoosh', 0.35)); if (e.A.extra_at !== undefined) add(e.A.extra_at + 0.3, 'ding', 0.45); }
   if ((e.type === 'taxi' || e.type === 'crowd') && e.A.drive_at !== undefined) add(e.A.drive_at, 'whoosh', 0.35);
   return out;
