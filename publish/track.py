@@ -19,7 +19,7 @@ LOG, METRICS, REPORT = "content/published.json", "content/metrics.json", "conten
 LATE = datetime.timedelta(hours=2)
 SERVICES = ("youtube", "instagram", "tiktok")
 QUERY = """query($first: Int, $after: String, $input: PostsInput!) { posts(first: $first, after: $after, input: $input) {
-  edges { node { id status dueAt sentAt channelService text error { message } metrics { type value } metricsUpdatedAt } }
+  edges { node { id status dueAt sentAt channelService notificationStatus text error { message } metrics { type value } metricsUpdatedAt } }
   pageInfo { hasNextPage endCursor } } }"""
 
 def fetch(max_pages=20):
@@ -45,6 +45,7 @@ def update_statuses(log, posts, now):
             due = buf.parse(n["dueAt"]) if n.get("dueAt") else None
             if st not in ("sent", "error") and due and now > due + LATE: st = "late"
             r["status"] = st
+            if n.get("notificationStatus"): r["notification"] = n["notificationStatus"]      # notified | markedAsPublished
             if st == "error": r["error"] = n.get("error") or r.get("error")
             else: r.pop("error", None)
             if st in ("error", "late") and before != st and (due is None or now - due < datetime.timedelta(days=4)):
@@ -75,6 +76,8 @@ def report(log, metrics, now):
            if r.get("status") in ("error", "late") and (e["id"], s) not in on
            and (now.date() - datetime.date.fromisoformat(e["date"])).days <= 4]
     L += bad or ["None."]
+    todo = [e["id"] for e in log if (y := e.get("result", {}).get("youtube", {})).get("notify") and y.get("status") == "sent" and y.get("notification") != "markedAsPublished"]
+    if todo: L += ["", "## YouTube reminders not marked as published in the Buffer app"] + [f"- `{v}`" for v in todo]
     missing = [e["id"] for e in log if (e["id"], "youtube") not in on and e["result"].get("youtube", {}).get("status") not in ("scheduled", "sending")]
     L += ["", "## Never reached YouTube"] + ([f"- `{v}`" for v in missing] or ["None."])
     fmt = {e["id"]: e.get("format") for e in log}

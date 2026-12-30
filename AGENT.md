@@ -89,7 +89,7 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
 10. Open the draft for approval: `bash scripts/open_draft.sh <id>`
    (puts the video on a throwaway `media/<id>` branch, the spec on `draft/<id>`, and opens a PR). New or changed picture elements (`remotion/`, `engine/`, `qa/`, `AGENT.md`, `specs/examples/`) go into this same PR: the script adds them. Commit nothing else.
 11. Send the human the video file plus the PR link, with one line on today's format and what's different.
-   **Merging the PR = approval**: a GitHub Action then posts to YouTube, Instagram and TikTok.
+   **Merging the PR = approval**: a GitHub Action then posts to Instagram and TikTok, and sends a Buffer reminder to Prav's phone to finish the YouTube Short in the YouTube app.
    A PR closed with a comment = rejection. The next run must copy that feedback into `content/lessons.md`
    (one line, imperative) and then remake that topic.
 

@@ -58,6 +58,7 @@ jobs:
           POST_AT_LOCAL: ${{ vars.POST_AT_LOCAL }}
           ONLY_PLATFORMS: ${{ inputs.platforms }}
           YT_GAP_MIN: ${{ vars.YT_GAP_MIN }}
+          YT_SCHEDULING: ${{ vars.YT_SCHEDULING }}
         run: |
           pip install -q requests
           python publish/post.py "drafts/${{ steps.d.outputs.id }}.json" /tmp/v/video.mp4

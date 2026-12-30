@@ -11,6 +11,9 @@ YouTube: Buffer's Free plan allows 1 YouTube Short per channel per ROLLING 24 h 
      the later of Buffer's own post list for the channel (includes posts made by hand in Buffer) and
      content/published.json ("youtube_at"); TikTok and Instagram still go out at once.
      YT_GAP_MIN defaults to 1450 (24 h 10 min); set it to 0 on a paid plan.
+     Since 2026-12-30 the Free plan refuses automatic YouTube posts, so YT_SCHEDULING defaults to "notification"
+     ("Notify Me"): Buffer sends a push to the Buffer phone app and a person finishes the Short in the YouTube app.
+     No 24 h spacing then. Set YT_SCHEDULING=automatic on a paid plan.
 After posting, each immediate post's final status is polled; a platform that fails makes the run fail.
 Docs: https://developers.buffer.com (GraphQL at https://api.buffer.com, uploads at https://uploads.buffer.com)
 """
@@ -35,7 +38,7 @@ def org_and_channels():
     orgs = gql("query { account { organizations { id name } } }")["account"]["organizations"]
     if not orgs: sys.exit("no Buffer organization")
     org = orgs[0]["id"]
-    chans = gql("query($o: OrganizationId!) { channels(input: {organizationId: $o}) { id name service isQueuePaused } }", {"o": org})["channels"]
+    chans = gql("query($o: OrganizationId!) { channels(input: {organizationId: $o}) { id name service isQueuePaused hasActiveMemberDevice } }", {"o": org})["channels"]
     return org, chans
 
 def inspect():
@@ -95,6 +98,9 @@ def when():
 
 YT_GAP = datetime.timedelta(minutes=int(os.environ.get("YT_GAP_MIN") or 1450))   # unset or empty repo variable -> default; "0" disables
 PUBLISHED = os.environ.get("PUBLISHED_JSON", "content/published.json")
+
+YT_NOTIFY = (os.environ.get("YT_SCHEDULING") or "notification").strip().lower() == "notification"
+NOTIFY_IN = datetime.timedelta(minutes=3)   # the reminder is a scheduled post, due a moment after the upload
 
 def iso(t): return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 def parse(s): return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -210,10 +216,17 @@ def main():
     results, failed, due_by = {}, [], {}
     for c in targets:
         svc = c["service"].lower(); m, du = mode, due
-        if svc == "youtube":
+        notify = svc == "youtube" and YT_NOTIFY
+        if notify:
+            if not c.get("hasActiveMemberDevice"):
+                print("::warning::youtube: no phone with the Buffer app and notifications on, so Buffer cannot send the reminder")
+            if not du: m, du = "customScheduled", iso(datetime.datetime.now(datetime.timezone.utc) + NOTIFY_IN)
+            due_by["youtube_at"] = du
+            print(f"youtube: Notify Me -> reminder on the phone at {du} (UTC)")
+        elif svc == "youtube":
             m, du, t = youtube_when(mode, due, buffer_last_youtube(org, c["id"]) if YT_GAP else None); due_by["youtube_at"] = iso(t)
             if du: print(f"youtube: Buffer Free allows 1 Short per rolling 24 h -> scheduled for {du} (UTC)")
-        inp = {"channelId": c["id"], "text": texts[svc], "schedulingType": "automatic", "mode": m,
+        inp = {"channelId": c["id"], "text": texts[svc], "schedulingType": "notification" if notify else "automatic", "mode": m,
                "assets": [{"video": {"id": aid}}], "metadata": {svc: meta[svc]}}
         if du: inp["dueAt"] = du
         try:
@@ -222,10 +235,11 @@ def main():
             res = {"message": str(e)}
         res = dict(res or {}); res["mode"] = m
         if du: res["dueAt"] = du
+        if notify: res["notify"] = True
         print(svc, "->", res); results[svc] = res
         if not res.get("post"): failed.append(svc)
     # Buffer accepts a post first and publishes it a little later: wait for the real outcome of immediate posts
-    pending = {s_: r["post"]["id"] for s_, r in results.items() if r.get("post") and r["mode"] == "shareNow"}
+    pending = {s_: r["post"]["id"] for s_, r in results.items() if r.get("post") and (r["mode"] == "shareNow" or (r.get("notify") and not due))}
     for _ in range(int(os.environ.get("STATUS_WAIT_POLLS", "24"))):          # up to ~6 min
         if not pending: break
         time.sleep(15)
@@ -236,11 +250,11 @@ def main():
             if is_failed(st):
                 results[s_]["error"] = st.get("error") or st.get("errorMessage") or st.get("failedReason") or st.get("status")
                 print(f"::error::{s_} post failed in Buffer: {results[s_]['error']}"); failed.append(s_); pending.pop(s_)
-            elif is_sent(st): print(f"{s_}: sent"); pending.pop(s_)
+            elif is_sent(st): print(f"{s_}: " + ("reminder sent to the phone, finish it in the YouTube app" if results[s_].get("notify") else "sent")); pending.pop(s_)
     for s_ in pending: print(f"::warning::{s_}: Buffer had not confirmed the post yet (status {results[s_].get('status')})")
     json.dump({"id": d["id"], "mode": mode, "dueAt": due, "results": results, **due_by,
                "posted_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}, open("post_result.json", "w"), indent=1)
-    later = [s_ for s_, r in results.items() if r.get("post") and r["mode"] != "shareNow"]
+    later = [s_ for s_, r in results.items() if r.get("post") and r["mode"] != "shareNow" and not (r.get("notify") and not due)]
     if later: print(f"::notice::scheduled, not confirmed yet: {later} (publish/track.py checks them daily)")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh: fh.write(f"scheduled={'true' if later or pending else 'false'}\n")

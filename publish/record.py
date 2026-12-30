@@ -19,7 +19,7 @@ if entry is None:
     entry["duration"] = d.get("duration"); entry["renderer"] = m.get("renderer", "remotion" if "theme" not in spec else "pil")
     if "theme" in spec: entry["theme"] = spec["theme"]
     log.append(entry)
-entry.setdefault("result", {}).update(res.get("results", {}))
+entry.setdefault("result", {}).update(res.get("results", {}))   # "notify": true = Buffer only sent a reminder
 if res.get("youtube_at"): entry["youtube_at"] = res["youtube_at"]
 json.dump(log, open("content/published.json", "w"), indent=1, ensure_ascii=False)
 print("recorded", d["id"], sorted(res.get("results", {})))
