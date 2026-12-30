@@ -728,5 +728,45 @@
   "renderer": "pil",
   "theme": "neon",
   "youtube_at": "2026-12-28T11:28:58.000Z"
+ },
+ {
+  "id": "2026-12-30-median",
+  "title": "Why the news uses the median, not the mean 🐧🏠",
+  "date": "2026-12-30",
+  "visuals": [
+   "choice",
+   "equation",
+   "lineup"
+  ],
+  "answer": "1: A, 3 (in order: 3, 4, 9, so 4 is the middle; with 6 the median would be 6). 2: B, No (1, 2, 3, 4, 12: the middle is still 3 hours)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b34ea5fefeef029ca01507d"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "message": "Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan.",
+    "mode": "shareNow"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b34ea6a897ea29066751797"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "pick-one",
+  "hook": "choice",
+  "challenge_type": "missing-number",
+  "strand": "statistics",
+  "topic": "mode-median",
+  "duration": 71.71,
+  "renderer": "pil",
+  "theme": "pop",
+  "youtube_at": "2026-12-30T11:26:34.000Z"
  }
 ]
