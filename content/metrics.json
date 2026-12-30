@@ -26,7 +26,7 @@
   "repost": true,
   "sent_at": "2026-12-08T18:59:20.515Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-08-two-coins"
  },
  "6b1853e17c0d254cb124d4d3": {
@@ -74,7 +74,7 @@
   "repost": false,
   "sent_at": "2026-12-09T09:56:15.529Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-09-ten-percent"
  },
  "6b1925bf8d93045528a81a59": {
@@ -122,7 +122,7 @@
   "repost": false,
   "sent_at": "2026-12-10T10:40:40.284Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-10-negative-numbers"
  },
  "6b1a81a9d9fea6d038306a8f": {
@@ -170,7 +170,7 @@
   "repost": false,
   "sent_at": "2026-12-11T10:20:39.259Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-11-half-of-a-half"
  },
  "6b1bce7753133fb5cc3ec63e": {
@@ -211,14 +211,14 @@
  "6b1d1c0be4127730e1539c68": {
   "metrics": {
    "comments": 2,
-   "engagementRate": 1.3,
+   "engagementRate": 1.29,
    "reactions": 14,
-   "views": 1233
+   "views": 1238
   },
   "repost": false,
   "sent_at": "2026-12-12T10:03:56.737Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-12-solve-x-plus"
  },
  "6b1d1c0deb81417f37001183": {
@@ -261,12 +261,12 @@
    "comments": 1,
    "engagementRate": 0.92,
    "reactions": 8,
-   "views": 978
+   "views": 979
   },
   "repost": false,
   "sent_at": "2026-12-13T10:52:36.181Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-13-area-rectangle"
  },
  "6b1e78f474fb13340947cfcc": {
@@ -307,14 +307,14 @@
  "6b1fc400b1b8b7edcb54d1f9": {
   "metrics": {
    "comments": 0,
-   "engagementRate": 1.15,
+   "engagementRate": 1.14,
    "reactions": 3,
-   "views": 260
+   "views": 264
   },
   "repost": false,
   "sent_at": "2026-12-14T10:25:05.776Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-14-mean-average"
  },
  "6b1fc402e7bab4aa597908cf": {
@@ -355,14 +355,14 @@
  "6b21186edb2b2670abc60ec7": {
   "metrics": {
    "comments": 1,
-   "engagementRate": 2.13,
+   "engagementRate": 2.12,
    "reactions": 5,
-   "views": 282
+   "views": 283
   },
   "repost": false,
   "sent_at": "2026-12-15T10:37:36.781Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-15-sohcahtoa-sin"
  },
  "6b211871db2b2670abc60eca": {
@@ -410,7 +410,7 @@
   "repost": true,
   "sent_at": "2026-12-18T10:57:11.125Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-16-straight-line-graph"
  },
  "6b22622e2991220855a0bffe": {
@@ -453,12 +453,12 @@
    "comments": 0,
    "engagementRate": 1.23,
    "reactions": 5,
-   "views": 407
+   "views": 408
   },
   "repost": false,
   "sent_at": "2026-12-17T10:49:00.123Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.912Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-17-ratio-sharing"
  },
  "6b23be1dc4a09de3c85aca27": {
@@ -534,14 +534,14 @@
  "6b26739187352906be2091a6": {
   "metrics": {
    "comments": 1,
-   "engagementRate": 2.55,
+   "engagementRate": 2.53,
    "reactions": 3,
-   "views": 157
+   "views": 158
   },
   "repost": false,
   "sent_at": "2026-12-19T12:07:47.787Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-19-speed-distance-time"
  },
  "6b267394d0c4ec9f2a5b86b8": {
@@ -616,15 +616,15 @@
  },
  "6b292d712ace854902e1a6f9": {
   "metrics": {
-   "comments": 11,
-   "engagementRate": 1.88,
+   "comments": 12,
+   "engagementRate": 1.98,
    "reactions": 8,
    "views": 1009
   },
   "repost": false,
   "sent_at": "2026-12-21T13:45:23.524Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-21-spinner-quarters"
  },
  "6b292d740acba95d98f50f13": {
@@ -672,7 +672,7 @@
   "repost": false,
   "sent_at": "2026-12-22T15:04:17.674Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-22-solve-2x"
  },
  "6b2a5c4f450091ed15022d48": {
@@ -720,7 +720,7 @@
   "repost": false,
   "sent_at": "2026-12-23T15:14:31.568Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-23-perimeter"
  },
  "6b2ba5b3d2c51bc3825bb450": {
@@ -786,7 +786,7 @@
   "repost": false,
   "sent_at": "2026-12-24T15:24:46.653Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-24-simplify-fractions"
  },
  "6b2e5d839150bd720a3ad126": {
@@ -834,7 +834,7 @@
   "repost": false,
   "sent_at": "2026-12-25T15:35:04.828Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-25-compound-interest"
  },
  "6b30e8c33e18cd5004a08367": {
@@ -859,12 +859,12 @@
    "comments": 0,
    "engagementRate": 0,
    "reactions": 0,
-   "views": 74
+   "views": 80
   },
   "repost": false,
   "sent_at": "2026-12-27T10:30:41.476Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.415Z",
   "video": "2026-12-27-rounding"
  },
  "6b30e8d17b4f623d925fad33": {
@@ -907,12 +907,12 @@
    "comments": 0,
    "engagementRate": 0,
    "reactions": 0,
-   "views": 81
+   "views": 100
   },
   "repost": false,
   "sent_at": "2026-12-28T11:29:00.214Z",
   "service": "youtube",
-  "updated_at": "2026-12-29T06:26:10.911Z",
+  "updated_at": "2026-12-30T12:26:02.414Z",
   "video": "2026-12-28-percent-change"
  },
  "6b3247fdf9cc51f51ed40206": {
@@ -966,5 +966,30 @@
   "service": "tiktok",
   "updated_at": "2026-12-29T20:52:50.295Z",
   "video": "2026-12-25-compound-interest"
+ },
+ "6b34ea5fefeef029ca01507d": {
+  "metrics": {
+   "averageTimeWatched": 0,
+   "comments": 0,
+   "engagementRate": 0,
+   "reach": 0,
+   "reactions": 0,
+   "shares": 0,
+   "totalTimeWatched": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-30T11:28:06.683Z",
+  "service": "tiktok",
+  "updated_at": "2026-12-30T11:26:23.852Z",
+  "video": "2026-12-30-median"
+ },
+ "6b34ea6a897ea29066751797": {
+  "metrics": {},
+  "repost": false,
+  "sent_at": "2026-12-30T11:27:31.401Z",
+  "service": "instagram",
+  "updated_at": "2026-12-30T11:26:34.443Z",
+  "video": "2026-12-30-median"
  }
 }
