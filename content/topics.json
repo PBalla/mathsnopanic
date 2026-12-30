@@ -259,7 +259,7 @@
   "step": "Median of 7, 2 and 5?",
   "rule": "Put them in order, then take the middle one.",
   "visual": "rows",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "range-spread",

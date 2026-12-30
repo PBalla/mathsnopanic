@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-30-median",
+ "title": "Why the news uses the median, not the mean 🐧🏠",
+ "description": "Line up, then take the middle: that's the median. See why one mansion can't fool it. Two challenges at the end: comment both letters 👇",
+ "tags": [
+  "GCSE maths",
+  "Junior Cycle maths",
+  "Leaving Cert Ordinary Level",
+  "GCSE Foundation",
+  "median",
+  "averages",
+  "statistics",
+  "maths revision"
+ ],
+ "answer": "1: A, 3 (in order: 3, 4, 9, so 4 is the middle; with 6 the median would be 6). 2: B, No (1, 2, 3, 4, 12: the middle is still 3 hours)",
+ "first_comment": "",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "media_branch": "media/2026-12-30-median",
+ "duration": 71.71,
+ "ai_disclosure": true,
+ "format": "pick-one",
+ "hook": "choice",
+ "challenge_type": "missing-number"
+}
