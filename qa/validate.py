@@ -24,7 +24,7 @@ PROMISES = {
     "spinner": {"spinner"}, "spin": {"spinner"}, "coin": {"coins"}, "coins": {"coins"}, "dice": {"dice"}, "die": {"dice"},
     "sweet": {"bag", "share"}, "sweets": {"bag", "share"}, "bag": {"bag", "share"}, "ladder": {"ladder"},
     "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
-    "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline", "lineup:penguin", "lineup:phone"}, "penguin": {"lineup:penguin"}, "penguins": {"lineup:penguin"}, "phone": {"lineup:phone"}, "phones": {"lineup:phone"}, "triangle": {"triangle", "ladder"},
+    "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline", "lineup:penguin", "lineup:phone", "lineup:house"}, "penguin": {"lineup:penguin"}, "penguins": {"lineup:penguin"}, "house": {"lineup:house"}, "mansion": {"lineup:house"}, "phone": {"lineup:phone"}, "phones": {"lineup:phone"}, "triangle": {"triangle", "ladder"},
     "squares": {"grid", "chocolate"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
     "window": {"outline:window"}, "lights": {"outline:window"}, "fence": {"outline:garden"}, "garden": {"outline:garden"}, "pitch": {"outline:pitch"},
     "pizza": {"pizza"}, "slice": {"pizza"}, "slices": {"pizza"}, "clock": {"clock"}, "chocolate": {"chocolate"},

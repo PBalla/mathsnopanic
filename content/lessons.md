@@ -1,4 +1,6 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Keep the proven flow (model: sohcahtoa-sin): simple example that introduces the concept → harder one worked through with the reveal → name and rule → a full practical scene on where it is used and why → challenges. Never drop or shrink the practical scene (Prav, 2026-12-30, #37).
+- The opening question must suit 13–16 year olds: no giveaway whose answer is already visible in the picture (Prav, 2026-12-30, #37).
 - Mix the scene transitions and match them to the theme; never make every cut a swipe (Prav, 2026-12-26, #34).
 - #33 (density) was rejected: don't remake it, and never pick a physics topic (density, Ohm's law, forces…). Topics must be maths first (Prav, 2026-12-26, #33).
 - Speak slowly on every line, not only the opening one, and leave a clear pause after each new idea; if a scene runs long, cut words, never pauses (Prav, 2026-12-26, #33).
@@ -29,7 +31,7 @@
 - Challenge = one small twist, still answerable from the screen. Rotate the type: harder-start → missing-number → real-world → bigger-jump (continue from meta.challenge_type of the latest spec in specs/; start at harder-start). Set meta.challenge_type. Model: specs/examples/negative-numbers-v2.json once PR #5 is merged.
 - Rotate strands: pick the first todo topic whose strand hasn't had a video yet this cycle; repeat no strand until every strand has had one (#3: spinner was probability again — don't remake it until probability's turn comes back).
 - Don't put exam names (GCSE, Junior Cycle) in the video; use tags only.
-- Target teens who find maths hard: start with a question they will get right, then one small step.
+- Target teens who find maths hard: start with a simple example they can get right, but not a giveaway (see #37), then one small step.
 - Slow down: give 3–5 s of real thinking time with a visible timer after every question.
 - Never stack several ideas, history or famous names into one Short.
 - Clever "gotcha" puzzles (e.g. 6 dice = guaranteed six?) are too hard for this audience: avoid.

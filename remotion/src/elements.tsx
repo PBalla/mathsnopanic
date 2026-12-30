@@ -791,17 +791,18 @@ const Penguin: React.FC<{v: string; c: string[]; q?: boolean; flap: number; blin
 };
 const Lineup: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
-  const vals: (number | string)[] = e.values || [7, 2, 5], n = vals.length, phone = e.kind === 'phone', A = e.A, num = vals.filter((v) => v !== '?').map(Number);
-  const top = e.max ?? Math.max(...num), lo = Math.min(...num), slot = Math.min(300, 1000 / n), X = (i: number) => W / 2 + (i - (n - 1) / 2) * slot, FL = 540, mid = (n - 1) / 2;
+  const vals: (number | string)[] = e.values || [7, 2, 5], n = vals.length, phone = e.kind === 'phone', A = e.A, house = e.kind === 'house', num = vals.filter((v) => v !== '?').map(Number);
+  const top = e.max ?? Math.max(...num), lo = Math.min(...num), slot = Math.min(300, (phone ? 1000 : 920) / n), X = (i: number) => W / 2 + (i - (n - 1) / 2) * slot, FL = 540, mid = (n - 1) / 2;
   const sorted = num.length < n ? vals : [...num].sort((a, b) => a - b), orders: [number, any[]][] = [[-99, vals]];
   if (e.shuffle) orders.push([A.shuffle_at ?? e.at, e.shuffle]);
   if (A.sort_at !== undefined) orders.push([A.sort_at, sorted]);
   const DUR = 0.95, fin = orders[orders.length - 1][1], colours = ['cyan', 'orange', 'purple', 'lime', 'red'];
-  const mOn = A.mid_at !== undefined && t >= A.mid_at, sOn = A.spot_at !== undefined && t >= A.spot_at, sk = sOn ? springAt(f, fps, A.spot_at) : mOn ? springAt(f, fps, A.mid_at) : 0;
+  const mOn = A.mid_at !== undefined && t >= A.mid_at, sOn = A.spot_at !== undefined && t >= A.spot_at && !(t >= A.sort_at + 0.15), sk = sOn ? springAt(f, fps, A.spot_at) : mOn ? springAt(f, fps, A.mid_at) : 0;
   return <div style={{position: 'relative', width: W, height: 640}}>
     <svg width={W} height={640} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
       <defs><linearGradient id="floe" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#ffffff" /><stop offset="100%" stopColor="#c4e4fb" /></linearGradient></defs>
       {phone ? <rect x={30} y={FL} width={W - 60} height={40} rx={18} fill="#b5763c" stroke="#8a5424" strokeWidth={5} />
+        : house ? <rect x={20} y={FL - 6} width={W - 40} height={56} rx={26} fill="#58b368" stroke="#3b8c4d" strokeWidth={5} />
         : <><path d={`M36,${FL + 8} L90,${FL + 78} H990 L1044,${FL + 8} Z`} fill="#6fb6ea" /><ellipse cx={W / 2} cy={FL + 6} rx={506} ry={46} fill="url(#floe)" /></>}
       {sk > 0 && <g transform={`translate(${W / 2},${phone ? FL + 20 : FL + 14}) scale(${sk})`}><ellipse rx={slot * 0.46} ry={phone ? 15 : 28} fill={mOn ? PAL.lime[1] : PAL.pink[1]} /></g>}
     </svg>
@@ -814,14 +815,19 @@ const Lineup: React.FC<P> = ({e}) => {
       const ch = e.change && e.change[0] === v && A.change_at !== undefined && t >= A.change_at, shown = ch ? e.change[1] : v, ck = ch ? ease((t - A.change_at) / 0.7) : 0;
       const val = v === '?' ? (top + lo) / 2 : Number(v) + (ch ? (Number(e.change[1]) - Number(v)) * ck : 0);
       const wrap: React.CSSProperties = {position: 'absolute', zIndex: k > 0 ? 5 : z, transformOrigin: '50% 100%', opacity: 1 - 0.5 * gone, filter: SHADOW + (gone ? ` grayscale(${gone})` : '')};
-      const cross = gone > 0 && <svg key="x" viewBox="0 0 100 100" style={{position: 'absolute', left: X(rank) - 48, top: FL - 116, width: 96, height: 96, zIndex: 6, transform: `scale(${springAt(f, fps, oa)})`}}><path d="M20,20 L80,80 M80,20 L20,80" stroke={PAL.pink[1]} strokeWidth={17} strokeLinecap="round" /></svg>;
+      const cross = gone > 0 && <svg key="x" viewBox="0 0 100 100" style={{position: 'absolute', left: X(rank) - 48, top: phone ? FL - 116 : FL + 6, width: 96, height: 96, zIndex: 6, transform: `scale(${springAt(f, fps, oa)})`}}><path d="M20,20 L80,80 M80,20 L20,80" stroke={PAL.pink[1]} strokeWidth={17} strokeLinecap="round" /></svg>;
       if (phone) { const w = slot * 0.84, h = 350, bh = (h - 44) * clamp(val / top);
         return <React.Fragment key={i}><div style={{...wrap, left: x - w / 2, top: FL - h - hop - jump, width: w, height: h, transform: `scale(${pop * (1 + 0.1 * k)}) rotate(${ch ? Math.sin((t - A.change_at) * 34) * 4 * Math.exp(-(t - A.change_at) * 2.5) : hop ? Math.sin(t * 16) * 4 : 0}deg)`}}>
           <div style={{position: 'absolute', inset: 0, borderRadius: 32, background: 'linear-gradient(145deg,#46507a,#171e38)', boxShadow: k > 0 ? `0 0 0 ${9 * k}px ${PAL.lime[1]}` : undefined}} />
           <div style={{position: 'absolute', left: 11, right: 11, top: 22, bottom: 22, borderRadius: 18, overflow: 'hidden', background: '#f3f6ff'}}>
             <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: bh, background: k > 0 ? 'linear-gradient(180deg,#8ff0b6,#4fcf88)' : ch ? 'linear-gradient(180deg,#ffb3c9,#ff7aa2)' : 'linear-gradient(180deg,#a9ccff,#6aa8ff)'}} />
-            <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingBottom: 80}}><Txt size={String(shown).length > 1 ? 104 : 124} c={OBJ_INK}>{shown}</Txt><Txt size={46} c={OBJ_INK}>{e.unit || 'hours'}</Txt></div></div></div>{cross}</React.Fragment>; }
-      const s = (slot / 300) * (0.86 + 0.52 * (top === lo ? 1 : (val - lo) / (top - lo))), w = 240 * s, h = 334 * s, seed = Number(v) || 3;
+            <div style={{position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingBottom: 80}}><Txt size={String(shown).length > 1 ? 104 : 124} c={OBJ_INK}>{shown}</Txt><Txt size={46} c={OBJ_INK}>{e.unit || (Number(shown) === 1 ? 'hour' : 'hours')}</Txt></div></div></div>{cross}</React.Fragment>; }
+      if (house) { const big = e.mansion === v, w = slot * (big ? 0.84 : 0.62 + 0.42 * Math.sqrt((val - lo) / Math.max(1, top - lo))), fl = e.flash === v && t >= A.flash_at, j = fl ? Math.abs(Math.sin((t - A.flash_at) * 6)) * 26 * Math.exp(-(t - A.flash_at) * 1.4) : 0;
+        return <React.Fragment key={i}><div style={{...wrap, left: x - w / 2, top: FL + 16 - w - hop - jump - j, width: w, height: w, transform: `scale(${pop * (1 + 0.1 * k)}) rotate(${hop ? Math.sin(t * 16) * 4 : 0}deg)`}}>
+          {big && [-1, 1].map((q) => <Img key={q} src={staticFile('icons/house.png')} style={{position: 'absolute', width: w * 0.64, height: w * 0.64, left: w * (0.18 + 0.4 * q), bottom: 0, transform: q > 0 ? 'scaleX(-1)' : undefined}} />)}
+          <Img src={staticFile('icons/house.png')} style={{position: 'relative', width: w, height: w}} />
+          <Card style={{position: 'absolute', left: '50%', top: -92, padding: '8px 26px', whiteSpace: 'nowrap', transform: 'translateX(-50%)', boxShadow: k > 0 || fl ? `${SOFT}, 0 0 0 8px ${k > 0 ? PAL.lime[1] : PAL.pink[1]}` : SOFT}}><Txt size={66} c={k > 0 ? col('lime') : fl ? col('pink') : INK}>{e.labels?.[i] ?? shown}</Txt></Card></div>{cross}</React.Fragment>; }
+      const s = (slot / 300) * (0.86 + 0.52 * (e.same ? 0.62 : top === lo ? 1 : (val - lo) / (top - lo))), w = 240 * s, h = 334 * s, seed = Number(v) || 3;
       return <React.Fragment key={i}><svg viewBox="0 0 240 334" style={{...wrap, overflow: 'visible', left: x - w / 2, top: FL + 14 - h - hop - jump, width: w, height: h,
         transform: `scale(${pop * (1 + 0.08 * k)}) rotate(${hop ? Math.sin(t * 17) * 7 : Math.sin(t * 2.2 + seed) * 2}deg)`}}>
         <Penguin v={String(shown)} q={v === '?'} c={PAL[colours[num.slice().sort((a, b) => a - b).indexOf(Number(v)) % 5] || 'cyan']} flap={hop || jump ? 22 * Math.abs(Math.sin(t * 14)) : 4 + 4 * Math.sin(t * 3 + seed)} blink={(t + seed * 0.7) % 2.9 < 0.12} nc={k > 0 ? PAL.lime[1] : OBJ_INK} />

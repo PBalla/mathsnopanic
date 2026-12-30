@@ -8,8 +8,8 @@
   "format": "pick-one",
   "hook": "choice",
   "challenge_type": "missing-number",
-  "title": "7, 2, 5: which one is the middle? Ask the penguins 🐧",
-  "description": "The middle number has a name and a two-step trick: line up, then look. Two challenges at the end: comment both letters 👇",
+  "title": "Why the news uses the median, not the mean 🐧🏠",
+  "description": "Line up, then take the middle: that's the median. See why one mansion can't fool it. Two challenges at the end: comment both letters 👇",
   "tags": [
    "GCSE maths",
    "Junior Cycle maths",
@@ -27,12 +27,8 @@
    "id": "hook",
    "say": [
     {
-     "t": "Penguins, line up!",
+     "t": "The middle number is NOT two!",
      "mood": "excited"
-    },
-    {
-     "t": "Who's in the middle?",
-     "mood": "curious"
     },
     {
      "t": "Five, or seven?",
@@ -44,13 +40,14 @@
     {
      "type": "lineup",
      "at": 0,
-     "anim": "pop",
+     "anim": "none",
      "values": [
       7,
       2,
       5
      ],
-     "sort_at": "w:line-0.3"
+     "spot_at": "w:middle",
+     "same": true
     },
     {
      "type": "choice",
@@ -59,7 +56,7 @@
       "7"
      ],
      "correct": 0,
-     "at": "w:middle",
+     "at": "w:Five-0.4",
      "think_at": "end"
     }
    ]
@@ -68,7 +65,11 @@
    "id": "win",
    "say": [
     {
-     "t": "Five! Nice.",
+     "t": "The trick? Line up, smallest first.",
+     "mood": "warm"
+    },
+    {
+     "t": "Now the middle is five!",
      "mood": "excited",
      "pause": 0.9
     }
@@ -79,21 +80,24 @@
      "at": 0,
      "anim": "none",
      "values": [
+      7,
       2,
-      5,
-      7
+      5
      ],
-     "mid_at": "w:Five"
+     "spot_at": 0.1,
+     "sort_at": "w:Line",
+     "mid_at": "w:Five",
+     "same": true
     },
     {
      "type": "choice",
-     "anim": "none",
-     "at": 0,
      "options": [
       "5",
       "7"
      ],
      "correct": 0,
+     "at": 0,
+     "anim": "none",
      "reveal_at": "w:Five"
     }
    ]
@@ -102,54 +106,56 @@
    "id": "step",
    "say": [
     {
-     "t": "Uh oh. They swapped places!",
+     "t": "Now a harder one. Five penguins!",
      "mood": "excited"
     },
     {
-     "t": "Which number is middle-sized now? Two, or five?",
+     "t": "What's the middle number? Fourteen, or eighteen?",
      "mood": "curious",
-     "pause": 3.5
+     "pause": 3.8
     }
    ],
    "show": [
     {
      "type": "lineup",
      "at": 0,
-     "anim": "none",
+     "anim": "pop",
      "values": [
-      2,
-      5,
-      7
+      18,
+      13,
+      21,
+      9,
+      14
      ],
-     "shuffle": [
-      7,
-      2,
-      5
-     ],
-     "shuffle_at": "w:swapped"
+     "same": true
     },
     {
      "type": "choice",
      "options": [
-      "2",
-      "5"
+      "14",
+      "18"
      ],
-     "correct": 1,
-     "at": "w:Two",
+     "correct": 0,
+     "at": "w:Fourteen",
      "think_at": "end"
     }
    ]
   },
   {
-   "id": "trick",
+   "id": "show",
    "say": [
     {
-     "t": "The trick? Line up, smallest first!",
-     "mood": "excited"
+     "t": "Line up first.",
+     "mood": "warm",
+     "pause": 0.7
     },
     {
-     "t": "Now the middle is five.",
-     "mood": "warm",
+     "t": "Cross off both ends. And again.",
+     "mood": "warm"
+    },
+    {
+     "t": "Fourteen is left. That's the middle!",
+     "mood": "excited",
      "pause": 1.0
     }
    ],
@@ -159,24 +165,30 @@
      "at": 0,
      "anim": "none",
      "values": [
-      7,
-      2,
-      5
+      18,
+      13,
+      21,
+      9,
+      14
      ],
-     "spot_at": 0.2,
      "sort_at": "w:Line",
-     "mid_at": "w:five"
+     "out_at": [
+      "w:Cross",
+      "w:again"
+     ],
+     "mid_at": "w:Fourteen",
+     "same": true
     },
     {
      "type": "choice",
-     "anim": "none",
-     "at": 0,
      "options": [
-      "2",
-      "5"
+      "14",
+      "18"
      ],
-     "correct": 1,
-     "reveal_at": "w:five"
+     "correct": 0,
+     "at": 0,
+     "anim": "none",
+     "reveal_at": "w:Fourteen"
     }
    ]
   },
@@ -184,7 +196,7 @@
    "id": "name",
    "say": [
     {
-     "t": "That's called the median.",
+     "t": "This is called the median.",
      "mood": "calm",
      "pause": 0.6
     },
@@ -197,20 +209,23 @@
    "show": [
     {
      "type": "pill",
-     "text": "MEDIAN",
+     "text": "MEDIAN = 14",
      "size": 90,
-     "at": "w:That's"
+     "at": "w:median"
     },
     {
      "type": "lineup",
      "at": 0,
      "anim": "none",
      "values": [
-      2,
-      5,
-      7
+      9,
+      13,
+      14,
+      18,
+      21
      ],
-     "mid_at": "w:median"
+     "mid_at": "w:median",
+     "same": true
     },
     {
      "type": "title",
@@ -221,24 +236,20 @@
    ]
   },
   {
-   "id": "phones",
+   "id": "use",
    "say": [
     {
-     "t": "Your screen time, five days.",
-     "mood": "warm"
-    },
-    {
-     "t": "Line up, smallest first.",
-     "mood": "warm",
-     "pause": 0.8
-    },
-    {
-     "t": "Cross off both ends. And again.",
-     "mood": "warm"
-    },
-    {
-     "t": "Three hours. That's the median!",
+     "t": "Where is it used? House prices!",
      "mood": "excited",
+     "pause": 0.5
+    },
+    {
+     "t": "One mansion pulls the mean up to five hundred thousand.",
+     "mood": "calm"
+    },
+    {
+     "t": "But no house here costs that!",
+     "mood": "curious",
      "pause": 0.8
     }
    ],
@@ -248,27 +259,72 @@
      "at": 0,
      "anim": "pop",
      "values": [
-      4,
-      1,
-      9,
-      2,
-      3
+      300,
+      1000,
+      200
      ],
-     "kind": "phone",
-     "max": 12,
-     "sort_at": "w:Line",
-     "out_at": [
-      "w:Cross",
-      "w:again"
+     "kind": "house",
+     "labels": [
+      "€300k",
+      "€1M",
+      "€200k"
      ],
-     "mid_at": "w:Three"
+     "flash": 1000,
+     "flash_at": "w:mansion",
+     "mansion": 1000
     },
     {
      "type": "equation",
-     "text": "median = 3",
-     "size": 120,
+     "text": "mean = €500k",
+     "size": 88,
+     "at": "w:mean",
+     "caption": "€1.5M ÷ 3 houses"
+    }
+   ]
+  },
+  {
+   "id": "use2",
+   "say": [
+    {
+     "t": "Now the median. Line them up.",
+     "mood": "warm"
+    },
+    {
+     "t": "Three hundred thousand. A normal house!",
+     "mood": "excited"
+    },
+    {
+     "t": "That's why the news often uses it.",
+     "mood": "warm",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "lineup",
+     "at": 0,
+     "anim": "none",
+     "values": [
+      300,
+      1000,
+      200
+     ],
+     "kind": "house",
+     "labels": [
+      "€300k",
+      "€1M",
+      "€200k"
+     ],
+     "sort_at": "w:Line",
+     "mid_at": "w:Three",
+     "mansion": 1000
+    },
+    {
+     "type": "equation",
+     "text": "median = €300k",
+     "size": 88,
      "at": "w:Three",
-     "highlight_at": "w:median"
+     "highlight_at": "w:normal"
     }
    ]
   },
@@ -301,7 +357,8 @@
       9,
       "?"
      ],
-     "no": "1"
+     "no": "1",
+     "same": true
     },
     {
      "type": "choice",
@@ -317,7 +374,7 @@
    "id": "harder",
    "say": [
     {
-     "t": "Or try a harder one: nine hours jumps to twelve!",
+     "t": "Or try a harder one: nine hours of screen time jumps to twelve!",
      "mood": "excited"
     },
     {
@@ -358,7 +415,7 @@
       "Yes",
       "No"
      ],
-     "at": "w:Does"
+     "at": "w:twelve"
     },
     {
      "type": "cta",
