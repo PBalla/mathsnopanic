@@ -768,5 +768,49 @@
   "renderer": "pil",
   "theme": "pop",
   "youtube_at": "2026-12-30T11:26:34.000Z"
+ },
+ {
+  "id": "2026-12-31-cosine",
+  "title": "A 5 m ramp only covers 4 m? That's cosine 🛹",
+  "date": "2026-12-31",
+  "visuals": [
+   "choice",
+   "crane",
+   "equation",
+   "ladder",
+   "ramp",
+   "wordfrac"
+  ],
+  "answer": "1: B, smaller (a steeper ramp covers less ground, so adjacent ÷ hypotenuse gets smaller). 2: A, 8 m (4 m is half of the ladder, so the ladder is 8 m; it can't be shorter than the ground distance)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b363c5e1ce30ac4b76ea739"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   },
+   "youtube": {
+    "message": "Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan.",
+    "mode": "customScheduled",
+    "dueAt": "2026-12-31T16:27:56.000Z"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b363c691ce30ac4b76ea9ce"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "easy-first",
+  "hook": "easy-question",
+  "challenge_type": "real-world",
+  "strand": "trigonometry",
+  "topic": "sohcahtoa-cos",
+  "duration": 78.3,
+  "renderer": "pil",
+  "theme": "clean",
+  "youtube_at": "2026-12-31T16:27:56.000Z"
  }
 ]
