@@ -1,6 +1,6 @@
 # Shorts report
 
-Updated 2026-12-31 09:38 UTC by `publish/track.py`. Do not edit.
+Updated 2026-12-31 15:25 UTC by `publish/track.py`. Do not edit.
 
 ## Problems (last 4 days)
 None.
@@ -8,6 +8,7 @@ None.
 ## Never reached YouTube
 - `2026-12-18-simple-interest`
 - `2026-12-20-log-intro`
+- `2026-12-31-cosine`
 
 ## Median views per format (videos 3+ days old)
 
@@ -16,22 +17,24 @@ None.
 | easy-first | 32 (n=1) | 44 (n=1) | 0 (n=1) |
 | hard-first | 436 (n=2) | 710 (n=2) | 0 (n=2) |
 | pick-one | 1058 (n=1) | 1385 (n=1) | 0 (n=1) |
-| real-world-first | 158 (n=1) | 174 (n=1) | 0 (n=1) |
-| all videos | 792 | 153 | 0 |
+| real-world-first | 129 (n=2) | 156 (n=2) | 0 (n=2) |
+| all videos | 600 | 147 | 0 |
 
 Under about 5 videos per format, a difference is probably chance.
 
 ## Tuesday re-post ideas
 - `2026-12-18-simple-interest`: never reached YouTube
 - `2026-12-20-log-intro`: never reached YouTube
-- `2026-12-14-mean-average`: 54% of the usual views
-- `2026-12-19-speed-distance-time`: 56% of the usual views
-- `2026-12-15-sohcahtoa-sin`: 60% of the usual views
+- `2026-12-31-cosine`: never reached YouTube
+- `2026-12-14-mean-average`: 61% of the usual views
+- `2026-12-19-speed-distance-time`: 61% of the usual views
+- `2026-12-15-sohcahtoa-sin`: 67% of the usual views
 
 ## Every post (views / reactions / comments; ↻ = re-post by hand, ? = not reported)
 
 | video | youtube | instagram | tiktok |
 |---|---|---|---|
+| 2026-12-31-cosine | - | ? / ? / ? | 0 / 0 / 0 |
 | 2026-12-30-median | ↻ 0 / 0 / 0 | 258 / 10 / 0 | 66 / 2 / 0 |
 | 2026-12-28-percent-change | 100 / 0 / 0 | 139 / 2 / 0 | 0 / 0 / 0 |
 | 2026-12-27-rounding | 80 / 0 / 0 | 1307 / 30 / 0 | ↻ 157 / 8 / 0, 0 / 0 / 0 |

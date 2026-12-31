@@ -1014,5 +1014,30 @@
   "service": "youtube",
   "updated_at": "2026-12-30T16:18:59.388Z",
   "video": "2026-12-30-median"
+ },
+ "6b363c5e1ce30ac4b76ea739": {
+  "metrics": {
+   "averageTimeWatched": 0,
+   "comments": 0,
+   "engagementRate": 0,
+   "reach": 0,
+   "reactions": 0,
+   "shares": 0,
+   "totalTimeWatched": 0,
+   "views": 0
+  },
+  "repost": false,
+  "sent_at": "2026-12-31T11:30:14.177Z",
+  "service": "tiktok",
+  "updated_at": "2026-12-31T11:28:30.944Z",
+  "video": "2026-12-31-cosine"
+ },
+ "6b363c691ce30ac4b76ea9ce": {
+  "metrics": {},
+  "repost": false,
+  "sent_at": "2026-12-31T11:29:38.608Z",
+  "service": "instagram",
+  "updated_at": "2026-12-31T11:28:41.903Z",
+  "video": "2026-12-31-cosine"
  }
 }
