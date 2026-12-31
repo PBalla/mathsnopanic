@@ -1,0 +1,28 @@
+{
+ "id": "2026-12-31-cosine",
+ "title": "A 5 m ramp only covers 4 m? That's cosine 🛹",
+ "description": "Ground over ramp: that fraction is the cosine. See how crane drivers use it. Two challenges at the end: comment both letters 👇",
+ "tags": [
+  "GCSE maths",
+  "GCSE Foundation",
+  "Junior Cycle maths",
+  "Leaving Cert Ordinary Level",
+  "trigonometry",
+  "SOHCAHTOA",
+  "cosine",
+  "maths revision"
+ ],
+ "answer": "1: B, smaller (a steeper ramp covers less ground, so adjacent ÷ hypotenuse gets smaller). 2: A, 8 m (4 m is half of the ladder, so the ladder is 8 m; it can't be shorter than the ground distance)",
+ "first_comment": "",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "media_branch": "media/2026-12-31-cosine",
+ "duration": 78.3,
+ "ai_disclosure": true,
+ "format": "easy-first",
+ "hook": "easy-question",
+ "challenge_type": "real-world"
+}

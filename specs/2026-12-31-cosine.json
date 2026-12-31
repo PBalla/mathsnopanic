@@ -1,0 +1,442 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "clean",
+ "meta": {
+  "topic": "sohcahtoa-cos",
+  "strand": "trigonometry",
+  "format": "easy-first",
+  "hook": "easy-question",
+  "challenge_type": "real-world",
+  "title": "A 5 m ramp only covers 4 m? That's cosine 🛹",
+  "description": "Ground over ramp: that fraction is the cosine. See how crane drivers use it. Two challenges at the end: comment both letters 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "trigonometry",
+   "SOHCAHTOA",
+   "cosine",
+   "maths revision"
+  ],
+  "answer": "1: B, smaller (a steeper ramp covers less ground, so adjacent ÷ hypotenuse gets smaller). 2: A, 8 m (4 m is half of the ladder, so the ladder is 8 m; it can't be shorter than the ground distance)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "say": [
+    {
+     "t": "Wait. Tilt a five metre ramp, and it covers only four?",
+     "mood": "curious"
+    },
+    {
+     "t": "Ground over ramp. What fraction?",
+     "mood": "warm",
+     "pause": 3.1
+    }
+   ],
+   "show": [
+    {
+     "type": "ramp",
+     "len": 5,
+     "ground": 4,
+     "angle": " ",
+     "at": 0,
+     "anim": "none",
+     "len_label": "5 m",
+     "ground_label": "4 m",
+     "rise_at": "w:Tilt",
+     "roll_at": "w:only",
+     "lost": true
+    },
+    {
+     "type": "pill",
+     "text": "5 m RAMP, 4 m GROUND?",
+     "color": "pink",
+     "size": 72,
+     "at": 0,
+     "anim": "none",
+     "until": "w:Ground-0.3",
+     "y": 1068
+    },
+    {
+     "type": "pill",
+     "text": "GROUND ÷ RAMP = ?",
+     "color": "pink",
+     "size": 72,
+     "at": "w:Ground"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Four fifths! Four over five.",
+     "mood": "excited",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "ramp",
+     "len": 5,
+     "ground": 4,
+     "angle": " ",
+     "at": 0,
+     "anim": "none",
+     "len_label": "5 m",
+     "ground_label": "4 m",
+     "count_at": [
+      "w:Four#2",
+      "w:five"
+     ]
+    },
+    {
+     "type": "equation",
+     "text": "ground ÷ ramp = 4/5",
+     "size": 80,
+     "at": "w:Four",
+     "highlight_at": "w:Four"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now double the ramp. Same angle, ten metres.",
+     "mood": "warm"
+    },
+    {
+     "t": "How much ground does it cover?",
+     "mood": "curious",
+     "pause": 3.3
+    }
+   ],
+   "show": [
+    {
+     "type": "ramp",
+     "len": 10,
+     "ground": 8,
+     "angle": " ",
+     "at": 0,
+     "anim": "none",
+     "len_label": "10 m",
+     "group": 5,
+     "ground_group": 4,
+     "from_len": 5,
+     "from_label": "5 m",
+     "extend_at": "w:double",
+     "split_at": "w:double",
+     "ground_label": "? m",
+     "roll_at": "w:How"
+    },
+    {
+     "type": "pill",
+     "text": "SAME ANGLE",
+     "color": "pink",
+     "size": 72,
+     "at": "w:Same"
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Ten is two fives.",
+     "mood": "warm",
+     "pause": 0.6
+    },
+    {
+     "t": "So the ground is two fours. Eight metres!",
+     "mood": "excited",
+     "pause": 0.7
+    },
+    {
+     "t": "Same angle, same fraction.",
+     "mood": "calm",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "ramp",
+     "len": 10,
+     "ground": 8,
+     "angle": " ",
+     "at": 0,
+     "anim": "none",
+     "len_label": "10 m",
+     "group": 5,
+     "ground_group": 4,
+     "ground_label": "? m",
+     "split_at": "w:two",
+     "ground_at": [
+      "w:two#2",
+      "w:fours"
+     ],
+     "ground_total": "8 m"
+    },
+    {
+     "type": "equation",
+     "text": "8/10 = 4/5",
+     "size": 110,
+     "at": "w:Same",
+     "highlight_at": "w:fraction"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "That fraction is the cosine of the angle.",
+     "mood": "calm",
+     "pause": 0.6
+    },
+    {
+     "t": "Cosine theta equals four fifths.",
+     "mood": "warm",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "COSINE",
+     "size": 90,
+     "at": "w:cosine"
+    },
+    {
+     "type": "ramp",
+     "len": 5,
+     "ground": 4,
+     "angle": "θ",
+     "at": 0,
+     "anim": "none",
+     "len_label": "5 m",
+     "ground_label": "4 m",
+     "roll_at": 0.6,
+     "angle_at": "w:angle"
+    },
+    {
+     "type": "equation",
+     "text": "cos θ = 4/5",
+     "size": 120,
+     "at": "w:Cosine#2",
+     "highlight_at": "w:four"
+    }
+   ]
+  },
+  {
+   "id": "rule",
+   "say": [
+    {
+     "t": "Next to the angle: the adjacent side.",
+     "mood": "warm",
+     "pause": 0.7
+    },
+    {
+     "t": "The longest side: the hypotenuse.",
+     "mood": "calm",
+     "pause": 0.7
+    },
+    {
+     "t": "Cosine is adjacent over hypotenuse.",
+     "mood": "excited",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "ramp",
+     "len": 5,
+     "ground": 4,
+     "angle": "θ",
+     "at": 0,
+     "anim": "none",
+     "len_label": "5 m",
+     "ground_label": "4 m",
+     "names": [
+      "ADJACENT",
+      "HYPOTENUSE"
+     ],
+     "labels_at": [
+      "w:adjacent",
+      "w:hypotenuse"
+     ],
+     "angle_at": "w:angle",
+     "angle_pulse": true,
+     "roll_at": 0.3,
+     "highlight": [
+      "ground",
+      "len"
+     ],
+     "highlight_at": "w:Cosine"
+    },
+    {
+     "type": "wordfrac",
+     "size": 76,
+     "left": "cos θ =",
+     "top": "adjacent",
+     "bottom": "hypotenuse",
+     "at": "w:Cosine",
+     "top_at": "w:adjacent#2",
+     "bottom_at": "w:hypotenuse#2"
+    }
+   ]
+  },
+  {
+   "id": "use",
+   "say": [
+    {
+     "t": "Where is it used? Cranes!",
+     "mood": "excited",
+     "pause": 0.5
+    },
+    {
+     "t": "This arm is twenty metres. How far out does the load land?",
+     "mood": "curious",
+     "pause": 0.9
+    }
+   ],
+   "show": [
+    {
+     "type": "crane",
+     "at": 0,
+     "len": "20 m",
+     "reach": "? m",
+     "grow_at": 0.5
+    },
+    {
+     "type": "pill",
+     "text": "HOW FAR OUT?",
+     "color": "pink",
+     "size": 76,
+     "at": "w:How"
+    }
+   ]
+  },
+  {
+   "id": "use2",
+   "say": [
+    {
+     "t": "At sixty degrees, the cosine is always a half.",
+     "mood": "warm",
+     "pause": 0.6
+    },
+    {
+     "t": "Half the arm? Ten metres!",
+     "mood": "excited",
+     "pause": 0.6
+    },
+    {
+     "t": "So the driver knows before lifting.",
+     "mood": "warm",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "cos 60° = 1/2",
+     "size": 84,
+     "at": "w:sixty"
+    },
+    {
+     "type": "crane",
+     "at": 0,
+     "anim": "none",
+     "len": "20 m",
+     "reach": "? m",
+     "reach_total": "10 m",
+     "half_at": "w:half",
+     "highlight_at": "w:ten",
+     "load_at": "w:driver"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. The ramp gets steeper.",
+     "mood": "warm"
+    },
+    {
+     "t": "Is its cosine bigger, or smaller?",
+     "mood": "curious",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "ramp",
+     "len": 5,
+     "ground": 4,
+     "angle": "θ",
+     "at": 0,
+     "anim": "pop",
+     "tilt": 62,
+     "tilt_at": "w:steeper",
+     "ghost": true
+    },
+    {
+     "type": "choice",
+     "options": [
+      "Bigger",
+      "Smaller"
+     ],
+     "size": 84,
+     "at": "w:Is"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one. How long is this ladder?",
+     "mood": "curious",
+     "pause": 0.3
+    },
+    {
+     "t": "Comment both letters!",
+     "mood": "excited",
+     "pause": 1.4
+    }
+   ],
+   "show": [
+    {
+     "type": "ladder",
+     "ratio": 0.866,
+     "base": "4 m",
+     "len": "? m",
+     "angle": "60°",
+     "note": "cos 60° = 1/2",
+     "at": 0,
+     "lean": true,
+     "grow_at": 0.4
+    },
+    {
+     "type": "choice",
+     "options": [
+      "8 m",
+      "2 m"
+     ],
+     "at": "w:long"
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH LETTERS",
+     "at": "l:1"
+    }
+   ]
+  }
+ ]
+}
