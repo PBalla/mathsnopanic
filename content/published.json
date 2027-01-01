@@ -404,14 +404,11 @@
     "status": "sent"
    },
    "youtube": {
-    "post": {
-     "id": "6b27afb0ba690c34a13a58f2"
-    },
+    "video_id": "V-IRbZXxm68",
+    "url": "https://www.youtube.com/shorts/V-IRbZXxm68",
+    "via": "youtube-api",
     "mode": "shareNow",
-    "status": "error",
-    "error": {
-     "message": "This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel."
-    }
+    "status": "sent"
    },
    "instagram": {
     "post": {
