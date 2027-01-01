@@ -1,6 +1,6 @@
 # Shorts report
 
-Updated 2027-01-01 15:53 UTC by `publish/track.py`. Do not edit.
+Updated 2027-01-01 23:12 UTC by `publish/track.py`. Do not edit.
 
 ## Problems (last 4 days)
 None.
@@ -32,15 +32,16 @@ Under about 5 videos per format, a difference is probably chance.
 
 | video | youtube | instagram | tiktok |
 |---|---|---|---|
-| 2026-12-31-cosine | ↻ 28 / 0 / 0 | 124 / 3 / 0 | 90 / 4 / 0 |
-| 2026-12-30-median | ↻ 3 / 0 / 0 | 517 / 16 / 0 | 66 / 2 / 0 |
+| 2027-01-01-gradient | ↻ 0 / 0 / 0 | 127 / 1 / 0 | 87 / 7 / 0 |
+| 2026-12-31-cosine | ↻ 28 / 0 / 0 | 142 / 3 / 0 | 90 / 4 / 0 |
+| 2026-12-30-median | ↻ 3 / 0 / 0 | 518 / 16 / 0 | 66 / 2 / 0 |
 | 2026-12-28-percent-change | 100 / 0 / 0 | 139 / 2 / 0 | 0 / 0 / 0 |
-| 2026-12-27-rounding | 87 / 0 / 0 | 1307 / 30 / 0 | ↻ 158 / 8 / 0, 0 / 0 / 0 |
+| 2026-12-27-rounding | 87 / 0 / 0 | 1307 / 30 / 0 | ↻ 159 / 8 / 0, 0 / 0 / 0 |
 | 2026-12-25-compound-interest | 32 / 1 / 0 | 44 / 0 / 0 | ↻ 58 / 1 / 0, 0 / 0 / 0 |
 | 2026-12-24-simplify-fractions | 1058 / 9 / 0 | 1385 / 19 / 0 | 0 / 0 / 0 |
 | 2026-12-23-perimeter | 158 / 1 / 0 | 174 / 0 / 0 | 0 / 0 / 0 |
 | 2026-12-22-solve-2x | 792 / 1 / 2 | 113 / 2 / 0 | 0 / 0 / 0 |
-| 2026-12-21-spinner-quarters | 1009 / 8 / 12 | 1343 / 30 / 0 | 2 / 0 / 0 |
+| 2026-12-21-spinner-quarters | 1009 / 8 / 12 | 1344 / 30 / 0 | 2 / 0 / 0 |
 | 2026-12-20-log-intro | - | 497 / 11 / 0 | 1 / 0 / 0 |
 | 2026-12-19-speed-distance-time | 158 / 3 / 1 | 141 / 2 / 0 | 1 / 0 / 0 |
 | 2026-12-18-simple-interest | - | 40 / 0 / 0 | 1 / 0 / 0 |
