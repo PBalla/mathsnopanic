@@ -30,7 +30,8 @@ export const heightOf = (e: El): number => {
     case 'ramp': return 740;
     case 'wordfrac': return (e.size || 84) * 2.2 + 90;
     case 'crane': return 780;
-    case 'coaster': return e.mini ? 610 : 880;
+    case 'coaster': return e.mini ? 365 + (e.up ?? 9) * 70 : 880;
+    case 'safeladder': return 760;
     case 'roadhill': return e.flat ? 600 : 780;
     case 'outline': return 740;
     case 'pizza': case 'clock': return (e.size || 620) + 80;
@@ -61,7 +62,7 @@ const Txt: React.FC<{c?: string; size: number; w?: number; children: React.React
   <span style={{fontFamily: FONT, fontWeight: w, fontSize: size, color: c || INK, lineHeight: 1.1, ...style}}>{children}</span>
 );
 
-export const Eq: React.FC<{text: string; size: number; color: string; seen?: (i: number) => number}> = ({text, size, color, seen}) => (
+export const Eq: React.FC<{text: string; size: number; color: string; seen?: (i: number) => number; colors?: string[]}> = ({text, size, color, seen, colors}) => (
   <div style={{display: 'flex', alignItems: 'center', gap: size * 0.28, fontFamily: FONT, fontWeight: 700, color}}>
     {String(text).split(/\s+/).map((tok, i) => {
       if (/^(-?\d+|\?)\/(\d+|\?)$/.test(tok)) {
@@ -70,7 +71,7 @@ export const Eq: React.FC<{text: string; size: number; color: string; seen?: (i:
           <span style={n === '?' ? {color: PAL.pink[1]} : undefined}>{n}</span><div style={{alignSelf: 'stretch', minWidth: size * 0.6, height: Math.max(6, size / 12), borderRadius: 4, background: color, margin: `${size * 0.06}px 0`}} /><span>{d}</span></div>;
       }
       if (tok.includes('^')) { const [b, x] = tok.split('^'); return <span key={i} style={{fontSize: size}}>{b}<sup style={{fontSize: size * 0.55}}>{x}</sup></span>; }
-      return <span key={i} style={{fontSize: size, ...(seen ? {opacity: clamp(seen(i) * 2), transform: `scale(${seen(i)})`} : {})}}>{tok}</span>;
+      return <span key={i} style={{fontSize: size, ...(colors?.[i] ? {color: colors[i] === 'orange' ? PAL.orange[2] : col(colors[i])} : {}), ...(seen ? {opacity: clamp(seen(i) * 2), transform: `scale(${seen(i)})`} : {})}}>{tok}</span>;
     })}
   </div>
 );
@@ -268,8 +269,8 @@ const Equation: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
   const hl = e.A.highlight_at, on = hl !== undefined && t >= hl, k = on ? springAt(f, fps, hl, {damping: 8, stiffness: 200, mass: 0.5}) : 0;
   return <Card style={{padding: '22px 56px', textAlign: 'center', transform: `scale(${1 + 0.08 * Math.sin(Math.min(Math.PI, k * Math.PI))})`, boxShadow: on ? `${SOFT}, 0 0 0 8px ${PAL.lime[1]}55` : SOFT}}>
-    {e.caption && <div style={{marginBottom: 14}}><Txt size={64} c={col('yellow')}>{e.caption}</Txt></div>}
-    <Eq text={e.text} size={e.size || 96} seen={e.A.tokens_at ? (i) => { const a = e.A.tokens_at[Math.min(i, e.A.tokens_at.length - 1)]; return t < a ? 0 : springAt(f, fps, a, {damping: 10, stiffness: 200, mass: 0.5}); } : undefined} color={on ? col(e.highlight_color, 'lime') : col(e.color)} /></Card>;
+    {e.caption && <div style={{marginBottom: 14}}><Txt size={64} c={col(e.caption_color, 'yellow')}>{e.caption}</Txt></div>}
+    <Eq text={e.text} size={e.size || 96} colors={e.colors} seen={e.A.tokens_at ? (i) => { const a = e.A.tokens_at[Math.min(i, e.A.tokens_at.length - 1)]; return t < a ? 0 : springAt(f, fps, a, {damping: 10, stiffness: 200, mass: 0.5}); } : undefined} color={on ? col(e.highlight_color, 'lime') : col(e.color)} /></Card>;
 };
 const BigNum: React.FC<P> = ({e}) => {
   const {t} = useT();
@@ -548,7 +549,7 @@ const Brick: React.FC<{x: number; y: number; w: number; h: number; c: string[]; 
 );
 const Coaster: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
-  const up = e.up ?? 9, al = e.along ?? 3, u = e.mini ? 560 / 9 : Math.min(560 / up, 420 / al, 128), y0 = 690, tc = e.mini ? PAL.purple : PAL.red, gy = 760, w = al * u, hgt = up * u, c = 130, per = up / al;
+  const up = e.up ?? 9, al = e.along ?? 3, u = e.mini ? 70 : Math.min(560 / up, 420 / al, 128), y0 = 690, tc = e.mini ? PAL.purple : PAL.red, gy = 760, w = al * u, hgt = up * u, c = 130, per = up / al;
   const tail = (hgt + 60) / Math.tan((72 * Math.PI) / 180), x0 = (1080 - (w + 2 * 70 + c + 2 * 66 + tail)) / 2 + 66;
   const p = React.useMemo(() => trackPath(x0, y0, w, hgt, c), [x0, w, hgt]);
   const L = React.useMemo(() => { const l = [0]; for (let i = 1; i < p.length; i++) l.push(l[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return l; }, [p]);
@@ -569,10 +570,11 @@ const Coaster: React.FC<P> = ({e}) => {
         {[-24, 24].map((k) => <circle key={k} cx={k} cy={-8} r={11} fill={OBJ_INK} />)}</g>; });
   }
   const sh: number[] = e.A.share_at || [], ua = e.A.up_at, aa = e.A.along_at, qu = String(e.up_label ?? '').includes('?');
+  const cmp = e.A.compare_at !== undefined ? ease((t - e.A.compare_at) / 0.7) : 0;
   const bx = x0 + w + 30, on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, hk = on ? 1 + 0.1 * Math.sin((t - e.A.highlight_at) * 7) * Math.max(0, 1 - (t - e.A.highlight_at) / 1.6) : 1;
-  const done = sh.length && t >= sh[sh.length - 1] + 0.4, lab = (a?: number) => (a === undefined ? 1 : t >= a ? springAt(f, fps, a) : 0);
+  const lab = (a?: number) => (a === undefined ? 1 : t >= a ? springAt(f, fps, a) : 0);
   const tag = (x: number, y: number, s: number, c_: string, txt: string, size = 76) => <text transform={`translate(${x},${y}) scale(${s})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={size} fill={c_} stroke={SURF[0]} strokeWidth={12} paintOrder="stroke">{txt}</text>;
-  return <svg width={1080} height={e.mini ? 610 : 880} viewBox={e.mini ? '0 270 1080 610' : '0 0 1080 880'} style={{filter: SHADOW, overflow: 'visible'}}>
+  return <svg width={1080} height={e.mini ? 365 + up * 70 : 880} viewBox={e.mini ? `0 ${515 - up * 70} 1080 ${365 + up * 70}` : '0 0 1080 880'} style={{filter: SHADOW, overflow: 'visible'}}>
     <rect x={-200} y={gy} width={1480} height={104} fill="#c9e7b0" /><rect x={-200} y={gy} width={1480} height={18} fill="#b2d996" />
     {[90, 150].filter((x) => x < x0 - 30).concat([0, 62, 124, 186, 248].map((k) => x0 + w + 205 + k).filter((x) => x < 1030)).map((x) => p.find((q) => q[0] >= x)!).map((q, i) => <line key={i} x1={q[0]} y1={q[1]} x2={q[0]} y2={gy + 6} stroke="#c3cbe0" strokeWidth={10} />)}
     <polygon points={`${x0},${y0} ${x0 + w},${y0} ${x0 + w},${y0 - hgt}`} fill={SURF[0]} opacity={0.75} />
@@ -582,18 +584,40 @@ const Coaster: React.FC<P> = ({e}) => {
     <path d={d} fill="none" stroke="#8c97b5" strokeWidth={36} strokeDasharray="9 21" />
     <path d={d} fill="none" stroke={tc[2]} strokeWidth={22} strokeLinejoin="round" /><path d={d} fill="none" stroke={tc[1]} strokeWidth={16} strokeLinejoin="round" /><path d={d} fill="none" stroke="rgba(255,255,255,.45)" strokeWidth={4} transform="translate(-2,-4)" />
     {cars}
-    {Array.from({length: al}).map((_, i) => { const s = aa === undefined ? 1 : t >= aa + i * 0.16 ? springAt(f, fps, aa + i * 0.16) : 0, g = sh[i] !== undefined ? ease((t - sh[i]) / 0.7) : 0;
+    <g opacity={1 - cmp}>{Array.from({length: al}).map((_, i) => { const s = aa === undefined ? 1 : t >= aa + i * 0.16 ? springAt(f, fps, aa + i * 0.16) : 0, g = sh[i] !== undefined ? ease((t - sh[i]) / 0.7) : 0;
       return s > 0.01 && <Brick key={i} x={x0 + (i + 0.5) * u} y={y0 - g * i * per * u} w={u} h={36} c={PAL.orange} s={s * (on ? hk : 1)} />; })}
     {qu ? <rect x={bx - 21} y={y0 - hgt} width={42} height={hgt} rx={12} fill={SURF[0]} stroke={PAL.pink[1]} strokeWidth={6} strokeDasharray="16 10" opacity={lab(ua)} />
       : Array.from({length: up}).map((_, i) => { const s = ua === undefined ? 1 : t >= ua + i * 0.09 ? springAt(f, fps, ua + i * 0.09) : 0, k = Math.floor(i / per), g = sh[k] !== undefined ? ease((t - sh[k]) / 0.7) : 0;
         return s > 0.01 && <Brick key={i} x={bx + (x0 + (k + 1) * u - bx) * g} y={y0 - (i + 0.5) * u} w={42} h={u} c={PAL.cyan} s={s * (on ? hk : 1)} />; })}
-    {sh.map((a, i) => t >= a + 0.45 && <g key={i} transform={`translate(${x0 + (i + 1) * u},${y0 - (i + 0.5) * per * u}) scale(${springAt(f, fps, a + 0.45)})`}><circle r={37} fill={SURF[0]} stroke={PAL.cyan[1]} strokeWidth={7} />
-      <text y={19} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={54} fill={PAL.cyan[2]}>{per}</text></g>)}
+    {sh.map((a, i) => t >= a + 0.3 && <g key={i} fontFamily={FONT} fontWeight={700} textAnchor="middle">
+      <text x={x0 + (i + 0.5) * u} y={y0 - i * per * u + 12} fontSize={34} fill="#fff" opacity={clamp((t - a - 0.3) / 0.2)}>1</text>
+      {Array.from({length: per}).map((_, k) => t >= a + 0.6 + k * 0.17 && <text key={k} x={x0 + (i + 1) * u} y={y0 - (i * per + k + 0.5) * u + 15} fontSize={42} fill="#fff">{k + 1}</text>)}
+      {[[`${per} up`, col('cyan'), -6], ['1 along', PAL.orange[2], 46]].map(([v, c_, dy]) => <React.Fragment key={v as string}>{tag(x0 + (i + 1) * u + 136, y0 - (i + 0.5) * per * u + (dy as number), t >= a + 0.6 + per * 0.17 ? springAt(f, fps, a + 0.6 + per * 0.17) : 0, c_ as string, v as string, 54)}</React.Fragment>)}</g>)}</g>
+    {qu && Array.from({length: al}).map((_, i) => <text key={i} x={x0 + (i + 0.5) * u} y={y0 + 12} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={34} fill="#fff" opacity={lab(aa)}>{i + 1}</text>)}
+    {cmp > 0 && <g><line x1={x0} y1={y0} x2={x0 + (up / e.compare) * u * cmp} y2={y0 - hgt * cmp} stroke={PAL.purple[1]} strokeWidth={20} strokeLinecap="round" />
+      {tag(x0 - 20, y0 - hgt * 0.62, cmp, PAL.red[1], String(per), 130)}{tag(x0 - 70, y0 - hgt * 0.62 - 120, cmp, PAL.red[1], 'gradient', 50)}{tag(x0 + (up / e.compare) * u * 0.62 + 75, y0 - hgt * 0.45, cmp, PAL.purple[1], String(e.compare), 130)}{tag(x0 + (up / e.compare) * u * 0.62 + 75, y0 - hgt * 0.45 + 60, cmp, PAL.purple[1], 'gradient', 50)}</g>}
     {e.A.ask_at !== undefined && t >= e.A.ask_at && <g><rect x={x0 - 4} y={y0 - 24} width={u + 8} height={48} rx={12} fill="none" stroke={PAL.pink[1]} strokeWidth={6} strokeDasharray="12 8" />
       <g transform={`translate(${x0 + u},${y0 - 0.5 * per * u}) scale(${springAt(f, fps, e.A.ask_at) * (1 + 0.08 * Math.sin(t * 5))})`}><circle r={44} fill={SURF[0]} stroke={PAL.pink[1]} strokeWidth={7} strokeDasharray="14 9" /><text y={23} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={64} fill={PAL.pink[1]}>?</text></g></g>}
-    {e.up_label && !done && tag(bx + 100, y0 - hgt * 0.42, lab(ua), col(qu ? 'pink' : 'cyan'), e.up_label)}
+    {e.up_label && !(sh.length && t >= sh[0]) && tag(bx + 100, y0 - hgt * 0.42, lab(ua), col(qu ? 'pink' : 'cyan'), e.up_label)}
     {e.note && <g transform={`translate(168,100) scale(${lab(e.A.sign_at)})`}><rect x={-145} y={-100} width={290} height={200} rx={40} fill={PAL.pink[1]} /><text y={-20} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={50} fill="#fff">{String(e.note).split(' = ')[0]}</text><text y={66} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={80} fill="#fff">= {String(e.note).split(' = ')[1]}</text></g>}
-    {e.along_label && tag(x0 + w / 2, gy + 84, lab(aa), PAL.orange[2], e.along_label)}
+    {e.along_label && !(sh.length && t >= sh[0]) && tag(x0 + w / 2, gy + 84, lab(aa), PAL.orange[2], e.along_label)}
+  </svg>;
+};
+// real-world gradient: a ladder on a wall, `up` blue bricks for `along` orange tiles; at slip_at a flat one slides away
+const SafeLadder: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const up = e.up ?? 4, al = e.along ?? 1, u = 540 / up, wx = 400, gy = 600, L = Math.hypot(up, al) * u, a0 = Math.atan2(up, al), sl = e.A.slip_at !== undefined ? clamp((t - e.A.slip_at) / 0.9) : 0;
+  const a = a0 * (1 - 0.93 * sl * sl) + (e.A.wobble_at !== undefined && t > e.A.wobble_at && !sl ? 0.014 * Math.sin(t * 26) : 0), fx = wx + 14 + L * Math.cos(a), ux = -Math.cos(a), uy = -Math.sin(a), nx = -uy * 30, ny = ux * 30, N = Math.floor(L / 62) - 1;
+  const s = (at: number | undefined, i: number, d: number) => (at === undefined ? 1 : t >= at + i * d ? springAt(f, fps, at + i * d) : 0);
+  const txt = (x: number, y: number, k: number, c: string, v: string) => <text transform={`translate(${x},${y}) scale(${k})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={76} fill={c} stroke={SURF[0]} strokeWidth={12} paintOrder="stroke">{v}</text>;
+  return <svg width={1080} height={760} style={{filter: SHADOW, overflow: 'visible'}}>
+    <rect x={-200} y={gy} width={1480} height={150} fill="#c9e7b0" /><rect x={-200} y={gy} width={1480} height={16} fill="#b2d996" />
+    <rect x={60} y={10} width={wx - 60} height={gy - 10} rx={12} fill="#e8a98c" />{Array.from({length: 14}).map((_, i) => <line key={i} x1={60} x2={wx} y1={gy - 42 * (i + 1)} y2={gy - 42 * (i + 1)} stroke="rgba(255,255,255,.4)" strokeWidth={4} />)}
+    {[1, -1].map((g) => <line key={g} x1={fx + g * nx} y1={gy - 6 + g * ny} x2={fx + ux * L + g * nx} y2={gy - 6 + uy * L + g * ny} stroke={PAL.purple[1]} strokeWidth={15} strokeLinecap="round" />)}
+    {Array.from({length: N}).map((_, k) => { const x = fx + ux * (k + 1) * 62, y = gy - 6 + uy * (k + 1) * 62; return <line key={k} x1={x + nx} y1={y + ny} x2={x - nx} y2={y - ny} stroke={PAL.purple[0]} strokeWidth={10} strokeLinecap="round" />; })}
+    {Array.from({length: up}).map((_, i) => { const k = s(e.A.up_at, i, 0.13); return k > 0.01 && <g key={i}><Brick x={wx - 34} y={gy - (i + 0.5) * u} w={56} h={u} c={PAL.cyan} s={k} /><text x={wx - 34} y={gy - (i + 0.5) * u + 17} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={48 * k} fill="#fff">{i + 1}</text></g>; })}
+    {Array.from({length: al}).map((_, i) => { const k = s(e.A.along_at, i, 0.2); return k > 0.01 && <g key={i}><Brick x={wx + 14 + (i + 0.5) * u} y={gy + 32} w={u} h={52} c={PAL.orange} s={k} /><text x={wx + 14 + (i + 0.5) * u} y={gy + 49} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={46 * k} fill="#fff">{i + 1}</text></g>; })}
+    {txt(wx - 190, gy - 250, s(e.A.up_at, 0, 0), col('cyan'), `${up} up`)}{txt(wx + 14 + (al * u) / 2, gy + 128, s(e.A.along_at, 0, 0), PAL.orange[2], `${al} along`)}
   </svg>;
 };
 // real-world gradient: a road that climbs 1 m (blue) for every `along` m (orange); `flat` = no climb. A car drives it, a warning sign pops up
@@ -1116,7 +1140,7 @@ const WordFrac: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, wordfrac: WordFrac, ramp: Ramp, crane: Crane, coaster: Coaster, roadhill: RoadHill, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, wordfrac: WordFrac, ramp: Ramp, crane: Crane, coaster: Coaster, roadhill: RoadHill, safeladder: SafeLadder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -1143,6 +1167,7 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'ramp') { add(e.A.extend_at, 'whoosh', 0.35); add(e.A.tilt_at, 'whoosh', 0.35); }
   if (e.type === 'crane') { add(e.A.half_at + 0.5, 'whoosh', 0.35); add(e.A.load_at + 1.3, 'thud', 0.4); }
   if (e.type === 'coaster' && e.A.share_at) add(e.A.share_at[0], 'whoosh', 0.35);
+  if (e.type === 'safeladder') add(e.A.slip_at + 0.7, 'thud', 0.5);
   if (e.type === 'roadhill') add(e.A.sign_at, 'ding', 0.45);
   if (e.type === 'hill') (e.A.rolls_at || []).forEach((x: number) => add(x, 'whoosh', 0.35));
   if (e.type === 'lineup') { [e.A.shuffle_at, e.A.sort_at, e.A.change_at].forEach((x) => add(x, 'whoosh', 0.35)); add(e.A.mid_at, 'ding', 0.5); }

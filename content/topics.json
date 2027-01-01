@@ -286,7 +286,7 @@
   "step": "Up 6 for 3 along: the gradient?",
   "rule": "Gradient is up divided by along.",
   "visual": "graph",
-  "status": "todo"
+  "status": "published"
  },
  {
   "id": "ratio-simplify",

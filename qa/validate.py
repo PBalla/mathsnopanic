@@ -22,7 +22,7 @@ CAPTION_TOP = 1400
 # words in the script that promise a specific picture -> element types that deliver it
 PROMISES = {
     "spinner": {"spinner"}, "spin": {"spinner"}, "coin": {"coins"}, "coins": {"coins"}, "dice": {"dice"}, "die": {"dice"},
-    "sweet": {"bag", "share"}, "sweets": {"bag", "share"}, "bag": {"bag", "share"}, "ladder": {"ladder"}, "ramp": {"ramp"}, "crane": {"crane"}, "coaster": {"coaster"}, "coasters": {"coaster"}, "track": {"coaster"}, "road": {"roadhill"}, "roads": {"roadhill"},
+    "sweet": {"bag", "share"}, "sweets": {"bag", "share"}, "bag": {"bag", "share"}, "ladder": {"ladder", "safeladder"}, "ladders": {"ladder", "safeladder"}, "ramp": {"ramp"}, "crane": {"crane"}, "coaster": {"coaster"}, "coasters": {"coaster"}, "track": {"coaster"}, "road": {"roadhill"}, "roads": {"roadhill"},
     "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
     "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline", "lineup:penguin", "lineup:phone", "lineup:house"}, "penguin": {"lineup:penguin"}, "penguins": {"lineup:penguin"}, "house": {"lineup:house"}, "mansion": {"lineup:house"}, "phone": {"lineup:phone"}, "phones": {"lineup:phone"}, "triangle": {"triangle", "ladder"},
     "squares": {"grid", "chocolate"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
@@ -32,8 +32,8 @@ PROMISES = {
     "ball": {"hill", "icon:basketball", "icon:soccer_ball"}, "hill": {"hill", "roadhill"}, "kids": {"crowd"}, "bus": {"crowd"}, "buses": {"crowd"},
 }
 ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", "taxi", "share", "savings",
-                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth", "hill", "crowd", "ramp", "crane", "coaster", "roadhill"}
-REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate", "notes", "hill", "crowd", "ramp", "crane", "coaster", "roadhill"}
+                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth", "hill", "crowd", "ramp", "crane", "coaster", "roadhill", "safeladder"}
+REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate", "notes", "hill", "crowd", "ramp", "crane", "coaster", "roadhill", "safeladder"}
 
 
 def picture(e):
