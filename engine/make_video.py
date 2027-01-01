@@ -311,6 +311,8 @@ def height(e):
     if t == "ladder": return 600
     if t == "wordfrac": return e.get("size", 84) * 2.2 + 90   # Remotion only
     if t in ("ramp", "crane"): return 740 if t == "ramp" else 780   # Remotion only
+    if t == "coaster": return 610 if e.get("mini") else 880   # Remotion only
+    if t == "roadhill": return 600 if e.get("flat") else 780   # Remotion only
     if t == "outline": return 740   # drawn by the Remotion renderer only
     if t in ("pizza", "clock"): return e.get("size", 620) + 80   # these four: Remotion only
     if t == "chocolate": return min(760 / e.get("cols", 4), 480 / e.get("rows", 3)) * e.get("rows", 3) + 80
@@ -735,11 +737,11 @@ def prepare(spec, tl):
         for e in els:
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
-            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "tilt_at", "rise_at", "angle_at", "extend_at", "split_at", "half_at", "load_at", "reveal_at", "flash_at", "shuffle_at", "sort_at", "spot_at", "mid_at", "change_at",
+            for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "tilt_at", "rise_at", "angle_at", "extend_at", "split_at", "half_at", "load_at", "run_at", "up_at", "along_at", "sign_at", "ask_at", "reveal_at", "flash_at", "shuffle_at", "sort_at", "spot_at", "mid_at", "change_at",
                         "eat_at", "merge_at", "earn_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at", "enter_at", "settle_at", "leave_at", "keep_at", "extra_at", "old_at", "match_at", "badge_at", "pulse_at", "roll_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
-            for key in ("ground_at", "labels_at", "count_at", "balls_at", "rolls_at", "zones_at", "signs_at", "flip_at", "tokens_at", "out_at"):
+            for key in ("share_at", "ground_at", "labels_at", "count_at", "balls_at", "rolls_at", "zones_at", "signs_at", "flip_at", "tokens_at", "out_at"):
                 if key in e: A[key] = [resolve(r, si, tl) for r in e[key]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
             e["_t"] = A

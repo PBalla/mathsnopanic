@@ -1,0 +1,406 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "paper",
+ "meta": {
+  "topic": "gradient",
+  "strand": "graphs",
+  "format": "hard-first",
+  "hook": "hard-question",
+  "challenge_type": "bigger-jump",
+  "title": "How steep is this roller coaster? One number tells you 🎢",
+  "description": "Up divided by along: that's the gradient. See why road signs use it. Two challenges at the end: comment both letters 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "gradient",
+   "slope",
+   "straight line graphs",
+   "maths revision"
+  ],
+  "answer": "1: A, zero (a flat road goes up 0, and 0 ÷ along = 0). 2: B, 10 m (gradient 2 means 2 up for every 1 along, so 5 along is 2 × 5 = 10 up; 7 is the trap: 5 + 2)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Whoa! How steep is this roller coaster?",
+     "mood": "excited"
+    },
+    {
+     "t": "Looks hard? Don't worry, let's decode it.",
+     "mood": "warm",
+     "pause": 0.7
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "HOW STEEP?",
+     "color": "pink",
+     "size": 84,
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "coaster",
+     "up": 9,
+     "along": 3,
+     "at": 0,
+     "anim": "none",
+     "run_at": 0,
+     "run_from": 0.42,
+     "up_label": "9 m",
+     "along_label": "3 m",
+     "up_at": "w:Looks",
+     "along_at": "w:Looks+0.7",
+     "climb": 6,
+     "run_every": 7.3
+    }
+   ]
+  },
+  {
+   "id": "easy",
+   "timer": true,
+   "say": [
+    {
+     "t": "Start smaller. Up four, along two.",
+     "mood": "warm"
+    },
+    {
+     "t": "How many up for every one along?",
+     "mood": "curious",
+     "pause": 3.1
+    }
+   ],
+   "show": [
+    {
+     "type": "coaster",
+     "up": 4,
+     "along": 2,
+     "at": 0,
+     "anim": "none",
+     "up_label": "4 m",
+     "along_label": "2 m",
+     "up_at": "w:four",
+     "along_at": "w:two",
+     "run_at": 0,
+     "climb": 7.8,
+     "mini": true,
+     "run_from": 0.08,
+     "run_every": 12
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Two! Two up for every one along.",
+     "mood": "excited",
+     "pause": 0.9
+    }
+   ],
+   "show": [
+    {
+     "type": "coaster",
+     "up": 4,
+     "along": 2,
+     "at": 0,
+     "anim": "none",
+     "up_label": "4 m",
+     "along_label": "2 m",
+     "share_at": [
+      0.15,
+      0.6
+     ],
+     "run_at": "w:Two#2",
+     "run_from": 0.5,
+     "mini": true
+    },
+    {
+     "type": "equation",
+     "text": "4 ÷ 2 = 2",
+     "size": 120,
+     "at": "w:Two#2",
+     "highlight_at": "w:Two#2"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "Now the big one! Up nine, along three.",
+     "mood": "excited"
+    },
+    {
+     "t": "How many up for every one along?",
+     "mood": "curious",
+     "pause": 3.3
+    }
+   ],
+   "show": [
+    {
+     "type": "coaster",
+     "up": 9,
+     "along": 3,
+     "at": 0,
+     "anim": "none",
+     "up_label": "9 m",
+     "along_label": "3 m",
+     "up_at": "w:big",
+     "along_at": "w:three",
+     "run_at": 0,
+     "climb": 9,
+     "run_from": 0.08,
+     "run_every": 12,
+     "ask_at": "w:How"
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Split the nine across the three.",
+     "mood": "warm",
+     "pause": 0.5
+    },
+    {
+     "t": "Three up. Three up. Three up.",
+     "mood": "calm",
+     "pause": 0.4
+    },
+    {
+     "t": "So it's three!",
+     "mood": "excited",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "coaster",
+     "up": 9,
+     "along": 3,
+     "at": 0,
+     "anim": "none",
+     "up_label": "9 m",
+     "along_label": "3 m",
+     "share_at": [
+      "l:1",
+      "l:1+0.8",
+      "l:1+1.6"
+     ],
+     "run_at": "l:2",
+     "run_from": 0.6
+    },
+    {
+     "type": "equation",
+     "text": "9 ÷ 3 = 3",
+     "size": 120,
+     "at": "l:2",
+     "highlight_at": "l:2"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "That number is called the gradient.",
+     "mood": "calm",
+     "pause": 0.7
+    },
+    {
+     "t": "Gradient is up divided by along.",
+     "mood": "warm",
+     "pause": 1.2
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "GRADIENT = 3",
+     "size": 88,
+     "at": "w:gradient"
+    },
+    {
+     "type": "coaster",
+     "up": 9,
+     "along": 3,
+     "at": 0,
+     "anim": "none",
+     "up_label": "9 m",
+     "along_label": "3 m",
+     "run_at": 0,
+     "run_from": 0.2,
+     "highlight_at": "w:up"
+    },
+    {
+     "type": "wordfrac",
+     "left": "gradient =",
+     "top": "up",
+     "bottom": "along",
+     "size": 84,
+     "at": "w:Gradient#2",
+     "top_at": "w:up",
+     "bottom_at": "w:along"
+    }
+   ]
+  },
+  {
+   "id": "use",
+   "say": [
+    {
+     "t": "Where is it used? Road signs!",
+     "mood": "excited",
+     "pause": 0.5
+    },
+    {
+     "t": "This one goes up one metre for every ten along.",
+     "mood": "warm",
+     "pause": 0.9
+    }
+   ],
+   "show": [
+    {
+     "type": "roadhill",
+     "at": 0,
+     "drive_at": 0.1,
+     "along_at": "w:ten",
+     "up_at": "w:up",
+     "sign": "?",
+     "sign_at": "w:signs-0.2"
+    }
+   ]
+  },
+  {
+   "id": "use2",
+   "say": [
+    {
+     "t": "So its gradient is one tenth.",
+     "mood": "calm",
+     "pause": 0.6
+    },
+    {
+     "t": "On the sign, that's ten percent!",
+     "mood": "excited",
+     "pause": 0.5
+    },
+    {
+     "t": "Drivers know it's steep before they climb.",
+     "mood": "warm",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "roadhill",
+     "at": 0,
+     "anim": "none",
+     "drive_at": 0,
+     "drive_from": 0.57,
+     "sign": "10%",
+     "sign_from": "?",
+     "sign_at": "w:ten"
+    },
+    {
+     "type": "equation",
+     "text": "gradient = 1/10 = 10%",
+     "size": 88,
+     "at": "w:gradient",
+     "tokens_at": [
+      "w:gradient",
+      "w:gradient",
+      "w:one",
+      "w:ten",
+      "w:ten"
+     ],
+     "highlight_at": "w:ten"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. This road is flat.",
+     "mood": "warm"
+    },
+    {
+     "t": "What's its gradient: zero, or one?",
+     "mood": "curious",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "roadhill",
+     "flat": true,
+     "at": 0,
+     "drive_at": 0.1
+    },
+    {
+     "type": "choice",
+     "options": [
+      "0",
+      "1"
+     ],
+     "at": "w:flat"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one. Gradient two, five metres along.",
+     "mood": "warm"
+    },
+    {
+     "t": "How high does it go?",
+     "mood": "curious",
+     "pause": 0.3
+    },
+    {
+     "t": "Comment both letters!",
+     "mood": "excited",
+     "pause": 1.4
+    }
+   ],
+   "show": [
+    {
+     "type": "coaster",
+     "up": 10,
+     "along": 5,
+     "at": 0,
+     "up_label": "? m",
+     "along_label": "5 m",
+     "along_at": 0.5,
+     "up_at": 0.5,
+     "run_at": 0.2,
+     "note": "GRADIENT = 2",
+     "sign_at": "w:Gradient"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "7 m",
+      "10 m"
+     ],
+     "at": "w:Gradient"
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH LETTERS",
+     "at": "l:2"
+    }
+   ]
+  }
+ ]
+}

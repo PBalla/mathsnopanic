@@ -30,6 +30,8 @@ export const heightOf = (e: El): number => {
     case 'ramp': return 740;
     case 'wordfrac': return (e.size || 84) * 2.2 + 90;
     case 'crane': return 780;
+    case 'coaster': return e.mini ? 610 : 880;
+    case 'roadhill': return e.flat ? 600 : 780;
     case 'outline': return 740;
     case 'pizza': case 'clock': return (e.size || 620) + 80;
     case 'chocolate': return Math.min(760 / (e.cols || 4), 480 / (e.rows || 3)) * (e.rows || 3) + 80;
@@ -64,7 +66,7 @@ export const Eq: React.FC<{text: string; size: number; color: string; seen?: (i:
     {String(text).split(/\s+/).map((tok, i) => {
       if (/^(-?\d+|\?)\/(\d+|\?)$/.test(tok)) {
         const [n, d] = tok.split('/');
-        return <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: size * 0.72, lineHeight: 1}}>
+        return <div key={i} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: size * 0.72, lineHeight: 1, ...(seen ? {opacity: clamp(seen(i) * 2), transform: `scale(${seen(i)})`} : {})}}>
           <span style={n === '?' ? {color: PAL.pink[1]} : undefined}>{n}</span><div style={{alignSelf: 'stretch', minWidth: size * 0.6, height: Math.max(6, size / 12), borderRadius: 4, background: color, margin: `${size * 0.06}px 0`}} /><span>{d}</span></div>;
       }
       if (tok.includes('^')) { const [b, x] = tok.split('^'); return <span key={i} style={{fontSize: size}}>{b}<sup style={{fontSize: size * 0.55}}>{x}</sup></span>; }
@@ -523,6 +525,99 @@ const Crane: React.FC<P> = ({e}) => {
       <text x={px + 190} y={py - 56} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={64} fill={col('red')}>{e.angle ?? '60°'}</text></>}
     {e.len && <text x={px + (A * ux) / 2 - 130} y={py + (A * uy) / 2 - 20} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={76} fill={PAL.orange[2]} stroke={SURF[0]} strokeWidth={10} paintOrder="stroke">{e.len}</text>}
     {rl && k > 0.9 && <text transform={`translate(${px + 134},${py + 90}) scale(${on ? 0.6 + 0.5 * rs : 1})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={70} fill={col(on ? 'lime' : 'pink')} stroke={SURF[0]} strokeWidth={10} paintOrder="stroke">{rl}</text>}
+  </svg>;
+};
+// real-world gradient: a roller coaster whose slope goes `up` bricks for `along` tiles (countable, to scale); a train climbs it and dives
+type Pt = [number, number];
+const trackPath = (x0: number, y0: number, w: number, hgt: number, c: number): Pt[] => {
+  const R = 70, a = Math.atan2(hgt, w), b = (72 * Math.PI) / 180, p: Pt[] = [], step = 6;
+  const yL = y0 + R * (1 - Math.cos(a)), xs = x0 - R * Math.sin(a);
+  for (let x = -330; x < xs; x += step) p.push([x, yL]);
+  const arc = (cx: number, cy: number, r: number, f: number, to: number) => { const n = Math.max(2, Math.ceil((Math.abs(to - f) * r) / step)); for (let i = 0; i <= n; i++) { const q = f + ((to - f) * i) / n; p.push([cx + r * Math.sin(q), cy + r * Math.cos(q)]); } };
+  const line = (x: number, y: number) => { const [u, v] = p[p.length - 1], n = Math.max(1, Math.ceil(Math.hypot(x - u, y - v) / step)); for (let i = 1; i <= n; i++) p.push([u + ((x - u) * i) / n, v + ((y - v) * i) / n]); };
+  arc(xs, yL - R, R, 0, a); line(x0 + w, y0 - hgt);
+  const tx = x0 + w + R * Math.sin(a), ty = y0 - hgt + R * Math.cos(a) - R; // crest
+  arc(tx, ty + R, R, Math.PI + a, Math.PI); line(tx + c, ty); arc(tx + c, ty + R, R, Math.PI, Math.PI - b);
+  const q = p[p.length - 1], ey = yL - R * (1 - Math.cos(b)), ex = q[0] + (ey - q[1]) / Math.tan(b);
+  line(ex, ey); arc(ex + R * Math.sin(b), yL - R, R, -b, 0); line(1500, yL);
+  return p;
+};
+const Brick: React.FC<{x: number; y: number; w: number; h: number; c: string[]; s?: number}> = ({x, y, w, h, c, s = 1}) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}><rect x={-w / 2 + 2} y={-h / 2 + 2} width={w - 4} height={h - 4} rx={9} fill={c[1]} stroke={c[2]} strokeWidth={3} />
+    <rect x={-w / 2 + 9} y={-h / 2 + 7} width={w - 18} height={Math.min(8, h / 5)} rx={4} fill="rgba(255,255,255,.45)" /></g>
+);
+const Coaster: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const up = e.up ?? 9, al = e.along ?? 3, u = e.mini ? 560 / 9 : Math.min(560 / up, 420 / al, 128), y0 = 690, tc = e.mini ? PAL.purple : PAL.red, gy = 760, w = al * u, hgt = up * u, c = 130, per = up / al;
+  const tail = (hgt + 60) / Math.tan((72 * Math.PI) / 180), x0 = (1080 - (w + 2 * 70 + c + 2 * 66 + tail)) / 2 + 66;
+  const p = React.useMemo(() => trackPath(x0, y0, w, hgt, c), [x0, w, hgt]);
+  const L = React.useMemo(() => { const l = [0]; for (let i = 1; i < p.length; i++) l.push(l[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return l; }, [p]);
+  const total = L[L.length - 1];
+  const pos = (s: number) => { let lo = 0, hi = p.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] <= s) lo = m; else hi = m; } const k = clamp((s - L[lo]) / Math.max(1e-6, L[hi] - L[lo]));
+    return {x: p[lo][0] + (p[hi][0] - p[lo][0]) * k, y: p[lo][1] + (p[hi][1] - p[lo][1]) * k, a: (Math.atan2(p[hi][1] - p[lo][1], p[hi][0] - p[lo][0]) * 180) / Math.PI}; };
+  const d = 'M ' + p.map((q) => q.map((v) => v.toFixed(1)).join(',')).join(' L ');
+  // the train: steady climb on the chain, then it dives (constant acceleration from the top)
+  const top = L[p.findIndex((q) => q[0] >= x0 + w + 70 + c * 0.7)], climb = e.climb ?? 2.3, dive = 1.05, every = e.run_every ?? 4.4, r0 = e.A.run_at;
+  let cars: React.ReactNode = null;
+  if (r0 !== undefined && t >= r0) {
+    const q = (t - r0 + (e.run_from ?? 0) * climb) % every, v = top / climb, s = q < climb ? v * q : top + v * (q - climb) + (0.5 * 2 * (total - top - v * dive) * (q - climb) ** 2) / dive ** 2, dv = q > climb - 0.1;
+    cars = [0, 1, 2].map((i) => { const z = s - i * 92; if (z < 0 || z >= total) return null; const o = pos(z), cc = [PAL.purple, PAL.yellow, PAL.lime][i];
+      return <g key={i} transform={`translate(${o.x},${o.y}) rotate(${o.a})`}>
+        {dv && [-1, 1].map((g) => <line key={g} x1={g * 15} y1={-62} x2={g * 46} y2={-98 + 6 * Math.sin(t * 22 + i + g)} stroke="#ffc83d" strokeWidth={11} strokeLinecap="round" />)}
+        <image href={staticFile(`icons/${['partying_face', 'smiling_face_with_sunglasses', 'partying_face'][i]}.png`)} x={-32} y={-102} width={64} height={64} />
+        <rect x={-42} y={-52} width={84} height={42} rx={15} fill={cc[1]} stroke={cc[2]} strokeWidth={3} /><rect x={-32} y={-46} width={64} height={9} rx={4} fill="rgba(255,255,255,.5)" />
+        {[-24, 24].map((k) => <circle key={k} cx={k} cy={-8} r={11} fill={OBJ_INK} />)}</g>; });
+  }
+  const sh: number[] = e.A.share_at || [], ua = e.A.up_at, aa = e.A.along_at, qu = String(e.up_label ?? '').includes('?');
+  const bx = x0 + w + 30, on = e.A.highlight_at !== undefined && t >= e.A.highlight_at, hk = on ? 1 + 0.1 * Math.sin((t - e.A.highlight_at) * 7) * Math.max(0, 1 - (t - e.A.highlight_at) / 1.6) : 1;
+  const done = sh.length && t >= sh[sh.length - 1] + 0.4, lab = (a?: number) => (a === undefined ? 1 : t >= a ? springAt(f, fps, a) : 0);
+  const tag = (x: number, y: number, s: number, c_: string, txt: string, size = 76) => <text transform={`translate(${x},${y}) scale(${s})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={size} fill={c_} stroke={SURF[0]} strokeWidth={12} paintOrder="stroke">{txt}</text>;
+  return <svg width={1080} height={e.mini ? 610 : 880} viewBox={e.mini ? '0 270 1080 610' : '0 0 1080 880'} style={{filter: SHADOW, overflow: 'visible'}}>
+    <rect x={-200} y={gy} width={1480} height={104} fill="#c9e7b0" /><rect x={-200} y={gy} width={1480} height={18} fill="#b2d996" />
+    {[90, 150].filter((x) => x < x0 - 30).concat([0, 62, 124, 186, 248].map((k) => x0 + w + 205 + k).filter((x) => x < 1030)).map((x) => p.find((q) => q[0] >= x)!).map((q, i) => <line key={i} x1={q[0]} y1={q[1]} x2={q[0]} y2={gy + 6} stroke="#c3cbe0" strokeWidth={10} />)}
+    <polygon points={`${x0},${y0} ${x0 + w},${y0} ${x0 + w},${y0 - hgt}`} fill={SURF[0]} opacity={0.75} />
+    <clipPath id={`cst${up}-${al}`}><polygon points={`${x0},${y0} ${x0 + w},${y0} ${x0 + w},${y0 - hgt}`} /></clipPath>
+    <g clipPath={`url(#cst${up}-${al})`}>{!qu && Array.from({length: up}).map((_, i) => <line key={i} x1={x0} x2={x0 + w} y1={y0 - i * u} y2={y0 - i * u} stroke="#d5dbea" strokeWidth={4} />)}
+      {Array.from({length: al}).map((_, i) => <line key={i} x1={x0 + i * u} x2={x0 + i * u} y1={y0} y2={y0 - hgt} stroke="#d5dbea" strokeWidth={4} />)}</g>
+    <path d={d} fill="none" stroke="#8c97b5" strokeWidth={36} strokeDasharray="9 21" />
+    <path d={d} fill="none" stroke={tc[2]} strokeWidth={22} strokeLinejoin="round" /><path d={d} fill="none" stroke={tc[1]} strokeWidth={16} strokeLinejoin="round" /><path d={d} fill="none" stroke="rgba(255,255,255,.45)" strokeWidth={4} transform="translate(-2,-4)" />
+    {cars}
+    {Array.from({length: al}).map((_, i) => { const s = aa === undefined ? 1 : t >= aa + i * 0.16 ? springAt(f, fps, aa + i * 0.16) : 0, g = sh[i] !== undefined ? ease((t - sh[i]) / 0.7) : 0;
+      return s > 0.01 && <Brick key={i} x={x0 + (i + 0.5) * u} y={y0 - g * i * per * u} w={u} h={36} c={PAL.orange} s={s * (on ? hk : 1)} />; })}
+    {qu ? <rect x={bx - 21} y={y0 - hgt} width={42} height={hgt} rx={12} fill={SURF[0]} stroke={PAL.pink[1]} strokeWidth={6} strokeDasharray="16 10" opacity={lab(ua)} />
+      : Array.from({length: up}).map((_, i) => { const s = ua === undefined ? 1 : t >= ua + i * 0.09 ? springAt(f, fps, ua + i * 0.09) : 0, k = Math.floor(i / per), g = sh[k] !== undefined ? ease((t - sh[k]) / 0.7) : 0;
+        return s > 0.01 && <Brick key={i} x={bx + (x0 + (k + 1) * u - bx) * g} y={y0 - (i + 0.5) * u} w={42} h={u} c={PAL.cyan} s={s * (on ? hk : 1)} />; })}
+    {sh.map((a, i) => t >= a + 0.45 && <g key={i} transform={`translate(${x0 + (i + 1) * u},${y0 - (i + 0.5) * per * u}) scale(${springAt(f, fps, a + 0.45)})`}><circle r={37} fill={SURF[0]} stroke={PAL.cyan[1]} strokeWidth={7} />
+      <text y={19} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={54} fill={PAL.cyan[2]}>{per}</text></g>)}
+    {e.A.ask_at !== undefined && t >= e.A.ask_at && <g><rect x={x0 - 4} y={y0 - 24} width={u + 8} height={48} rx={12} fill="none" stroke={PAL.pink[1]} strokeWidth={6} strokeDasharray="12 8" />
+      <g transform={`translate(${x0 + u},${y0 - 0.5 * per * u}) scale(${springAt(f, fps, e.A.ask_at) * (1 + 0.08 * Math.sin(t * 5))})`}><circle r={44} fill={SURF[0]} stroke={PAL.pink[1]} strokeWidth={7} strokeDasharray="14 9" /><text y={23} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={64} fill={PAL.pink[1]}>?</text></g></g>}
+    {e.up_label && !done && tag(bx + 100, y0 - hgt * 0.42, lab(ua), col(qu ? 'pink' : 'cyan'), e.up_label)}
+    {e.note && <g transform={`translate(168,100) scale(${lab(e.A.sign_at)})`}><rect x={-145} y={-100} width={290} height={200} rx={40} fill={PAL.pink[1]} /><text y={-20} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={50} fill="#fff">{String(e.note).split(' = ')[0]}</text><text y={66} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={80} fill="#fff">= {String(e.note).split(' = ')[1]}</text></g>}
+    {e.along_label && tag(x0 + w / 2, gy + 84, lab(aa), PAL.orange[2], e.along_label)}
+  </svg>;
+};
+// real-world gradient: a road that climbs 1 m (blue) for every `along` m (orange); `flat` = no climb. A car drives it, a warning sign pops up
+const RoadHill: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const al = e.along ?? 10, up = e.flat ? 0 : e.up ?? 1, u = 880 / al, x0 = 70, y0 = e.flat ? 520 : 560, hgt = up * u, x1 = x0 + 880, a = (Math.atan2(hgt, 880) * 180) / Math.PI;
+  const r0 = e.A.drive_at, q = r0 === undefined ? 0.25 : t < r0 ? -0.2 : (((t - r0) / (e.drive_dur ?? 4) + (e.drive_from ?? 0)) % 1) * 1.35 - 0.2, cx = x0 + 880 * q, cy = q < 0 ? y0 : q > 1 ? y0 - hgt : y0 - hgt * q;
+  const s = (at: number | undefined, i = 0, d = 0) => (at === undefined ? 1 : t >= at + i * d ? springAt(f, fps, at + i * d) : 0), flip = !e.sign_from || t >= (e.A.sign_at ?? 0), sg = !e.sign ? 0 : e.sign_from ? (flip ? 0.75 + 0.25 * s(e.A.sign_at) : 1) : s(e.A.sign_at), sign = flip ? e.sign : e.sign_from;
+  const aa = e.A.along_at, ua = e.A.up_at;
+  return <svg width={1080} height={e.flat ? 600 : 780} style={{filter: SHADOW, overflow: 'visible'}}>
+    <image href={staticFile('icons/sun.png')} x={850} y={-10} width={170} height={170} transform={`rotate(${t * 6} 935 75)`} />
+    {[[90, 90, 1], [520, 30, 0.8]].map(([x, y, k], i) => <g key={i} transform={`translate(${x + ((t * 14) % 260)},${y}) scale(${k})`} fill={SURF[0]}><rect x={0} y={34} width={210} height={58} rx={29} /><circle cx={74} cy={40} r={40} /><circle cx={132} cy={34} r={50} /></g>)}
+    <path d={`M -200,${y0} Q 120,${y0 - 260} 420,${y0 - 90} Q 760,${y0 - 400} 1280,${y0 - 120} L 1280,${y0} Z`} fill="#dcefc9" />
+    <path d={`M -200,${y0} L ${x0},${y0} L ${x1},${y0 - hgt} L 1280,${y0 - hgt} L 1280,${y0 + 72} L -200,${y0 + 72} Z`} fill="#c9e7b0" />
+    <path d={`M -200,${y0} L ${x0},${y0} L ${x1},${y0 - hgt} L 1280,${y0 - hgt}`} fill="none" stroke="#5b657f" strokeWidth={30} strokeLinejoin="round" />
+    <path d={`M -200,${y0} L ${x0},${y0} L ${x1},${y0 - hgt} L 1280,${y0 - hgt}`} fill="none" stroke="#fff" strokeWidth={5} strokeDasharray="30 24" strokeLinejoin="round" />
+    {sg > 0 && <g transform={`translate(${e.sign_x ?? 250},${y0 - 30}) scale(${sg})`}><rect x={-9} y={-130} width={18} height={130} rx={8} fill="#9aa4bf" />
+      <path d="M 0,-370 L 150,-118 L -150,-118 Z" fill="#fff" stroke={PAL.red[1]} strokeWidth={30} strokeLinejoin="round" /><text y={-142} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={sign === '?' ? 130 : 82} fill={sign === '?' ? PAL.pink[1] : OBJ_INK}>{sign}</text></g>}
+    <g transform={`translate(${cx},${cy - 12}) rotate(${q > 0 && q < 1 ? -a : 0}) scale(-1,1)`}><image href={staticFile('icons/automobile.png')} x={-105} y={-178 + Math.sin(t * 16) * 2} width={210} height={210} /></g>
+    {!e.flat && Array.from({length: al}).map((_, i) => { const k = s(aa, i, 0.1); return k > 0.01 && <g key={i}><Brick x={x0 + (i + 0.5) * u} y={y0 + 40} w={u} h={52} c={PAL.orange} s={k} />
+      <text x={x0 + (i + 0.5) * u} y={y0 + 56} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={42 * k} fill="#fff">{i + 1}</text></g>; })}
+    {!e.flat && s(ua) > 0.01 && <><Brick x={x1 + 26} y={y0 - u / 2 + 14} w={52} h={u} c={PAL.cyan} s={s(ua)} />
+      <text transform={`translate(${x1 - 10},${y0 + 150}) scale(${s(ua)})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={66} fill={col('cyan')} stroke={SURF[0]} strokeWidth={12} paintOrder="stroke">{e.up_label ?? '1 m up'}</text></>}
+    {!e.flat && <text transform={`translate(${x0 + 330},${y0 + 150}) scale(${s(aa)})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={72} fill={PAL.orange[2]} stroke={SURF[0]} strokeWidth={12} paintOrder="stroke">{e.along_label ?? '10 m along'}</text>}
   </svg>;
 };
 // real-world perimeter: a rectangle (window with fairy lights / garden with a fence) whose edges fill in one after the other
@@ -1021,7 +1116,7 @@ const WordFrac: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, wordfrac: WordFrac, ramp: Ramp, crane: Crane, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, wordfrac: WordFrac, ramp: Ramp, crane: Crane, coaster: Coaster, roadhill: RoadHill, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -1047,6 +1142,8 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'dice' && e.roll !== false) add(e.at + 0.6, 'thud', 0.45);
   if (e.type === 'ramp') { add(e.A.extend_at, 'whoosh', 0.35); add(e.A.tilt_at, 'whoosh', 0.35); }
   if (e.type === 'crane') { add(e.A.half_at + 0.5, 'whoosh', 0.35); add(e.A.load_at + 1.3, 'thud', 0.4); }
+  if (e.type === 'coaster' && e.A.share_at) add(e.A.share_at[0], 'whoosh', 0.35);
+  if (e.type === 'roadhill') add(e.A.sign_at, 'ding', 0.45);
   if (e.type === 'hill') (e.A.rolls_at || []).forEach((x: number) => add(x, 'whoosh', 0.35));
   if (e.type === 'lineup') { [e.A.shuffle_at, e.A.sort_at, e.A.change_at].forEach((x) => add(x, 'whoosh', 0.35)); add(e.A.mid_at, 'ding', 0.5); }
   if (e.type === 'price') { (e.A.flip_at || []).forEach((x: number) => add(x, 'whoosh', 0.35)); if (e.A.extra_at !== undefined) add(e.A.extra_at + 0.3, 'ding', 0.45); }
