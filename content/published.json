@@ -812,5 +812,49 @@
   "renderer": "pil",
   "theme": "clean",
   "youtube_at": "2026-12-31T16:27:56.000Z"
+ },
+ {
+  "id": "2027-01-01-gradient",
+  "title": "How steep is this roller coaster? One number tells you 🎢",
+  "date": "2027-01-01",
+  "visuals": [
+   "choice",
+   "coaster",
+   "equation",
+   "roadhill",
+   "safeladder",
+   "wordfrac"
+  ],
+  "answer": "1: A, 0 (a flat road goes up 0 for every 1 along). 2: B, 12 m (gradient 3 means 3 up for every 1 along, so 4 along is 3 × 4 = 12 up; 7 is the trap: 3 + 4)",
+  "result": {
+   "tiktok": {
+    "post": {
+     "id": "6b37d1294ded4d9c91070a3f"
+    },
+    "mode": "shareNow",
+    "status": "sending"
+   },
+   "youtube": {
+    "message": "Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan.",
+    "mode": "customScheduled",
+    "dueAt": "2027-01-01T17:07:57.000Z"
+   },
+   "instagram": {
+    "post": {
+     "id": "6b37d13485d68a419c48491e"
+    },
+    "mode": "shareNow",
+    "status": "sent"
+   }
+  },
+  "format": "hard-first",
+  "hook": "hard-question",
+  "challenge_type": "bigger-jump",
+  "strand": "graphs",
+  "topic": "gradient",
+  "duration": 71.88,
+  "renderer": "pil",
+  "theme": "paper",
+  "youtube_at": "2027-01-01T17:07:57.000Z"
  }
 ]
