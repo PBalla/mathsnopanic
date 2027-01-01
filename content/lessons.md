@@ -1,4 +1,6 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Never use an example where the answer equals another number in the picture (9 ÷ 3 = 3 drawn as 3 steps of 3: which 3 is the answer?), and say what the answer counts ("4 up for every 1 along") (Prav, 2027-01-01, #40).
+- Keep the answer in the same form all the way through: if the examples give whole numbers, the everyday example does too, never a sudden switch to a percentage or fraction (Prav, 2027-01-01, #40).
 - Keep the proven flow (model: sohcahtoa-sin): simple example that introduces the concept → harder one worked through with the reveal → name and rule → a full practical scene on where it is used and why → challenges. Never drop or shrink the practical scene (Prav, 2026-12-30, #37).
 - The opening question must suit 13–16 year olds: no giveaway whose answer is already visible in the picture (Prav, 2026-12-30, #37).
 - Mix the scene transitions and match them to the theme; never make every cut a swipe (Prav, 2026-12-26, #34).
