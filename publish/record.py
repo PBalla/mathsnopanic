@@ -20,6 +20,5 @@ if entry is None:
     if "theme" in spec: entry["theme"] = spec["theme"]
     log.append(entry)
 entry.setdefault("result", {}).update(res.get("results", {}))
-if res.get("youtube_at"): entry["youtube_at"] = res["youtube_at"]
 json.dump(log, open("content/published.json", "w"), indent=1, ensure_ascii=False)
 print("recorded", d["id"], sorted(res.get("results", {})))

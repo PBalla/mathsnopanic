@@ -9,11 +9,12 @@
    NEW problems also make the run fail (exit 3, after saving), so GitHub tells the repo owner.
 2. Views: Buffer refreshes metrics daily. metrics.json keeps the latest numbers of every post, manual re-posts included.
 3. report.md: problems, videos missing on YouTube, views per format, and what to re-post on the Tuesday gap day.
-Env: BUFFER_API_KEY. Uses the list query (50 posts per request), so a run costs a handful of the plan's API requests.
+Shorts sent straight to YouTube (publish/youtube.py) are checked there, and so are Shorts uploaded by hand under the same title.
+Env: BUFFER_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN. Uses the list query (50 posts per request), so a run costs a handful of the plan's API requests.
 """
 import datetime, json, os, statistics, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import post as buf
+import post as buf, youtube as yt
 
 LOG, METRICS, REPORT = "content/published.json", "content/metrics.json", "content/report.md"
 LATE = datetime.timedelta(hours=2)
@@ -32,6 +33,31 @@ def fetch(max_pages=20):
         if not r["pageInfo"]["hasNextPage"]: break
         after = r["pageInfo"]["endCursor"]
     return [n for n in out if str(n["status"]).lower() != "draft"]
+
+def direct(log, now):
+    """YouTube without Buffer. Returns (new problems, metrics of the videos Buffer does not know). Never stops the run."""
+    new, out = [], {}
+    if not yt.configured(): return new, out
+    try:
+        known = {e["result"]["youtube"]["video_id"]: e for e in log if e.get("result", {}).get("youtube", {}).get("video_id")}
+        found = {**yt.recent(pages=2)}; found.update(yt.videos([v for v in known if v not in found]))
+    except Exception as x:
+        return [f"YouTube check: {x}"], out
+    title = {e["title"].strip(): e for e in log}
+    for vid, e in known.items():
+        r = e["result"]["youtube"]; before = r.get("status"); r["status"], err = yt.state(found.get(vid))
+        if err: r["error"] = err
+        else: r.pop("error", None)
+        if r["status"] == "error" and before != "error": new.append(f"{e['id']} on youtube: {err}")
+    for vid, v in found.items():
+        e = known.get(vid) or title.get(v["snippet"]["title"].strip())
+        if not e or yt.state(v)[0] != "sent": continue
+        n = v.get("statistics", {})
+        out[f"yt:{vid}"] = {"video": e["id"], "service": "youtube", "repost": False, "sent_at": v["snippet"]["publishedAt"], "updated_at": buf_iso(now),
+                            "metrics": {k: float(n[s]) for k, s in (("views", "viewCount"), ("reactions", "likeCount"), ("comments", "commentCount")) if s in n}}
+    return new, out
+
+def buf_iso(t): return t.strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 def update_statuses(log, posts, now):
     """Write the real status into published.json entries. Returns (problems not recorded before, ids now confirmed everywhere)."""
@@ -105,11 +131,18 @@ def report(log, metrics, now):
         L.append(f"| {e['id']} | " + " | ".join(cells) + " |")
     return "\n".join(L) + "\n"
 
+def everywhere(e): res = e.get("result", {}); return set(res) >= set(SERVICES) and {r.get("status") for r in res.values()} == {"sent"}
+
 def main():
     dry = "--dry-run" in sys.argv; now = datetime.datetime.now(datetime.timezone.utc)
     log, posts = json.load(open(LOG)), fetch()
     print(f"{len(posts)} posts in Buffer, {sum(bool(n.get('metrics')) for n in posts)} with metrics")
-    new, done = update_statuses(log, posts, now); metrics = collect(log, posts); text = report(log, metrics, now)
+    was = {e["id"] for e in log if everywhere(e)}
+    new, _ = update_statuses(log, posts, now); metrics = collect(log, posts)
+    bad, mine = direct(log, now); new += bad
+    have = {m["video"] for m in metrics.values() if m["service"] == "youtube"}
+    metrics.update({k: m for k, m in mine.items() if m["video"] not in have})                # Buffer's own YouTube posts stay as they are
+    done = [e["id"] for e in log if everywhere(e) and e["id"] not in was]; text = report(log, metrics, now)
     if dry:
         print(text)
         for s in SERVICES: print(s, "metric types:", sorted({k for m in metrics.values() if m["service"] == s for k in m["metrics"]}))

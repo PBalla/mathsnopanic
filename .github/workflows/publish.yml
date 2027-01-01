@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        description: "Draft id to (re)post, e.g. 2026-12-09-two-coins, or \"inspect\" to check the Buffer connection"
+        description: "Draft id to (re)post, e.g. 2026-12-09-two-coins, or \"inspect\" to check the connections"
         required: true
       platforms:
-        description: "Optional: only these platforms, comma-separated (e.g. instagram)"
+        description: "Optional: only these platforms, comma-separated (e.g. instagram); youtube-test = upload this draft to YouTube as PRIVATE and record nothing"
         required: false
         default: ""
 
@@ -22,7 +22,7 @@ concurrency: publish
 
 jobs:
   publish:
-    if: (github.event_name == 'workflow_dispatch' && inputs.id != 'inspect') || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'draft/'))
+    if: (github.event_name == 'workflow_dispatch' && inputs.id != 'inspect' && inputs.platforms != 'youtube-test') || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'draft/'))
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -51,18 +51,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Post to YouTube, Instagram, TikTok (via Buffer)
+      - name: Post to YouTube (direct), Instagram and TikTok (via Buffer)
         id: post
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           POST_AT_LOCAL: ${{ vars.POST_AT_LOCAL }}
           ONLY_PLATFORMS: ${{ inputs.platforms }}
-          YT_GAP_MIN: ${{ vars.YT_GAP_MIN }}
         run: |
           pip install -q requests
           python publish/post.py "drafts/${{ steps.d.outputs.id }}.json" /tmp/v/video.mp4
 
-      - name: Record the result (also when a platform failed, so the YouTube spacing stays right)
+      - name: Record the result (also when a platform failed)
         if: always() && steps.d.outputs.id != ''
         run: |
           python publish/record.py "drafts/${{ steps.d.outputs.id }}.json" || true
@@ -84,7 +86,32 @@ jobs:
       - name: Show Buffer org, channels and enum values
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: |
           pip install -q requests
           python publish/post.py --inspect
+          python publish/youtube.py --check
           python publish/track.py --dry-run
+
+  youtube-test:
+    if: github.event_name == 'workflow_dispatch' && inputs.platforms == 'youtube-test'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Upload the draft to YouTube as private
+        env:
+          ID: ${{ inputs.id }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          [[ "$ID" =~ ^[a-z0-9-]+$ ]] || { echo "bad id"; exit 1; }
+          pip install -q requests
+          python publish/youtube.py --check
+          git fetch --depth 1 origin "media/$ID" && git show FETCH_HEAD:video.mp4 > /tmp/video.mp4
+          python publish/youtube.py --private-test "drafts/$ID.json" /tmp/video.mp4
