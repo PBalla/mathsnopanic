@@ -1,0 +1,28 @@
+{
+ "id": "2027-01-01-gradient",
+ "title": "How steep is this roller coaster? One number tells you 🎢",
+ "description": "How far up for every one along? That's the gradient. See how it keeps a ladder safe. Two challenges at the end: comment both letters 👇",
+ "tags": [
+  "GCSE maths",
+  "GCSE Foundation",
+  "Junior Cycle maths",
+  "Leaving Cert Ordinary Level",
+  "gradient",
+  "slope",
+  "straight line graphs",
+  "maths revision"
+ ],
+ "answer": "1: A, 0 (a flat road goes up 0 for every 1 along). 2: B, 12 m (gradient 3 means 3 up for every 1 along, so 4 along is 3 × 4 = 12 up; 7 is the trap: 3 + 4)",
+ "first_comment": "",
+ "platforms": [
+  "youtube",
+  "instagram",
+  "tiktok"
+ ],
+ "media_branch": "media/2027-01-01-gradient",
+ "duration": 71.88,
+ "ai_disclosure": true,
+ "format": "hard-first",
+ "hook": "hard-question",
+ "challenge_type": "bigger-jump"
+}
