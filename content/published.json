@@ -328,13 +328,11 @@
     "status": "sent"
    },
    "youtube": {
-    "post": {
-     "id": "6b2509d4d38ef6b539327eb1"
-    },
-    "error": {
-     "message": "This post would go over this channel's daily posting limit, so it wasn't published. To publish it, retry it on another day, or schedule fewer posts a day for this channel."
-    },
-    "status": "error"
+    "video_id": "SuJtrtbRuTM",
+    "url": "https://www.youtube.com/shorts/SuJtrtbRuTM",
+    "via": "youtube-api",
+    "mode": "shareNow",
+    "status": "sent"
    },
    "instagram": {
     "post": {
