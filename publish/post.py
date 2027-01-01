@@ -1,28 +1,26 @@
 #!/usr/bin/env python3
-"""Post an approved Short to YouTube Shorts, Instagram Reels and TikTok via the Buffer API.
+"""Post an approved Short: Instagram Reels and TikTok via the Buffer API, YouTube Shorts via YouTube's own API.
 
     python3 publish/post.py drafts/<id>.json video.mp4
     python3 publish/post.py --inspect          # print org, channels and relevant enum values
 
 Env: BUFFER_API_KEY; POST_AT_LOCAL (optional "HH:MM" Europe/Dublin: schedule for that time if it is
      still ahead today, otherwise share now); DRY_RUN=1 prints the requests without sending.
-YouTube: Buffer's Free plan allows 1 YouTube Short per channel per ROLLING 24 h (failed attempts are treated as
-     counting too). So the YouTube post is scheduled for >= YT_GAP_MIN minutes after the last YouTube post, taking
-     the later of Buffer's own post list for the channel (includes posts made by hand in Buffer) and
-     content/published.json ("youtube_at"); TikTok and Instagram still go out at once.
-     YT_GAP_MIN defaults to 1450 (24 h 10 min); set it to 0 on a paid plan.
+YouTube does not go through Buffer (its Free plan stopped automatic YouTube posts in December 2026): publish/youtube.py
+     uploads straight to the channel with Google's API. Needs YT_CLIENT_ID, YT_CLIENT_SECRET and YT_REFRESH_TOKEN.
 After posting, each immediate post's final status is polled; a platform that fails makes the run fail.
 Docs: https://developers.buffer.com (GraphQL at https://api.buffer.com, uploads at https://uploads.buffer.com)
 """
 import base64, datetime, json, os, sys, time
 from zoneinfo import ZoneInfo
 import requests
+import youtube as yt
 
 API, UPLOADS = "https://api.buffer.com", "https://uploads.buffer.com"
 KEY = os.environ.get("BUFFER_API_KEY", "")
 DRY = bool(os.environ.get("DRY_RUN"))
 H = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
-SERVICES = {"youtube", "instagram", "tiktok"}
+SERVICES = {"instagram", "tiktok"}        # through Buffer; YouTube goes direct
 
 def gql(query, variables=None):
     r = requests.post(API, headers=H, json={"query": query, "variables": variables or {}}, timeout=120)
@@ -47,9 +45,7 @@ def inspect():
     org, chans = org_and_channels()
     print("organization:", org)
     for c in chans: print("channel:", c)
-    for c in chans:
-        if c["service"].lower() == "youtube": print("last YouTube post in Buffer:", buffer_last_youtube(org, c["id"]))
-    for t in ("ShareMode", "SchedulingType", "PostType", "AssetStatus", "YoutubePrivacy", "YoutubeLicense"):
+    for t in ("ShareMode", "SchedulingType", "PostType", "AssetStatus"):
         try:
             d = gql('query($n: String!) { __type(name: $n) { name enumValues { name } } }', {"n": t})["__type"]
             print(t, [v["name"] for v in (d or {}).get("enumValues") or []] if d else "(not found)")
@@ -93,52 +89,7 @@ def when():
     if slot <= now + datetime.timedelta(minutes=10): return "shareNow", None
     return "customScheduled", slot.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
-YT_GAP = datetime.timedelta(minutes=int(os.environ.get("YT_GAP_MIN") or 1450))   # unset or empty repo variable -> default; "0" disables
-PUBLISHED = os.environ.get("PUBLISHED_JSON", "content/published.json")
-
-def iso(t): return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 def parse(s): return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
-
-def last_youtube():
-    """Latest YouTube attempt (sent, scheduled or failed) recorded in published.json, or None."""
-    try: log = json.load(open(PUBLISHED))
-    except Exception: return None
-    ts = [parse(e["youtube_at"]) for e in log if e.get("youtube_at")]
-    return max(ts) if ts else None
-
-POSTS = """query($first: Int, $after: String, $input: PostsInput!) { posts(first: $first, after: $after, input: $input) {
-  edges { node { id status dueAt sentAt createdAt } } pageInfo { hasNextPage endCursor } } }"""
-
-def buffer_last_youtube(org, channel_id, max_pages=10):
-    """Latest YouTube post Buffer knows for this channel (sent, scheduled or failed; drafts ignored), or None.
-    Counts posts made by hand in Buffer too (e.g. a Duplicate on the Tuesday gap day), which published.json never sees.
-    Returns None and warns if the query fails, so the caller falls back to published.json."""
-    best, after = None, None
-    try:
-        for _ in range(max_pages):
-            r = gql(POSTS, {"first": 50, "after": after, "input": {"organizationId": org, "filter": {"channelIds": [channel_id]}}})["posts"]
-            for e in r.get("edges") or []:
-                n = e["node"]
-                if str(n.get("status") or "").lower() == "draft": continue
-                ts = n.get("sentAt") or n.get("dueAt")
-                if ts:
-                    t = parse(ts); best = t if best is None or t > best else best
-            pi = r.get("pageInfo") or {}
-            if not pi.get("hasNextPage"): break
-            after = pi.get("endCursor")
-        return best
-    except Exception as e:
-        print("::warning::could not read YouTube posts from Buffer, using published.json only:", str(e)[:300]); return None
-
-def youtube_when(mode, due, buffer_last=None):
-    """Push the YouTube post past Buffer's rolling 24 h limit if needed. Uses the later of published.json and Buffer."""
-    now = datetime.datetime.now(datetime.timezone.utc)
-    last = max([x for x in (last_youtube(), buffer_last) if x], default=None)
-    print("youtube: last post", last.isoformat() if last else "none")
-    t = parse(due) if due else now
-    if last and YT_GAP and t < last + YT_GAP: t = last + YT_GAP
-    if t <= now + datetime.timedelta(minutes=10): return "shareNow", None, now
-    return "customScheduled", iso(t), t
 
 # ---- post status (schema discovered by introspection, so a Buffer schema change degrades to a warning)
 _ST = {}
@@ -182,37 +133,37 @@ CREATE = """mutation($input: CreatePostInput!) { createPost(input: $input) {
   ... on PostActionSuccess { post { id } }
   ... on MutationError { message } } }"""
 
+def words(d):
+    """(title, caption, hashtags) of a draft."""
+    tags = " ".join("#" + "".join(w[:1].upper() + w[1:] for w in t.split()) for t in d["tags"][:5])
+    return d["title"][:100], f"{d['description']}\n\n{tags}".strip(), tags
+
 def main():
     if sys.argv[1:] == ["--inspect"]: return inspect()
     d = json.load(open(sys.argv[1])); video = sys.argv[2]
     if not KEY and not DRY: sys.exit("BUFFER_API_KEY not set")
-    tags = " ".join("#" + "".join(w[:1].upper() + w[1:] for w in t.split()) for t in d["tags"][:5])
-    caption = f"{d['description']}\n\n{tags}".strip()
-    title = d["title"][:100]; ai = bool(d.get("ai_disclosure", True))
+    (title, caption, tags), ai = words(d), bool(d.get("ai_disclosure", True))
     mode, due = when()
     meta = {
-        "youtube": {"title": title, "type": "short", "privacy": "public", "categoryId": "27", "madeForKids": False,
-                    "notifySubscribers": True, "isAiGenerated": ai},
         "instagram": {"type": "reel", "shouldShareToFeed": True, "isAiGenerated": ai},
         "tiktok": {"title": title, "isAiGenerated": ai},
     }
     # firstComment needs a paid Buffer plan: deliberately not sent
-    texts = {"youtube": caption, "instagram": caption, "tiktok": f"{title} {tags}"}
+    texts = {"instagram": caption, "tiktok": f"{title} {tags}"}
     if DRY:
-        print("mode:", mode, due); print(json.dumps({"meta": meta, "texts": texts}, indent=1, ensure_ascii=False)); return
-    org, chans = org_and_channels()
+        print("mode:", mode, due); print(json.dumps({"youtube": {"title": title, "text": caption}, "meta": meta, "texts": texts}, indent=1, ensure_ascii=False)); return
     only = {p.strip() for p in os.environ.get("ONLY_PLATFORMS", "").split(",") if p.strip()}
-    targets = [c for c in chans if c["service"].lower() in SERVICES and c["service"].lower() in d.get("platforms", SERVICES)
-               and (not only or c["service"].lower() in only)]
-    print("channels:", [(c["service"], c["name"]) for c in targets])
-    if len(targets) < 3: print("WARNING: expected 3 channels (youtube, instagram, tiktok)")
-    aid = upload(video, org)
-    results, failed, due_by = {}, [], {}
+    wanted = {p for p in d.get("platforms", ["youtube", *SERVICES]) if not only or p in only}
+    results, failed, targets, aid = {}, [], [], None
+    if wanted & SERVICES:
+        org, chans = org_and_channels()
+        targets = [c for c in chans if c["service"].lower() in wanted & SERVICES]
+        print("Buffer channels:", [(c["service"], c["name"]) for c in targets])
+        for s_ in sorted((wanted & SERVICES) - {c["service"].lower() for c in targets}):
+            results[s_] = {"message": "not connected in Buffer"}; failed.append(s_)
+        if targets: aid = upload(video, org)
     for c in targets:
         svc = c["service"].lower(); m, du = mode, due
-        if svc == "youtube":
-            m, du, t = youtube_when(mode, due, buffer_last_youtube(org, c["id"]) if YT_GAP else None); due_by["youtube_at"] = iso(t)
-            if du: print(f"youtube: Buffer Free allows 1 Short per rolling 24 h -> scheduled for {du} (UTC)")
         inp = {"channelId": c["id"], "text": texts[svc], "schedulingType": "automatic", "mode": m,
                "assets": [{"video": {"id": aid}}], "metadata": {svc: meta[svc]}}
         if du: inp["dueAt"] = du
@@ -224,6 +175,12 @@ def main():
         if du: res["dueAt"] = du
         print(svc, "->", res); results[svc] = res
         if not res.get("post"): failed.append(svc)
+    if "youtube" in wanted:
+        try: results["youtube"] = yt.post(d, video, title, caption, publish_at=due)
+        except Exception as e: results["youtube"] = {"message": f"{type(e).__name__}: {e}", "via": "youtube-api", "status": "error"}
+        r = results["youtube"]; print("youtube ->", r)
+        if r["status"] == "error": print(f"::error::YouTube: {r.get('error') or r.get('message')}"); failed.append("youtube")
+        elif r["status"] == "sending": print("::warning::YouTube is still processing the video (publish/track.py checks it daily)")
     # Buffer accepts a post first and publishes it a little later: wait for the real outcome of immediate posts
     pending = {s_: r["post"]["id"] for s_, r in results.items() if r.get("post") and r["mode"] == "shareNow"}
     for _ in range(int(os.environ.get("STATUS_WAIT_POLLS", "24"))):          # up to ~6 min
@@ -238,9 +195,9 @@ def main():
                 print(f"::error::{s_} post failed in Buffer: {results[s_]['error']}"); failed.append(s_); pending.pop(s_)
             elif is_sent(st): print(f"{s_}: sent"); pending.pop(s_)
     for s_ in pending: print(f"::warning::{s_}: Buffer had not confirmed the post yet (status {results[s_].get('status')})")
-    json.dump({"id": d["id"], "mode": mode, "dueAt": due, "results": results, **due_by,
+    json.dump({"id": d["id"], "mode": mode, "dueAt": due, "results": results,
                "posted_at": datetime.datetime.now(datetime.timezone.utc).isoformat()}, open("post_result.json", "w"), indent=1)
-    later = [s_ for s_, r in results.items() if r.get("post") and r["mode"] != "shareNow"]
+    later = [s_ for s_, r in results.items() if (r.get("post") and r["mode"] != "shareNow") or r.get("status") == "scheduled" or (s_ == "youtube" and r.get("status") == "sending")]
     if later: print(f"::notice::scheduled, not confirmed yet: {later} (publish/track.py checks them daily)")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as fh: fh.write(f"scheduled={'true' if later or pending else 'false'}\n")

@@ -8,7 +8,7 @@ Nothing runs on a personal laptop.
                  reads AGENT.md → picks topic → writes spec → engine renders video
                  → GitHub pre-release (video) + PR "🎬 <title>"  → notifies you with the video + PR link
  you ─────────► watch it → MERGE the PR (approve)  or  CLOSE with a comment (reject + feedback)
- on merge ────► GitHub Action (cloud) → Buffer API → YouTube Shorts + Instagram Reels + TikTok
+ on merge ────► GitHub Action (cloud) → YouTube API → YouTube Shorts, and Buffer API → Instagram Reels + TikTok
                  → logs to content/published.json
 ```
 
@@ -21,16 +21,17 @@ Nothing runs on a personal laptop.
 | `content/topics.json` | Topic backlog (30 to start; the agent tops it up) |
 | `content/lessons.md` | Your feedback, turned into rules the agent must follow |
 | `scripts/open_draft.sh` | Opens the approval PR |
-| `publish/post.py` | Posts via Buffer (dry run: `DRY_RUN=1`; check setup: `--inspect`) |
+| `publish/post.py` | Posts Instagram and TikTok via Buffer, YouTube via `publish/youtube.py` (dry run: `DRY_RUN=1`; check setup: `--inspect`) |
 | `.github/workflows/publish.yml` | Runs on PR merge |
 
 ## One-time setup (you)
 
 1. **Social accounts** (adult-owned): a YouTube channel, an Instagram **professional** (Creator) account, a TikTok account.
    Same channel name on all three.
-2. **Buffer** (free plan): connect the 3 channels, create an API key at publish.buffer.com/settings/api.
+2. **Buffer** (free plan): connect Instagram and TikTok, create an API key at publish.buffer.com/settings/api.
 3. **GitHub** (public repo `mathsnopanic`): *Settings → Secrets and variables → Actions*:
    - secret `BUFFER_API_KEY`
+   - secrets `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` (setup: top of `publish/youtube.py`)
    - variable `POST_AT_LOCAL` = `17:00` (approved videos go out at 5 pm Irish time)
    Check the connection: Actions → "Publish approved Short" → Run workflow → id `inspect`.
 4. **Connect GitHub to Claude** in claude.ai settings, so the cloud agent can push drafts.
