@@ -6,10 +6,10 @@
  "meta": {
   "topic": "ratio-simplify",
   "strand": "ratio",
-  "format": "surprise",
-  "hook": "which-one",
-  "challenge_type": "real-world",
-  "title": "Whose squash is stronger? Most people get fooled 🧃",
+  "format": "which-one",
+  "hook": "whose-is-stronger",
+  "challenge_type": "compare",
+  "title": "Whose squash is stronger? Don't get fooled 🧃",
   "description": "1 squash and 4 water, or 2 squash and 8 water? Three squash, nine water: stronger or weaker than mine? Tell me in the comments 👇",
   "tags": [
    "GCSE maths",
@@ -211,23 +211,15 @@
     {
      "type": "equation",
      "text": "2 : 8 = 1 : 4",
-     "size": 150,
-     "y": 270,
+     "size": 120,
+     "y": 240,
      "at": "w:two",
      "colors": [
-      [
-       205,
-       92,
-       0
-      ],
+      "orange",
       "white",
       "cyan",
       "white",
-      [
-       205,
-       92,
-       0
-      ],
+      "orange",
       "white",
       "cyan"
      ]

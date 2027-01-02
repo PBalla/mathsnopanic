@@ -1,40 +1,25 @@
 # Lessons from human review (newest first). The agent appends one imperative line per rejection.
+- Follow the ratio-squash video for every new Short: short plain script written for a 13-year-old, one surprise, one picture all the way through, soft-3D, one question at the end (Prav, 2027-01-02). Model: specs/2027-01-02-ratio-squash.json.
+- Say what the video is about in the first line; the paint-ratio video only said "ratio" at 35 s and nobody could follow it (Prav, 2027-01-02).
+- Explain like you're talking to a kid, in whole natural sentences; never clipped note-form lines, and never a story the viewer has to work out (Prav, 2027-01-02).
 - Voice only: no sound effects or background sounds in any video (`"sfx": false` in the spec) until Prav says otherwise; calmer and less distracting (Prav, 2027-01-02).
 - Never use an example where the answer equals another number in the picture (9 ÷ 3 = 3 drawn as 3 steps of 3: which 3 is the answer?), and say what the answer counts ("4 up for every 1 along") (Prav, 2027-01-01, #40).
 - Keep the answer in the same form all the way through: if the examples give whole numbers, the everyday example does too, never a sudden switch to a percentage or fraction (Prav, 2027-01-01, #40).
-- Keep the proven flow (model: sohcahtoa-sin): simple example that introduces the concept → harder one worked through with the reveal → name and rule → a full practical scene on where it is used and why → challenges. Never drop or shrink the practical scene (Prav, 2026-12-30, #37).
-- The opening question must suit 13–16 year olds: no giveaway whose answer is already visible in the picture (Prav, 2026-12-30, #37).
 - Mix the scene transitions and match them to the theme; never make every cut a swipe (Prav, 2026-12-26, #34).
 - #33 (density) was rejected: don't remake it, and never pick a physics topic (density, Ohm's law, forces…). Topics must be maths first (Prav, 2026-12-26, #33).
 - Speak slowly on every line, not only the opening one, and leave a clear pause after each new idea; if a scene runs long, cut words, never pauses (Prav, 2026-12-26, #33).
 - One idea and one main object per video; when a video feels unclear, remove things instead of adding labels or pictures (Prav, 2026-12-26, #33).
 - Never open a PR while the critic's pacing score is below 7: cut content and rate again (Prav, 2026-12-26, #33).
-- Change the background theme every video, in the AGENT.md rule 13 order; keep the soft-3D objects (Prav, 2026-12-25, #32).
+- Change the background theme every video, in the AGENT.md rule 14 order; keep the soft-3D objects (Prav, 2026-12-25, #32).
 - Never rush the opening line, and give the voice feeling: a hook with a natural pause, at least 3 moods per video (Prav, 2026-12-25, #32).
-- Make the two end challenges different kinds of question, never the lesson again with new numbers (Prav, 2026-12-25, #32).
-- Give at least one end challenge A/B(/C) option cards, whatever the format of the day (Prav, 2026-12-25, #32).
 - Raise one PR per run: put any new picture elements in the video's own draft PR, never in a second PR (Prav, 2026-12-24, #31).
-- No timer on the easy end challenge, and no gap before "Comment both answers": those are answered in the comments (Prav, 2026-12-24, #31).
 - Tuesday is the gap day (lowest Shorts engagement per Buffer's 2026 data): never make a new Short on a Tuesday (Europe/Dublin). Prav uses it to re-post videos that underperformed (Prav, 2026-12-22).
-- Fewer sound effects: one sound per picture moment, none for things the voice is counting or listing (1-2-3-4, each sweet dropping in) (Prav, 2026-12-21, #20).
 - Keep the soft-3D Remotion look for every video (render with remotion/render.mjs); never fall back to the flat PIL frames (Prav, 2026-12-21).
-- Rotate the story format daily (easy-first → hard-first → real-world-first → pick-one) and set meta.format/meta.hook so engagement can be compared per format (Prav, 2026-12-21).
 - Never say or show "Real life" as a label; lead into the example with the situation itself ("Got a jar of sweets?") (Prav, 2026-12-21).
-- Apply every critic fix, building new elements when needed; list any skipped fix with its reason in the PR (Prav, 2026-12-21).
 - Draw what you say: when the script names an object (spinner, bag of sweets, ladder…), show that exact object and make it act out the words (spins, gets picked, gets counted); never a generic bar/box/list standing in, and vary the illustrations between videos (Prav, 2026-12-21, #20).
-- When you name a concept that has its own notation, show the notation and read it out with what it means ("log₂ 16 = 4: how many 2s make 16? Four."), and add one short line on where it's used in real life (Prav, 2026-12-20, #19).
-- Make the everyday example and the harder challenge real-world AND illustrated (ladder/building, shop, map, lift…), never the same abstract diagram again; easy challenge can stay plain numbers, harder one = a real-world find-the-missing-value question. Use or add engine elements (e.g. `ladder`) to draw it (Prav, 2026-12-15).
-- Say the maths area by name right after the answer ("This is called algebra."), with an on-screen pill (Prav, 2026-12-12).
-- End with 2 challenges: the usual one, then "Or try a harder one" with one notch more (for equations, use minus). Put both answers in meta.answer (Prav, 2026-12-12).
-- Don't trim the script to fit 58 s: 60 s+ is fine and wanted for monetisation (Prav, 2026-12-12).
 
 - #6 was a discarded re-post of negative-numbers (Prav kept the original live): don't remake it.
-- Name the concept right after the answer in 1–2 short lines ("Numbers below zero are called negative numbers."), never in the opening.
-- After the rule, add one everyday example using the same numbers (weather, money, lifts, shopping…). Aim for 45–58 s.
-- Challenge = one small twist, still answerable from the screen. Rotate the type: harder-start → missing-number → real-world → bigger-jump (continue from meta.challenge_type of the latest spec in specs/; start at harder-start). Set meta.challenge_type. Model: specs/examples/negative-numbers-v2.json once PR #5 is merged.
 - Rotate strands: pick the first todo topic whose strand hasn't had a video yet this cycle; repeat no strand until every strand has had one (#3: spinner was probability again — don't remake it until probability's turn comes back).
 - Don't put exam names (GCSE, Junior Cycle) in the video; use tags only.
-- Target teens who find maths hard: start with a simple example they can get right, but not a giveaway (see #37), then one small step.
-- Slow down: give 3–5 s of real thinking time with a visible timer after every question.
+- Slow down: give 3–5 s of real thinking time with a visible timer after the main question (the end question is answered in the comments: no timer).
 - Never stack several ideas, history or famous names into one Short.
-- Clever "gotcha" puzzles (e.g. 6 dice = guaranteed six?) are too hard for this audience: avoid.

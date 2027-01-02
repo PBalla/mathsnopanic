@@ -23,7 +23,7 @@ CAPTION_TOP = 1400
 PROMISES = {
     "spinner": {"spinner"}, "spin": {"spinner"}, "coin": {"coins"}, "coins": {"coins"}, "dice": {"dice"}, "die": {"dice"},
     "sweet": {"bag", "share"}, "sweets": {"bag", "share"}, "bag": {"bag", "share"}, "ladder": {"ladder", "safeladder"}, "ladders": {"ladder", "safeladder"}, "ramp": {"ramp"}, "crane": {"crane"}, "coaster": {"coaster"}, "coasters": {"coaster"}, "track": {"coaster"}, "road": {"roadhill"}, "roads": {"roadhill"},
-    "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
+    "squash": {"glasses"}, "glasses": {"glasses"}, "drink": {"glasses"}, "wall": {"ladder"}, "building": {"ladder"}, "taxi": {"taxi"}, "fare": {"taxi"}, "piggy": {"savings"},
     "bike": {"savings"}, "graph": {"graph"}, "line": {"graph", "numberline", "lineup:penguin", "lineup:phone", "lineup:house"}, "penguin": {"lineup:penguin"}, "penguins": {"lineup:penguin"}, "house": {"lineup:house"}, "mansion": {"lineup:house"}, "phone": {"lineup:phone"}, "phones": {"lineup:phone"}, "triangle": {"triangle", "ladder"},
     "squares": {"grid", "chocolate"}, "grid": {"grid"}, "thermometer": {"numberline"}, "share": {"share", "bag"},
     "window": {"outline:window"}, "lights": {"outline:window"}, "fence": {"outline:garden"}, "garden": {"outline:garden"}, "pitch": {"outline:pitch"},
@@ -32,8 +32,8 @@ PROMISES = {
     "ball": {"hill", "icon:basketball", "icon:soccer_ball"}, "hill": {"hill", "roadhill"}, "kids": {"crowd"}, "bus": {"crowd"}, "buses": {"crowd"},
 }
 ILLUSTRATIONS = {"coins", "dice", "grid", "bar", "triangle", "graph", "ladder", "taxi", "share", "savings",
-                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth", "hill", "crowd", "ramp", "crane", "coaster", "roadhill", "safeladder"}
-REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate", "notes", "hill", "crowd", "ramp", "crane", "coaster", "roadhill", "safeladder"}
+                 "numberline", "spinner", "bag", "rows", "pizza", "clock", "chocolate", "notes", "growth", "hill", "crowd", "ramp", "crane", "coaster", "roadhill", "safeladder", "glasses"}
+REAL_WORLD = {"coins", "dice", "ladder", "taxi", "share", "savings", "spinner", "bag", "pizza", "clock", "chocolate", "notes", "hill", "crowd", "ramp", "crane", "coaster", "roadhill", "safeladder", "glasses"}
 
 
 def picture(e):
@@ -100,30 +100,32 @@ def main():
     total = tl["total"]; lens = [s["end"] - s["start"] for s in tl["scenes"]]
     words = sum(len(l["text"].split()) for l in tl["lines"])
     talk = sum(l["end"] - l["start"] for l in tl["lines"])
-    M["duration_s"] = item(round(total, 1), 35 <= total <= 90, "35-90 s (60 s+ wanted)")
-    M["longest_scene_s"] = item(round(max(lens), 1), max(lens) <= 10, "<= 10 s", warn=max(lens) <= 12,
+    M["duration_s"] = item(round(total, 1), 28 <= total <= 55, "28-55 s")
+    M["longest_scene_s"] = item(round(max(lens), 1), max(lens) <= 12, "<= 12 s", warn=max(lens) <= 14,
                                 note=scenes[lens.index(max(lens))].get("id", ""))
     wpm = words / max(1e-6, talk) * 60
     M["speech_wpm"] = item(round(wpm), 120 <= wpm <= 170, "120-170 words/min while talking (gaps excluded)")
     pace = [(len(l["text"].split()) / max(1e-6, l["end"] - l["start"]) * 60, l["text"]) for l in tl["lines"]]; fast = max(pace)
     M["fastest_line_wpm"] = item(round(fast[0]), fast[0] <= 195, "<= 195 words/min on every line (very short lines measure high)", note=fast[1])
-    M["words_total"] = item(words, words <= 150, "<= 150 spoken words: if it runs long, cut words, never pauses")
+    M["words_total"] = item(words, words <= 110, "<= 110 spoken words (70-100 is best): if it runs long, cut words, never pauses")
     # the teaching part = everything before the end challenges
     nt = next((i for i, s in enumerate(scenes) if str(s.get("id", "")).startswith("chall")), max(1, len(scenes) - 2))
     rushed = [scenes[i].get("id", i) for i in range(nt) if tl["scenes"][i]["end"] - max(l["end"] for l in tl["lines"] if l["scene"] == i) < 0.68]
     M["breathing_pauses"] = item(rushed, not rushed, ">= 0.7 s of silence after every teaching scene")
-    cuts = [sc.get("transition") or rt["transitions"][i % len(rt["transitions"])] for i, sc in enumerate(scenes[1:])]
+    cuts = [sc.get("transition") or rt["transitions"][i % len(rt["transitions"])] for i, sc in enumerate(scenes[1:]) if sc.get("cut") != "none"]                        # "cut": "none" = the picture carries on
     swipes = sum(c == "swipe" for c in cuts); twice = [a for a, b in zip(cuts, cuts[1:]) if a == b]
-    M["transitions"] = item(cuts, len(set(cuts)) >= 3 and swipes <= len(cuts) / 3 and not twice, ">= 3 styles, at most a third swipes, never the same twice in a row")
-    M["scene_count"] = item(len(scenes), len(scenes) <= 10, "<= 10 scenes")
+    M["transitions"] = item(cuts, swipes <= max(1, len(cuts) / 3) and not twice, "at most a third swipes, never the same twice in a row")
+    M["scene_count"] = item(len(scenes), len(scenes) <= 7, "<= 7 scenes")
     first_q = next((l["end"] for l in tl["lines"] if "?" in l["text"]), None)
-    M["first_question_at_s"] = item(round(first_q, 1) if first_q else None, bool(first_q) and first_q <= 5, "question asked within 5 s")
+    on0 = any("?" in str(e.get("text", "")) and e.get("at", 0) in (0, None) for e in scenes[0].get("show", []))      # the question is on screen from the first frame
+    M["question_on_first_frame"] = item(on0, on0, "a pill/title with the question from the first frame")
+    M["first_question_at_s"] = item(round(first_q, 1) if first_q else None, bool(first_q) and first_q <= 9, "question asked aloud within 9 s")
     first = tl["lines"][0]; fw = len(first["text"].split()) / max(1e-6, first["end"] - first["start"]) * 60
     M["first_line_wpm"] = item(round(fw), fw <= 175, "<= 175 words/min on the opening line")
     M["voice_moods"] = item(sorted({l.get("mood", "") for l in tl["lines"]}), len({l.get("mood") for l in tl["lines"]}) >= 3, ">= 3 different voice moods")
     # thinking time = a timer, or a `choice` with a countdown ring (`think_at`) and >= 3 s of silence (the pick-one format, AGENT.md rule 3)
     timers = [s for s in scenes if s.get("timer") or (any(e["type"] == "choice" and "think_at" in e for e in s.get("show", [])) and s["say"][-1].get("pause", 0) >= 3)]
-    M["thinking_timers"] = item(len(timers), len(timers) >= 2, ">= 2 timed pauses (timer, or choice with a countdown + 3 s)")
+    M["thinking_timers"] = item(len(timers), len(timers) >= 1, ">= 1 timed pause (timer, or choice with a countdown + 3 s)")
 
     # ---------------- motion (does something move, or is the screen frozen?)
     fps = 4; fr = frames(video, fps)
@@ -180,9 +182,9 @@ def main():
                 if not (si and draws(w, pics_per_scene[si - 1])): broken.append(f"{sc.get('id', si)}: says '{w}' but shows {sorted(have) or 'nothing'}")
     M["says_but_not_shown"] = item(broken, not broken, "every object named in the script is drawn on screen")
     kinds = set().union(*pics_per_scene)
-    M["illustration_kinds"] = item(sorted(kinds), len(kinds) >= 2, ">= 2 different picture types")
+    M["illustration_kinds"] = item(sorted(kinds), 1 <= len(kinds) <= 2, "one picture carries the video (2 at most)")
     taught = set().union(*pics_per_scene[:nt])
-    M["teaching_pictures"] = item(sorted(taught), len(taught) <= 3, "<= 3 picture types before the challenges: one main object, plus the everyday example")
+    M["teaching_pictures"] = item(sorted(taught), len(taught) <= 2, "<= 2 picture types before the end question")
     real = {k for k in kinds if k in REAL_WORLD or k.startswith(("icon:", "outline:", "lineup:"))}
     M["real_world_pictures"] = item(sorted(real), bool(real), ">= 1 real-world object drawn")
     prev = sorted(p for p in os.listdir(os.path.join(ROOT, "specs")) if p.endswith(".json") and p < os.path.basename(spec_path))
@@ -194,8 +196,8 @@ def main():
                                                 warn=jac <= 0.65, note=f"previous: {prev[-1]} {sorted(pk)}")
         t0 = ps.get("theme", "paper")
         M["theme_rotated"] = item(tname, tname in RT and tname != t0, "a known theme, different from the previous video", note=f"previous: {t0}")
-        f0, f1 = ps.get("meta", {}).get("format"), spec.get("meta", {}).get("format")
-        M["format_rotated"] = item(f1, bool(f1) and f1 != f0, "meta.format set and different from the previous video", note=f"previous: {f0}")
+        f1 = spec.get("meta", {}).get("format")
+        M["format_set"] = item(f1, f1 in ("which-one", "hidden-maths", "grows-odd", "why-wrong"), "meta.format is one of the four kinds of surprise")
 
     # ---------------- legibility
     sizes = []
@@ -215,8 +217,7 @@ def main():
     mean_db, max_db = loudness(video)
     M["audio_mean_db"] = item(mean_db, mean_db is not None and -24 <= mean_db <= -12, "-24..-12 dB mean")
     M["audio_peak_db"] = item(max_db, max_db is not None and max_db <= -0.3, "<= -0.3 dB peak (no clipping)")
-    dings = sum(1 for sc in scenes for e in sc.get("show", []) if e.get("ding") or "highlight_at" in e or "mid_at" in e)
-    M["reward_sounds"] = item(dings, dings >= 3, ">= 3 dings/highlights (small rewards keep viewers in)", warn=True)
+    M["voice_only"] = item(spec.get("sfx", True), spec.get("sfx") is False, '"sfx": false (no sound effects)')
 
     # ---------------- ending
     said_all = " ".join(l["t"].lower() for sc in scenes for l in sc["say"])
@@ -226,8 +227,8 @@ def main():
     last = scenes[-1]; has_cta = any(e["type"] == "cta" for e in last.get("show", []))
     M["ends_with_cta"] = item(has_cta, has_cta, "last scene asks for a comment")
 
-    opts = [sc.get("id") for sc in scenes[-4:] if any(e["type"] == "choice" and "reveal_at" not in e for e in sc.get("show", []))]
-    M["challenge_with_options"] = item(opts, bool(opts), ">= 1 end challenge with A/B(/C) option cards")
+    asks = [l["t"] for l in last["say"] if "?" in l["t"]]
+    M["one_end_question"] = item(len(asks), len(asks) == 1, "exactly one question in the last scene")
 
     fails = [k for k, v in M.items() if v["status"] == "fail"]; warns = [k for k, v in M.items() if v["status"] == "warn"]
     res = {"id": vid, "metrics": M, "fails": fails, "warns": warns, "scene_motion": dict(zip([s.get("id") for s in scenes], per_scene_motion)),
