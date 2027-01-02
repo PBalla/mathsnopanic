@@ -1,0 +1,323 @@
+{
+ "sfx": false,
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "notebook",
+ "meta": {
+  "topic": "ratio-simplify",
+  "strand": "ratio",
+  "format": "which-one",
+  "hook": "whose-is-stronger",
+  "challenge_type": "compare",
+  "title": "Whose squash is stronger? Don't get fooled 🧃",
+  "description": "1 squash and 4 water, or 2 squash and 8 water? Three squash, nine water: stronger or weaker than mine? Tell me in the comments 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "ratio",
+   "simplifying ratios",
+   "equivalent ratios",
+   "maths revision"
+  ],
+  "answer": "Stronger. 3 : 9 is 1 : 3, so each cup of squash gets only 3 cups of water, not 4."
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "timer": true,
+   "timer_label": "mine or yours?",
+   "say": [
+    {
+     "t": "Ratios can trick you!",
+     "mood": "excited",
+     "pause": 0.3
+    },
+    {
+     "t": "My drink: one squash, four water.",
+     "mood": "warm",
+     "pause": 0.35
+    },
+    {
+     "t": "Yours: two squash, eight water.",
+     "mood": "warm",
+     "pause": 0.35
+    },
+    {
+     "t": "Whose is stronger?",
+     "mood": "curious",
+     "pause": 3.1
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "WHOSE IS STRONGER?",
+     "color": "pink",
+     "size": 76,
+     "at": 0,
+     "anim": "none",
+     "y": 235
+    },
+    {
+     "type": "glasses",
+     "items": [
+      {
+       "name": "MINE",
+       "squash": 1,
+       "water": 4
+      },
+      {
+       "name": "YOURS",
+       "squash": 2,
+       "water": 8
+      }
+     ],
+     "y": 860,
+     "at": 0,
+     "anim": "none",
+     "squash_at": [
+      "w:one-0.1",
+      "w:two-0.1"
+     ],
+     "water_at": [
+      "w:four-0.15",
+      "w:eight-0.15"
+     ],
+     "u": 48,
+     "w": 220
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "cut": "none",
+   "say": [
+    {
+     "t": "Yours has double the squash. So... yours?",
+     "mood": "curious",
+     "pause": 0.55
+    },
+    {
+     "t": "Nope! They taste exactly the same!",
+     "mood": "excited",
+     "pause": 0.9
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "SAME TASTE!",
+     "size": 84,
+     "at": "w:same",
+     "y": 235
+    },
+    {
+     "type": "glasses",
+     "items": [
+      {
+       "name": "MINE",
+       "squash": 1,
+       "water": 4
+      },
+      {
+       "name": "YOURS",
+       "squash": 2,
+       "water": 8
+      }
+     ],
+     "y": 860,
+     "at": 0,
+     "anim": "none",
+     "mix_at": "w:Nope",
+     "u": 48,
+     "w": 220
+    }
+   ]
+  },
+  {
+   "id": "pour",
+   "say": [
+    {
+     "t": "Look. Pour yours into two glasses.",
+     "mood": "warm",
+     "pause": 0.3
+    },
+    {
+     "t": "One squash, four water.",
+     "mood": "warm",
+     "pause": 0.35
+    },
+    {
+     "t": "And again: one squash, four water.",
+     "mood": "warm",
+     "pause": 0.5
+    },
+    {
+     "t": "It's just my drink, twice!",
+     "mood": "excited",
+     "pause": 0.9
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "MY DRINK, TWICE",
+     "size": 76,
+     "at": "w:twice",
+     "y": 420
+    },
+    {
+     "type": "glasses",
+     "items": [
+      {
+       "name": "MINE",
+       "squash": 1,
+       "water": 4
+      },
+      {
+       "name": "YOURS",
+       "squash": 2,
+       "water": 8
+      }
+     ],
+     "y": 860,
+     "at": 0,
+     "anim": "none",
+     "split_at": "w:Pour",
+     "again_at": "w:And",
+     "highlight_at": "w:my",
+     "u": 48,
+     "w": 220
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "cut": "none",
+   "say": [
+    {
+     "t": "So two to eight is really just one to four.",
+     "mood": "warm",
+     "pause": 0.5
+    },
+    {
+     "t": "That's called simplifying a ratio.",
+     "mood": "calm",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "equation",
+     "text": "2 : 8 = 1 : 4",
+     "size": 120,
+     "y": 240,
+     "at": "w:two",
+     "colors": [
+      "orange",
+      "white",
+      "cyan",
+      "white",
+      "orange",
+      "white",
+      "cyan"
+     ]
+    },
+    {
+     "type": "pill",
+     "text": "SIMPLIFYING A RATIO",
+     "size": 64,
+     "at": "w:simplifying",
+     "y": 450
+    },
+    {
+     "type": "glasses",
+     "items": [
+      {
+       "name": "MINE",
+       "squash": 1,
+       "water": 4
+      },
+      {
+       "name": "YOURS",
+       "squash": 2,
+       "water": 8
+      }
+     ],
+     "y": 860,
+     "at": 0,
+     "anim": "none",
+     "split_at": -9,
+     "again_at": -9,
+     "u": 48,
+     "w": 220
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Three squash, nine water.",
+     "mood": "warm",
+     "pause": 0.4
+    },
+    {
+     "t": "Stronger than mine, or weaker?",
+     "mood": "curious",
+     "pause": 0.7
+    },
+    {
+     "t": "Tell me in the comments!",
+     "mood": "excited",
+     "pause": 2.0
+    }
+   ],
+   "show": [
+    {
+     "type": "glasses",
+     "items": [
+      {
+       "name": "MINE",
+       "squash": 1,
+       "water": 4
+      },
+      {
+       "name": "THIS ONE",
+       "squash": 3,
+       "water": 9
+      }
+     ],
+     "y": 860,
+     "at": 0,
+     "anim": "none",
+     "u": 40,
+     "squash_at": [
+      -9,
+      "w:Three-0.1"
+     ],
+     "water_at": [
+      -9,
+      "w:nine-0.1"
+     ],
+     "w": 220
+    },
+    {
+     "type": "pill",
+     "text": "STRONGER OR WEAKER?",
+     "color": "pink",
+     "size": 70,
+     "at": "w:Stronger",
+     "y": 225
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT YOUR ANSWER",
+     "at": "w:Tell",
+     "y": 1210
+    }
+   ]
+  }
+ ]
+}

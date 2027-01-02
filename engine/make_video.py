@@ -276,11 +276,12 @@ def eq_width(d, tok, f, fs):
     if "^" in tok:
         b, e = tok.rsplit("^", 1); return d.textlength(b, font=f) + d.textlength(e, font=fs) * .8 + 4
     return d.textlength(tok, font=f)
-def draw_eq(d, text, cx, cy, size, col):
+def draw_eq(d, text, cx, cy, size, col, cols=None):
     f = F(BLK, size); fs = F(BLK, int(size * .62)); fe = F(BLK, int(size * .5))
     toks = text.split(); sp = d.textlength(" ", font=f) * .9
     ws = [eq_width(d, t, f, fs) for t in toks]; x = cx - (sum(ws) + sp * (len(toks) - 1)) / 2
-    for t, w in zip(toks, ws):
+    for i_, (t, w) in enumerate(zip(toks, ws)):
+        if cols and i_ < len(cols): col = C(cols[i_])
         if re.fullmatch(r"-?\d+/\d+", t):
             n, m = t.split("/"); mx = x + w / 2
             ctext(d, (mx, cy - size * .38), n, fs, col); ctext(d, (mx, cy + size * .42), m, fs, col)
@@ -325,6 +326,7 @@ def height(e):
     if t == "crowd": return 560
     if t == "lineup": return 640                   # Remotion only
     if t == "price": return 760 if e.get("coins") else 640 if e.get("trail") else 440   # Remotion only
+    if t == "glasses": return 760   # set "y" = where the glasses stand
     if t == "taxi": return 420
     if t == "share": return 520
     if t == "savings": return 520
@@ -419,7 +421,7 @@ def draw_el(im, e, T, cy, k):
     elif t == "equation":
         hl = A.get("highlight_at"); col = C(e.get("color"))
         if hl is not None: col = mix(col, C(e.get("highlight_color"), "lime"), clamp((T - hl) / .3))
-        draw_eq(d, e["text"], W / 2, cy, e.get("size", 96), col)
+        draw_eq(d, e["text"], W / 2, cy, e.get("size", 96), col, e.get("colors"))
     elif t == "steps":
         y0 = cy - height(e) / 2
         for i, it in enumerate(e["items"]):
@@ -724,6 +726,49 @@ def draw_el(im, e, T, cy, k):
             if on and c == e.get("highlight"): d.ellipse([x - rr * 1.5, y - rr * 1.5, x + rr * 1.5, y + rr * 1.5], outline=COL["lime"], width=8)
         if e.get("total"):
             q = "?" in str(e["total"]); ctext(d, (W / 2, bot + 62), e["total"], F(BLK, 70), COL["pink"] if q else (COL["lime"] if on else COL["white"]))
+    elif t == "glasses":
+        # real-world ratio: drinks as countable layers (1 layer = 1 cup), all glasses the same width and scale, standing at y.
+        # items [{"name","squash","water"}]; squash_at / water_at [anchor per glass]: layers drop in; mix_at: layers blend into the
+        # drink's true colour (same ratio = same colour); split_at: the LAST glass pours into 2 equal glasses (again_at = the old
+        # glass shrinks to the same size); highlight_at: lime rims. u = px per cup.
+        S = 2; u = e.get("u", 52); its = e["items"]; gw = e.get("w", 210); OR, BL = (255, 140, 26), (96, 178, 245); rim = COL["white"]
+        big = Image.new("RGBA", (W * S, 1060 * S), (0, 0, 0, 0)); g = ImageDraw.Draw(big); base = 800
+        def rr(x0, y0, x1, y1, r, **kw): g.rounded_rectangle([x0 * S, y0 * S, x1 * S, y1 * S], r * S, **kw)
+        mk = ease((T - A["mix_at"]) / .9) if "mix_at" in A else 0
+        sp, ag, ng = A.get("split_at"), A.get("again_at"), 2; hl = A.get("highlight_at"); on = hl is not None and T >= hl
+        xs = e.get("xs", [300, 760]); xg = e.get("xg", [585, 890]); x0s = e.get("split_xs", [200])
+        sk = ease((T - sp) / .5) if sp is not None else 0
+        def glass(x, n, a, lim):
+            if a <= 0: return
+            c = (COL["lime"] if lim else rim) + (int(255 * a),); h = n * u + 34; wd = (11 if lim else 8) * S
+            pts = [(x - gw / 2 - 8, base - h), (x - gw / 2 - 8, base + 8), (x + gw / 2 + 8, base + 8), (x + gw / 2 + 8, base - h)]
+            g.line([(px * S, py * S) for px, py in pts], fill=c, width=wd, joint="curve")
+            for px, py in pts: g.ellipse([px * S - wd / 2, py * S - wd / 2, px * S + wd / 2, py * S + wd / 2], fill=c)
+        def layer(x, y, col, a=1.0):
+            rr(x - gw / 2 + 2, y - u + 3, x + gw / 2 - 2, y - 3, 11, fill=col + (int(255 * a),)); rr(x - gw / 2 + 14, y - u + 10, x - gw / 2 + 26, y - 12, 6, fill=mix(col, (255, 255, 255), .5) + (int(255 * a),))
+        for i, it in enumerate(its):
+            sq, wa = it["squash"], it["water"]; n = sq + wa; last = i == len(its) - 1
+            x = xs[i] + (x0s[i] - xs[i]) * sk if not last and i < len(x0s) else xs[i]
+            mcol = mix((255, 232, 190), OR, clamp(.1 + 2.2 * sq / n)); f = [A["squash_at"][i] if "squash_at" in A else -9, A["water_at"][i] if "water_at" in A else -9]
+            for j in range(n):
+                o = j < sq; q = j if o else j - sq; t0 = (f[0] if o else f[1]) + q * .11
+                if T < t0: continue
+                dr = ease((T - t0) / .32); y = base - j * u - (1 - dr) * 130; lx = x
+                if last and sp is not None:
+                    k_, per = (q // (sq // ng), sq // ng) if o else (q // (wa // ng), wa // ng)
+                    st0 = sp + (.07 * (q % per) + (.25 if not o else 0) if k_ == 0 else .75)       # first share pours out, the rest sinks down in the old glass
+                    m = clamp((T - st0) / .6); m = m * m * (3 - 2 * m); ty = base - ((q % per) if o else sq // ng + q % per) * u
+                    lx = x + (xg[k_] - x) * (m if k_ == 0 else sk); y = y + (ty - y) * m - (math.sin(math.pi * m) * 90 if k_ == 0 else 0)
+                layer(lx, y, mix(OR if o else BL, mcol, mk), min(1, dr * 2))
+            if last and sp is not None:
+                shr = ease((T - (ag if ag is not None else sp + 1.4)) / .4); per_n = n // ng             # the old glass becomes the last small one
+                glass(xg[0], per_n, sk, on); glass(x + (xg[-1] - x) * sk, n + (per_n - n) * shr, 1, on)
+            else: glass(x, n, 1, on)
+            nm = it.get("name", ""); lx = x + (sum(xg) / len(xg) - x) * sk if last and sp is not None else x
+            g.text((lx * S, (base + 64) * S), nm, font=F(BLK, 70 * S), fill=COL["white"], anchor="mm")
+            if T >= f[0]: g.text((lx * S, (base + 136) * S), f"{sq} squash", font=F(BLK, 62 * S), fill=(205, 92, 0), anchor="mm")
+            if T >= f[1]: g.text((lx * S, (base + 202) * S), f"{wa} water", font=F(BLK, 62 * S), fill=C("cyan"), anchor="mm")
+        big = big.resize((W, 1060), Image.LANCZOS); im.paste(big, (0, int(cy - base)), big)
     elif t == "cta":
         bob = math.sin(T * 6) * 12
         paste(im, pill_tile(e.get("text", "COMMENT YOUR ANSWER"), COL["lime"], None, 52), W / 2, cy - 30 + bob, 1, 0)
@@ -739,10 +784,10 @@ def prepare(spec, tl):
             e["_at"] = resolve(e.get("at"), si, tl); e["_until"] = resolve(e["until"], si, tl) if "until" in e else en + 1
             A = {}
             for key in ("land", "highlight_at", "fill_at", "grow_at", "point_at", "draw_at", "drive_at", "deal_at", "drop_at", "spin_at", "pick_at", "hide_at", "shake_at", "tilt_at", "rise_at", "angle_at", "extend_at", "split_at", "half_at", "load_at", "run_at", "up_at", "along_at", "sign_at", "ask_at", "compare_at", "slip_at", "wobble_at", "reveal_at", "flash_at", "shuffle_at", "sort_at", "spot_at", "mid_at", "change_at",
-                        "eat_at", "merge_at", "earn_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at", "enter_at", "settle_at", "leave_at", "keep_at", "extra_at", "old_at", "match_at", "badge_at", "pulse_at", "roll_at"):
+                        "eat_at", "merge_at", "earn_at", "sweep_at", "open_at", "snap_at", "think_at", "top_at", "bottom_at", "enter_at", "settle_at", "leave_at", "keep_at", "extra_at", "old_at", "match_at", "badge_at", "pulse_at", "roll_at", "mix_at", "again_at"):
                 if key in e: A[key] = resolve(e[key], si, tl)
             if "reveal" in e: A["reveal"] = [resolve(r, si, tl) for r in e["reveal"]]
-            for key in ("share_at", "ground_at", "labels_at", "count_at", "balls_at", "rolls_at", "zones_at", "signs_at", "flip_at", "tokens_at", "out_at"):
+            for key in ("squash_at", "water_at", "share_at", "ground_at", "labels_at", "count_at", "balls_at", "rolls_at", "zones_at", "signs_at", "flip_at", "tokens_at", "out_at"):
                 if key in e: A[key] = [resolve(r, si, tl) for r in e[key]]
             if e["type"] == "steps": A["steps"] = [resolve(it.get("at"), si, tl, e["_at"]) for it in e["items"]]
             e["_t"] = A
@@ -822,7 +867,7 @@ def frame(si, T):
     if "_timer" in sc: timer(im, T, *sc["_timer"], sc.get("timer_label", "have a think"))
     d = ImageDraw.Draw(im); d.rectangle([0, 0, W, 10], fill=DIM); d.rectangle([0, 0, int(W * T / tl["total"]), 10], fill=COL["lime"])
     caption(im, T, caps)
-    if si > 0:
+    if si > 0 and sc.get("cut") != "none":            # "cut": "none" = the picture carries on, no blink
         k = clamp((T - st) / 0.15)
         if k < 1: im = Image.blend(bgimg, im, k)
     return im
@@ -861,7 +906,7 @@ def sfx_mix(spec, tl, out):
         n = int(.09 * SR); t = np.arange(n) / SR; return lp(rng.standard_normal(n), 6) * env(n, .0005, .012) + .5 * np.sin(2 * np.pi * 900 * t) * env(n, .0005, .02)
     ev = []
     for si, sc in enumerate(spec["scenes"]):
-        if si > 0: ev.append((tl["scenes"][si]["start"] - .12, whoosh, .4))
+        if si > 0 and sc.get("cut") != "none": ev.append((tl["scenes"][si]["start"] - .12, whoosh, .4))
         for e in sc.get("show", []):
             if e.get("ding"): ev.append((e["_at"], ding, .8))
             elif e.get("anim", "pop") == "pop" and e["type"] not in ("text", "spacer"): ev.append((e["_at"], pop, .45))
@@ -879,11 +924,18 @@ def sfx_mix(spec, tl, out):
                     ev.append((g0 + tt_, tick, .9)); tt_ += 0.045 + 0.30 * (tt_ / sd) ** 2
             if e["type"] == "bag" and "fill_at" in e["_t"]:
                 for i in range(len(e["sweets"])): ev.append((e["_t"]["fill_at"] + e.get("fill_dur", 1.2) * i / max(1, len(e["sweets"])), pop, .4))
+            if e["type"] == "glasses":
+                for r in e["_t"].get("squash_at", []) + e["_t"].get("water_at", []):
+                    if r >= 0: ev.append((r + .1, pop, .5))
+                for key in ("split_at", "again_at"):
+                    if key in e["_t"]: ev.append((e["_t"][key], whoosh, .5))
+                if "mix_at" in e["_t"]: ev.append((e["_t"]["mix_at"], ding, .6))
             if e["type"] == "dice" and e.get("roll", True):
                 for i in range(len(e["faces"])): ev.append((e["_at"] + .6 + .3 * i, clack, .7))
         if "_timer" in sc:
             a, b = sc["_timer"]
             for i in range(int(b - a)): ev.append((a + .1 + i, tick, .7))
+    if spec.get("sfx") is False: ev = []              # "sfx": false = voice only
     v, vsr = sf.read(f"{out}/voice.wav")
     v = np.interp(np.arange(int(len(v) * SR / vsr)) / SR, np.arange(len(v)) / vsr, v)
     fx = np.zeros(int((tl["total"] + 1) * SR))
@@ -919,9 +971,9 @@ def export_props(spec, tl, out, spec_path, report):
             d["at"] = e["_at"]; d["until"] = e["_until"]; d["A"] = e["_t"]
             els.append(d)
         scenes.append({"id": sc.get("id", str(si)), "start": tl["scenes"][si]["start"], "end": tl["scenes"][si]["end"],
-                       "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "transition": sc.get("transition"), "show": els})
+                       "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "transition": sc.get("transition"), "cut": sc.get("cut"), "show": els})
     lines = [dict(l, words=[{"t0": round(a, 3), "t1": round(b, 3), "w": w} for a, b, w in line_words(l)]) for l in tl["lines"]]
-    props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "theme": spec.get("theme", "paper"), "meta": spec.get("meta", {}), "scenes": scenes, "lines": lines}
+    props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "theme": spec.get("theme", "paper"), "meta": spec.get("meta", {}), "sfx": spec.get("sfx", True), "scenes": scenes, "lines": lines}
     json.dump(props, open(f"{out}/props.json", "w"), indent=1, ensure_ascii=False)
     meta = dict(spec.get("meta", {})); meta["duration"] = round(tl["total"], 2); meta["spec"] = os.path.basename(spec_path); meta["renderer"] = "remotion"
     json.dump(meta, open(f"{out}/meta.json", "w"), indent=1)

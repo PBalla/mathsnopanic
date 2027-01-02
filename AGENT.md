@@ -1,55 +1,43 @@
 # Shorts Studio: agent brief
 
-You make one vertical maths Short per run (about 50–75 s; 60 s+ is wanted) for UK and Irish teens (13+) who find maths hard
-(GCSE Foundation, Junior Cycle, Leaving Cert Ordinary). You write a JSON **spec**. The engine makes the voice
-(Python, Kokoro) and the **Remotion renderer** (`remotion/`) draws the video in the house style: soft-3D objects, motion
-blur, springy motion, camera push-ins, a mix of scene transitions. A human approves every video before it is posted.
+You make one vertical maths Short per run (30–50 s) for UK and Irish teens (13+) who find maths hard
+(GCSE Foundation, Junior Cycle, Leaving Cert Ordinary). You write a **script**, then a JSON **spec**. The engine makes the voice
+(Python, Kokoro) and the **Remotion renderer** (`remotion/`) draws the video in the soft-3D house style. A human approves every
+video before it is posted. **Model to copy: `specs/2027-01-02-ratio-squash.json`** (story, length, one picture, calm sound).
 
 ## 1. Rules for every video
 
-1. **One idea per video.** If you need the word "also", it is two videos. One main object carries the whole explanation, plus one everyday example: at most 3 picture types before the challenges, 10 scenes, 150 spoken words. When something is unclear, remove things; don't add labels or pictures.
-2. **Every video follows this flow, whatever the format:** simple example that introduces the concept (at the level of a 13–16 year old, never a giveaway) → a harder one, worked through step by step on screen → the name and the rule → where it is used in real life, as its own practical scene(s) that show *why* it is useful → the two challenges.
-   **A win inside 15 s, and never make the viewer feel wrong.** Every format below gets the viewer a correct answer early.
-   A hard question may open the video only with reassurance ("Looks hard? Don't worry, let's decode it.").
-3. **Thinking time** after every question: `"pause": 3–5` and either `"timer": true` or a `choice` element (pick-one format). Exception: the two end challenges are answered in the
-   comments, so they get no timer and no long pause; go straight on, and into "Comment both answers" (≤ 0.3 s gap).
-4. **Show, then name.** Make the answer visible (picture, list, diagram) *before* stating the rule. Then name the concept
-   ("This is called probability.") with a pill, show its notation and read it out with what it means.
-5. **Pictures act out the words.** When the script names an object (spinner, jar of sweets, ladder, taxi, phone…),
-   draw *that* object with its element or an `icon`, and make it do what is said (spins, gets picked, gets counted).
-   No generic bar, box or list standing in for a named object. If nothing fits, add an element to `remotion/src/elements.tsx`
-   and keep it in the same draft PR as the video (one PR per run, never a separate engine PR).
-6. **Examples come in naturally.** Never say or show "Real life" / "In real life" as a label. Lead in with the situation itself:
-   "Got a jar of sweets?", "Your weather app says…", "You're sharing a pizza…".
-7. **Mental-maths numbers only**: small whole numbers, halves, quarters, tens. No history, famous names or exam-board
-   names on screen (exam names go in tags only).
-8. **Respect.** Never "you're wrong" or "easy for most people". Say "most people guess…", "here's the trick".
-9. **One rule sentence**, 5–10 words, said and shown.
-10. **Two challenges at the end, and they must be different kinds of question**, never the lesson again with new numbers.
-    - *Easy one*: the same idea, no long working ("Which pays more: €10 a year, or 10% a year?").
-    - *Harder one* ("Or try a harder one"): a new situation that needs one extra thought: spot the mistake, compare two deals,
-      work backwards, a percent down then up, a tempting wrong answer. Real-world and drawn.
-    - At least one of the two shows its answers as `choice` cards (A/B or A/B/C; the wrong options are the common mistakes).
-      No `reveal_at`, no `think_at`. When both have options, end with "Comment both letters!".
-    Ask for answers in the comments; both answers go in `meta.answer`, never in the video.
-    Rotate `meta.challenge_type`: harder-start → missing-number → real-world → bigger-jump.
-11. **Sound**: the renderer adds one effect per picture moment and none while the voice counts or lists; don't add `ding: true` to more than one element per scene.
-12. **Voice and pace**: every line has a mood (section 4); use at least 3 moods per video. Open with a hook that has feeling and a natural pause ("Wait. Why does…?"), never a flat statement. `"speed": 0.95` (the engine slows every line to about 165 words a minute); at least 0.7 s of silence after every teaching scene and 0.4 s between lines; if a scene or the 15 s win runs late, cut words, never pauses; sentences under 14 words; scenes 3–9 s; at most 3 elements and 2 text elements per scene.
-13. **Variety**: never reuse the previous video's main picture type. Always soft-3D objects, but **change the background theme every video**: use the theme after the previous spec's `theme`, in this order, wrapping round: `chalkboard` → `notebook` → `neon` → `pop` → `clean` → `paper`.
-14. **Transitions**: each theme mixes four styles by itself (list in `remotion/src/themes.json`), so not every cut is a swipe. Only set `"transition"` on a scene when a style fits the words; never the same style twice in a row, swipes for at most a third of the cuts.
+1. **Script first, pictures second.** Write the whole narration as plain text, as if you were explaining it to one 13-year-old
+   sitting next to you, before you think about elements. Then do the *explain-back test*: reading only the words, could that teen
+   say in one sentence what they learned, and would they say "wait, really?" once? If not, rewrite. Never repair a weak script with more pictures.
+2. **One surprise.** Open on a situation where the obvious guess is wrong or the answer is unexpected, and that needs no set-up
+   ("Yours has double the squash, so it's stronger… right?"). The maths is the reason for the surprise. Be kind about the wrong guess: "Nope!" is fine, "you're wrong" is not.
+3. **Say what it's about straight away.** The first line names the topic in everyday words ("Ratios can trick you!") and the question is on
+   screen from the first frame (a pink pill). Everything the viewer needs to guess is said and shown within about 8 s.
+4. **The flow:** topic + situation → question + 3 s timer → the surprise → *why*, acted out by the picture → the proper name and the short notation → one question for the comments.
+5. **One picture all the way through.** One familiar thing (two drinks, two tables of pizza) carries the whole story and changes in front of
+   the viewer; no new picture for the example, the rule or the challenge. Use `"cut": "none"` where the picture simply carries on.
+6. **Short:** 70–100 spoken words, 4–6 scenes. Whole, natural sentences, the way people talk: never clipped note-form ("Six becomes three. Same purple!").
+7. **Show, then name.** The viewer sees it happen first; the school name comes right after, in one short line ("That's called simplifying a ratio."), with a pill and the notation.
+8. **One question at the end**, answerable from the screen with what was just shown, slightly different from the example (not the same numbers again), and
+   fun to argue about ("Stronger than mine, or weaker?"). No timer, no answer in the video; the answer goes in `meta.answer`. Never two challenges.
+9. **Voice only:** `"sfx": false` in every spec. No effects, no music.
+10. **Calm pace:** `"speed": 0.95`, 0.3–0.5 s between lines, about 1 s after the surprise and after the name; at least 3 moods. Sentences under 14 words. If it runs long, cut words, never pauses.
+11. **Draw what you say**, countable and to scale. If nothing fits, add one element to `remotion/src/elements.tsx` in the same draft PR (one PR per run).
+12. **Mental-maths numbers only.** No number that could be mistaken for the answer, and the answer stays in one form. No history, famous names or exam-board names on screen (exam names go in tags only). Never say or show "Real life".
+13. **Clear screen:** at most 3 elements per scene, labels at least 56 px, nothing below the captions' top edge (y ≈ 1400).
+14. **Variety between videos:** a different main picture from the last video, and the next background theme in this order, wrapping round: `chalkboard` → `notebook` → `neon` → `pop` → `clean` → `paper`.
 
-## 2. Story formats (rotate daily; this is what we A/B test)
+## 2. Kinds of surprise (pick what suits the topic; no fixed rotation)
 
-Use the next format after the `meta.format` of the latest spec in `specs/` (order below, wrapping round). Set
-`meta.format` and `meta.hook` exactly as named here: they are recorded in `content/published.json` so views and engagement
-can be compared per format later. Each arc is a scene list; adapt scene count to the topic, keep the order.
+Set `meta.format` to one of these and `meta.hook` to a short label, so views can be compared later.
 
-| `meta.format` | `meta.hook` | Arc |
+| `meta.format` | The idea | Example |
 |---|---|---|
-| `easy-first` | `easy-question` | simple example + timer → answer, shown → harder one + timer → worked through step by step → name + notation + rule → where it is used and why (own scene) → challenge → harder challenge |
-| `hard-first` | `hard-question` | the harder question big on screen ("Looks hard? Don't worry, let's decode it.", no timer yet) → simple example that introduces the concept → "Now back to the hard one" + timer → worked through step by step → name + notation + rule → where it is used and why (own scene) → challenge → harder challenge |
-| `real-world-first` | `scenario` | a real situation drawn with `icon`s / real-world elements, left open ("Your weather app says 25% rain. What does that mean?") → simple example that introduces the concept + timer → harder one + timer, worked through → name + notation + rule → back to the situation, now explained: where it is used and why (own scene) → challenge → harder challenge |
-| `pick-one` | `choice` | simple example as a `choice` (two options, 3–4 s pause, then reveal on the spoken answer) instead of a timer → harder one, also a `choice` → worked through step by step → name + notation + rule → where it is used and why (own scene) → challenge as "A or B?" + harder one |
+| `which-one` | two things, the obvious pick is wrong or they turn out equal | whose squash is stronger? 2 pizzas for 4, or 3 pizzas for 9? |
+| `hidden-maths` | something they already know or see is the topic | "how many 2s make 16?" is a log; this video is a 9 : 16 ratio |
+| `grows-odd` | a simple repeat ends somewhere unexpected | up 50% then down 50% is not back to the start |
+| `why-wrong` | the tempting shortcut visibly breaks | add 2 to both sides of a photo and the face gets squashed |
 
 ## 3. Daily procedure
 
@@ -67,8 +55,9 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    Read `content/report.md` (made by `publish/track.py`). If "Problems" lists anything, add one line about it to the final
    message to the human (allowed on top of the usual two lines). On Mondays also add one line with its "Tuesday re-post ideas".
    Never re-post anything yourself.
-3. Pick today's **format** (section 2) and a main picture different from the last video.
-4. Write `specs/<YYYY-MM-DD>-<slug>.json` (structure: `specs/examples/gallery.json` shows every element). Set `"theme"` (rule 13).
+3. Write **three** different ideas for the topic (one line each: the surprise and the picture), pick the one a teen would repeat to a friend, and write its full
+   script in plain words. Do the explain-back test (rule 1). Put the two ideas you didn't use in the PR body.
+4. Turn the script into `specs/<YYYY-MM-DD>-<slug>.json` (structure: `specs/examples/gallery.json` shows every element). Set `"theme"` (rule 14) and `"sfx": false`.
 5. Check the facts: work every number in the script out in python. Every spoken number must be right.
 6. Voice + timings: `python3 engine/make_video.py specs/<id>.json out/<id> --export` (writes `props.json`, `voice.wav`, `meta.json`).
 7. Layout check: `node remotion/render.mjs out/<id> --stills`, then **look at** `out/<id>/contact.jpg`.
@@ -82,8 +71,8 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
    Then get an **independent** rating: spawn a fresh agent (Agent tool, general-purpose) with only this prompt:
    "Read qa/critic.md and follow it for out/<id>. Do not read specs/, AGENT.md or content/." It returns 1–10 scores,
    skip risks and top fixes (`out/<id>/qa/critic.json`).
-   **Apply every top fix**, including ones that need a new or better element. Skip a fix only if it breaks a rule in
-   section 1 or the chosen format, and list each skipped fix with the reason in the PR body. Re-render and re-rate with a
+   Fix by making things clearer, shorter or fewer: **never add a scene, picture or line to satisfy the critic**. Skip a fix that breaks a rule in
+   section 1, and list each skipped fix with the reason in the PR body. Re-render and re-rate with a
    *new* agent. Stop after 2 fix rounds, or earlier when the verdict is `ship`.
    **Pacing below 7 is a fail, whatever the overall score**: cut content, not only timings. If it is still below 7 after 2 rounds, open no PR; tell the human what is holding it back. Put the final score in the message to the human.
 10. Open the draft for approval: `bash scripts/open_draft.sh <id>`
@@ -96,11 +85,11 @@ can be compared per format later. Each arc is a scene list; adapt scene count to
 ## 4. Spec reference
 
 ```jsonc
-{ "voice": "af_heart", "speed": 0.95, "theme": "chalkboard",   // chalkboard | notebook | neon | pop | clean | paper
-  "meta": { "topic": "<topic id>", "strand": "<strand>", "format": "easy-first", "hook": "easy-question", "challenge_type": "real-world",
+{ "voice": "af_heart", "speed": 0.95, "sfx": false, "theme": "chalkboard",   // sfx false = voice only; chalkboard | notebook | neon | pop | clean | paper
+  "meta": { "topic": "<topic id>", "strand": "<strand>", "format": "which-one", "hook": "whose-is-stronger", "challenge_type": "compare",
             "title": "<≤70 chars, curiosity, no exam names>", "description": "<1–2 lines + call to comment>",
-            "tags": ["GCSE maths", "Junior Cycle maths", "..."], "answer": "<both challenge answers, for the human to pin>" },
-  "scenes": [ { "id": "hook", "timer": true,                       // optional "transition" = the cut into this scene: swipe | lift | fade | zoom | wipe | iris | page | flip | spin | blinds
+            "tags": ["GCSE maths", "Junior Cycle maths", "..."], "answer": "<the answer to the end question, for the human to pin>" },
+  "scenes": [ { "id": "hook", "timer": true, "timer_label": "mine or yours?",                       // optional "transition" = the cut into this scene: swipe | lift | fade | zoom | wipe | iris | page | flip | spin | blinds
                 "say":  [ { "t": "Spoken sentence.", "pause": 3.2, "mood": "curious" } ],   // pause = silence after the line, seconds
                 "show": [ { "type": "spinner", ... }, ... ] } ] }
 ```
@@ -116,7 +105,7 @@ default `pop`), `ding: true` (chime when it appears).
 **Anchors** (for `at`, `until`, `land`, `highlight_at`, `fill_at`, `grow_at`, `point_at`, `draw_at`, `drive_at`, `deal_at`, `drop_at`,
 `spin_at`, `pick_at`, `shake_at`, `hide_at`, `reveal_at`, `earn_at`, `merge_at`, `reveal[]`):
 `"w:word"` (when that word is spoken; `"w:word#2"` for its 2nd occurrence; case-insensitive), `"l:1"` (when line 1 starts, 0-based),
-`"end"` (when speech ends and the pause begins), or a number of seconds into the scene. Any of these
+`"end"` (when speech ends and the pause begins), or a number of seconds into the scene. `"cut": "none"` on a scene = the picture carries on without a transition. Any of these anchors
 can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actually in that scene's `say`.
 
 | type | keys (defaults) |
@@ -141,6 +130,7 @@ can take an offset: `"w:Only-0.2"`. A word anchor must be a word that is actuall
 | `coaster` | real-world gradient: a roller coaster whose slope goes `up` 9 blue bricks for `along` 3 orange tiles (countable, to scale). `up_label` "9 m" ("? m" = one pink dashed bar, not countable), `along_label`, `up_at`, `along_at` (they build up then), `share_at` [anchor per tile] (the bricks slide into equal steps, each tile marked 1, its bricks counted and labelled "4 up, 1 along": needs `up` ÷ `along` to be whole, and different from `along`, or the number of steps gets mixed up with their height), `ask_at` (pink "?" on the first step), `compare` 2 + `compare_at` (the steps make way for a purple slope with that gradient, next to the red one, each with its number), `highlight_at` (bricks and tiles pulse), `mini` true (purple, 70 px per metre), `note` "GRADIENT = 2" + `sign_at` (pink card, top left). Train: `run_at`, `climb` 2.3 s to the top, `run_from` 0–1 (starts part-way up), `run_every` 4.4 s; 880 px tall, 365 + 70 per metre with `mini` |
 | `safeladder` | real-world gradient: a ladder on a wall, `up` 4 numbered blue bricks for `along` 1 numbered orange tiles (to scale), `up_at`, `along_at`, `wobble_at`, `slip_at` (it slides down the wall); 760 px tall |
 | `roadhill` | real-world gradient: a road that climbs `up` 1 m for every `along` 10 m (to scale), `along_at`, `up_at`; `flat` true = no climb. Car: `drive_at`, `drive_dur` 4, `drive_from` 0–1. Warning sign `sign` "10%" pops up at `sign_at`; with `sign_from` "?" it is there from the start and flips then; 780 px tall, 600 with `flat` |
+| `glasses` | real-world ratio: drinks as countable layers, 1 layer = 1 cup, all to the same scale. `items` [{`name` "MINE", `squash` 1, `water` 4}, …] (two glasses; counts are written underneath), `squash_at` / `water_at` [anchor per glass] (layers drop in; -9 = already full), `mix_at` (layers blend to the drink's true colour: same ratio = same colour), `split_at` (the last glass pours half into a second glass; its counts must be even) + `again_at` (the old glass shrinks to the same size), `highlight_at` (lime rims), `u` 48 px per cup, `w` 220. Always set `"y": 860`: that is where the glasses *stand*; labels go 220 px below |
 | `outline` | real-world perimeter: a rectangle whose edges fill in clockwise (top, right, bottom, left). `kind` "window" (fairy lights) \| "garden" (fence) \| "pitch" (football pitch), `w`, `h` (numbers, drawn to scale), `unit` "m", `sides` [4 labels; "" hides one, "?" turns pink], `labels_at` [anchor per label], `reveal` [anchor per edge], `trace_dur` 0.55, `lit` true (all on), `chase` true (lights run round), `lap` seconds per lap (a glowing bulb, or `lap_icon`, travels round the edge from `drive_at`: use it under timers), `count` true (running total in the middle) or `total` text, `flash` [edge idx] + `flash_at` (pink until that label appears, then lime), `inside` [icon names], `highlight_at` (total turns lime); ~740 px tall |
 | `pizza` | real-world fractions: a pizza cut into `slices` 8 equal parts, clockwise from the top. `gone` (the last N slices are missing; dashed gaps show where), `eat_at` (they fly off then; without it they are gone from the start), `group` 2 + `merge_at` (the cuts inside each group glow pink, then vanish: the same pizza in fewer, bigger slices; `gone` must be a multiple of `group`), `count_at` [anchor per slice left] (number badges, on the merged slices once merged), `size` 620 (px across) |
 | `clock` | clock face: the minute hand sweeps from 12 to `minutes` 30 and shades that part of the hour. `sweep_at`, `sweep_dur` 1.4, `highlight_at` (shaded part pulses), `size` 620 |
@@ -169,14 +159,12 @@ challenges, lime for answers and wins.
 
 ## 5. QA checklist (all must pass before opening the PR)
 
-- [ ] The flow of rule 2 is complete: simple example → harder one worked through → name and rule → practical scene (where and why) → two challenges. Opening question is not a giveaway.
-- [ ] Format arc followed; `meta.format`, `meta.hook`, `meta.challenge_type` set.
-- [ ] A correct answer for the viewer inside the first 15 s; nothing makes them feel wrong.
-- [ ] Every number spoken or shown is correct (checked in code).
-- [ ] Every question has ≥ 3 s thinking time with a timer or a `choice` (not the two end challenges: no timer, no gap).
-- [ ] Every named object is drawn and acts out the words; no "Real life" label.
+- [ ] Explain-back test passed on the words alone; there is one real "wait, really?" moment.
+- [ ] The first line says what it's about; the question is on screen from the first frame.
+- [ ] Flow of rule 4 complete; one picture carries it; 70–100 words; 30–50 s.
+- [ ] Every number spoken or shown is correct (checked in code); the surprise is true, not a trick of wording.
+- [ ] One thinking timer of about 3 s after the question; one comment question at the end, answerable from the screen.
+- [ ] Voice only (`"sfx": false`); at least 3 moods.
 - [ ] No overlap or clipping, nothing hidden under the captions, in `contact.jpg`.
-- [ ] One idea; the rule sentence is said; both challenges answerable/drawn, different kinds of question, at least one with A/B(/C) options.
-- [ ] `theme` differs from the previous video; the opening line is not rushed; at least 3 moods.
+- [ ] `theme` and main picture differ from the previous video; title has no exam-board names, tags do.
 - [ ] Validator: 0 FAIL. Critic run, fixes applied or listed as skipped with reasons.
-- [ ] Title has no exam-board names; tags do.

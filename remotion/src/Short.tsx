@@ -5,8 +5,8 @@ import {setTheme, Background, Captions, Progress, Timer, Sfx, useT, springAt, cl
 import {styleFor, sceneStyle, loud} from './transitions';
 import {REGISTRY, heightOf, sfxFor, El} from './elements';
 
-export type Scene = {id: string; start: number; end: number; timer: [number, number] | null; timer_label: string; transition?: string; show: El[]};
-export type ShortProps = {id: string; total: number; theme?: string; meta: any; scenes: Scene[]; lines: any[]};
+export type Scene = {id: string; start: number; end: number; timer: [number, number] | null; timer_label: string; transition?: string; cut?: string; show: El[]};
+export type ShortProps = {id: string; total: number; theme?: string; sfx?: boolean; meta: any; scenes: Scene[]; lines: any[]};
 
 const AREA_TOP = 190, AREA_BOT = 1440, AREA_BOT_TIMER = 1165, TIMER_Y = 1300, GAP = 40;
 
@@ -46,11 +46,11 @@ const ElementView: React.FC<{e: El; cy: number; s: number; h: number}> = ({e, cy
   );
 };
 
-const SceneView: React.FC<{sc: Scene; into?: string; out?: string}> = ({sc, into, out}) => {
+const SceneView: React.FC<{sc: Scene; into?: string; out?: string; still?: boolean}> = ({sc, into, out, still}) => {
   const {t} = useT();
   const pos = layout(sc);
   // camera: gentle push-in across the scene; the cut itself comes from the theme's transition styles
-  const push = 1 + 0.035 * clamp((t - sc.start) / Math.max(1, sc.end - sc.start));
+  const push = still ? 1 : 1 + 0.035 * clamp((t - sc.start) / Math.max(1, sc.end - sc.start));
   return (
     <AbsoluteFill style={sceneStyle(t, sc.start, sc.end, into, out)}><AbsoluteFill style={{transform: `scale(${push})`, transformOrigin: '50% 45%'}}>
       {sc.show.map((e, i) => { const p = pos.get(e)!; return <ElementView key={i} e={e} cy={p.cy} s={p.s} h={p.h} />; })}
@@ -70,6 +70,7 @@ export const Short: React.FC<ShortProps> = (p) => {
     ]).then((fs) => { fs.forEach((x) => (document as any).fonts.add(x)); continueRender(h); });
   }, [h]);
   const sfx = React.useMemo(() => {
+    if (p.sfx === false) return [];                                  // voice only
     const ev: {at: number; src: string; vol: number}[] = [];
     p.scenes.forEach((sc, si) => {
       if (si > 0 && loud(styleFor(p.theme, si, sc.transition))) ev.push({at: sc.start - 0.15, src: 'whoosh', vol: 0.22});
@@ -86,11 +87,13 @@ export const Short: React.FC<ShortProps> = (p) => {
     }
     return kept.map((x, i) => <Sfx key={i} at={x.at} src={x.src} vol={x.vol} />);
   }, [p]);
+  const cutIn = (i: number) => (i > 0 && i < p.scenes.length && p.scenes[i].cut !== 'none' ? styleFor(p.theme, i, p.scenes[i].transition) : undefined); // "cut": "none" = the picture carries on
+  const still = p.scenes.some((s) => s.cut === 'none');
   return (
     <AbsoluteFill style={{fontFamily: FONT}}>
       <Background />
-      {p.scenes.map((sc, i) => (t >= sc.start - 0.02 && t < sc.end + 0.02) && <SceneView key={i} sc={sc} into={i ? styleFor(p.theme, i, sc.transition) : undefined}
-        out={i < p.scenes.length - 1 ? styleFor(p.theme, i + 1, p.scenes[i + 1].transition) : undefined} />)}
+      {p.scenes.map((sc, i) => (t >= sc.start - 0.02 && t < sc.end + 0.02) && <SceneView key={i} sc={sc} still={still} into={cutIn(i)}
+        out={cutIn(i + 1)} />)}
       <Progress total={p.total} />
       <Captions lines={p.lines} />
       <Audio src={staticFile(`run/${p.id}/voice.wav`)} />

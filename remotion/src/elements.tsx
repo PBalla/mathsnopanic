@@ -33,6 +33,7 @@ export const heightOf = (e: El): number => {
     case 'coaster': return e.mini ? 365 + (e.up ?? 9) * 70 : 880;
     case 'safeladder': return 760;
     case 'roadhill': return e.flat ? 600 : 780;
+    case 'glasses': return 1100;
     case 'outline': return 740;
     case 'pizza': case 'clock': return (e.size || 620) + 80;
     case 'chocolate': return Math.min(760 / (e.cols || 4), 480 / (e.rows || 3)) * (e.rows || 3) + 80;
@@ -603,6 +604,40 @@ const Coaster: React.FC<P> = ({e}) => {
     {e.along_label && !(sh.length && t >= sh[0]) && tag(x0 + w / 2, gy + 84, lab(aa), PAL.orange[2], e.along_label)}
   </svg>;
 };
+// real-world ratio: drinks as countable layers (1 layer = 1 cup), standing at the element's `y`. Same keys as the 2D `glasses` in make_video.py
+const hexMix = (a: number[], b: number[], k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * clamp(k)));
+const rgb = (c: number[]) => `rgb(${c.join(',')})`;
+const Glasses: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const OR = [255, 138, 31], BL = [86, 176, 250], WH = [255, 255, 255], DK = [20, 40, 90];
+  const u = e.u ?? 52, gw = e.w ?? 220, R = gw / 2, ry = 20, base = 550, its: any[] = e.items, A = e.A, xs: number[] = e.xs || [300, 760], xg: number[] = e.xg || [585, 890], x0: number[] = e.split_xs || [200];
+  const sp = A.split_at, ag = A.again_at ?? (sp ?? 0) + 1.4, sk = sp === undefined ? 0 : ease((t - sp) / 0.5), mk = A.mix_at === undefined ? 0 : ease((t - A.mix_at) / 0.9), shr = sp === undefined ? 0 : ease((t - ag) / 0.4);
+  const on = A.highlight_at !== undefined && t >= A.highlight_at, hop = on ? 1 + 0.06 * Math.sin(Math.min(Math.PI, (t - A.highlight_at) * 6)) : 1;
+  const slab = (k: string, x: number, y: number, c: number[], o: number, top: boolean) => { const a = R - 9, id = `g${c.join('')}`; return o > 0 && <g key={k} opacity={o}>
+    <defs><linearGradient id={id}><stop offset="0" stopColor={rgb(hexMix(c, DK, 0.22))} /><stop offset=".22" stopColor={rgb(hexMix(c, WH, 0.35))} /><stop offset=".5" stopColor={rgb(c)} /><stop offset="1" stopColor={rgb(hexMix(c, DK, 0.3))} /></linearGradient></defs>
+    <path d={`M ${x - a},${y - u + 5} A ${a},${ry - 3} 0 0 0 ${x + a},${y - u + 5} L ${x + a},${y} A ${a},${ry - 3} 0 0 1 ${x - a},${y} Z`} fill={`url(#${id})`} />
+    <ellipse cx={x} cy={y - u + 5} rx={a} ry={ry - 3} fill={rgb(hexMix(c, WH, top ? 0.45 : 0.32))} /></g>; };
+  const back = (x: number, n: number, o: number, k: string) => { const h = n * u + 40; return <g key={k} opacity={o}><ellipse cx={x} cy={base + 20} rx={R * 1.15} ry={22} fill="rgba(40,50,90,.18)" />
+    <path d={`M ${x - R},${base - h} L ${x - R},${base + 4} A ${R},${ry} 0 0 0 ${x + R},${base + 4} L ${x + R},${base - h} A ${R},${ry} 0 0 0 ${x - R},${base - h} Z`} fill="rgba(190,215,245,.30)" /><ellipse cx={x} cy={base - h} rx={R} ry={ry} fill="rgba(255,255,255,.55)" stroke="#a9bddb" strokeWidth={5} /></g>; };
+  const front = (x: number, n: number, o: number, k: string) => { const h = n * u + 40, c = on ? PAL.lime[1] : '#9fb5d6'; return <g key={k} opacity={o} fill="none" strokeLinecap="round">
+    <path d={`M ${x - R},${base - h} L ${x - R},${base + 4} A ${R},${ry} 0 0 0 ${x + R},${base + 4} L ${x + R},${base - h} A ${R},${ry} 0 0 1 ${x - R},${base - h}`} stroke={c} strokeWidth={on ? 11 : 7} strokeLinejoin="round" />
+    <path d={`M ${x - R + 24},${base - h + 48} L ${x - R + 24},${base - 22}`} stroke="rgba(255,255,255,.65)" strokeWidth={12} /></g>; };
+  const word = (x: number, y: number, s: string, c: string, z: number, k = 1) => <text transform={`translate(${x},${y}) scale(${k})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={z} fill={c}>{s}</text>;
+  return <svg width={1080} height={1100} style={{overflow: 'visible', filter: 'drop-shadow(0 14px 18px rgba(50,50,90,.16))'}}>{its.map((it, i) => {
+    const sq = it.squash, wa = it.water, n = sq + wa, pour = i === its.length - 1 && sp !== undefined, x = !pour && i < x0.length ? xs[i] + (x0[i] - xs[i]) * sk : xs[i];
+    const sa = A.squash_at ? A.squash_at[i] : -9, wt = A.water_at ? A.water_at[i] : -9, mc = hexMix([255, 232, 190], OR, 0.1 + (2.2 * sq) / n), x2 = x + (xg[1] - x) * sk, n2 = n + (n / 2 - n) * shr;
+    const mid = pour ? x + ((xg[0] + xg[1]) / 2 - x) * sk : x;
+    const L = Array.from({length: n}).map((_, j) => {
+      const o = j < sq, q = o ? j : j - sq, t0 = (o ? sa : wt) + q * 0.11, d = ease((t - t0) / 0.32); if (t < t0) return null;
+      let lx = x, y = base - j * u - (1 - d) * 130, first = false;
+      if (pour) { const per = o ? sq / 2 : wa / 2, g = Math.floor(q / per); first = g === 0; const st = sp + (first ? 0.07 * (q % per) + (o ? 0 : 0.25) : 0.75), m0 = clamp((t - st) / 0.6), m = m0 * m0 * (3 - 2 * m0), ty = base - (o ? q % per : sq / 2 + (q % per)) * u;
+        lx = x + (xg[g] - x) * (first ? m : sk); y += (ty - y) * m - (first ? Math.sin(Math.PI * m) * 90 : 0); }
+      return {first, el: slab(`${i}-${j}`, lx, y, hexMix(o ? OR : BL, mc, mk), Math.min(1, d * 2), j === n - 1)}; }).filter(Boolean) as {first: boolean; el: React.ReactNode}[];
+    return <g key={i}><g transform={`translate(0,${base * (1 - hop)}) scale(1,${hop})`}>
+      {pour ? <>{back(x2, n2, 1, 'b2')}{back(xg[0], n / 2, sk, 'b1')}{L.filter((l) => !l.first).map((l) => l.el)}{front(x2, n2, 1, 'f2')}{L.filter((l) => l.first).map((l) => l.el)}{front(xg[0], n / 2, sk, 'f1')}</>
+        : <>{back(x, n, 1, 'b')}{L.map((l) => l.el)}{front(x, n, 1, 'f')}</>}</g>
+      {word(mid, base + 92, it.name, INK, 62)}{t >= sa && word(mid, base + 160, `${sq} squash`, PAL.orange[2], 56, springAt(f, fps, sa))}{t >= wt && word(mid, base + 224, `${wa} water`, col('cyan'), 56, springAt(f, fps, wt))}</g>; })}</svg>;
+};
 // real-world gradient: a ladder on a wall, `up` blue bricks for `along` orange tiles; at slip_at a flat one slides away
 const SafeLadder: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
@@ -1140,7 +1175,7 @@ const WordFrac: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, wordfrac: WordFrac, ramp: Ramp, crane: Crane, coaster: Coaster, roadhill: RoadHill, safeladder: SafeLadder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, wordfrac: WordFrac, ramp: Ramp, crane: Crane, coaster: Coaster, roadhill: RoadHill, safeladder: SafeLadder, glasses: Glasses, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 

@@ -40,6 +40,7 @@
    "show":[{"type":"lineup","kind":"phone","values":[4,1,9,2,3],"sort_at":"w:Line","out_at":["w:Cross","w:both"],"mid_at":"w:Three"}]},
   {"id": "coaster", "say": [{"t": "Nine up, three along. Three each!", "pause": 0.6}], "show": [{"type": "coaster", "up": 9, "along": 3, "up_label": "9 m", "along_label": "3 m", "share_at": ["w:Three#2", 1.8, 2.2], "run_at": 0.2}]},
   {"id": "roadhill", "say": [{"t": "One up for every ten along. Ten percent!", "pause": 0.6}], "show": [{"type": "roadhill", "drive_at": 0.1, "along_at": "w:ten", "up_at": "w:up", "sign": "10%", "sign_from": "?", "sign_at": "w:percent"}]},
-  {"id": "safeladder", "say": [{"t": "Four up, two along. It can slip!", "pause": 1.0}], "show": [{"type": "safeladder", "up": 4, "along": 2, "up_at": "w:Four", "along_at": "w:two", "slip_at": "w:slip"}]}
+  {"id": "safeladder", "say": [{"t": "Four up, two along. It can slip!", "pause": 1.0}], "show": [{"type": "safeladder", "up": 4, "along": 2, "up_at": "w:Four", "along_at": "w:two", "slip_at": "w:slip"}]},
+  {"id": "glasses", "say": [{"t": "Pour yours into two glasses. Twice!", "pause": 1.2}], "show": [{"type": "glasses", "y": 860, "u": 48, "items": [{"name": "MINE", "squash": 1, "water": 4}, {"name": "YOURS", "squash": 2, "water": 8}], "split_at": "w:Pour", "again_at": "w:two", "highlight_at": "w:Twice"}]}
  ]
 }
