@@ -935,6 +935,7 @@ def sfx_mix(spec, tl, out):
         if "_timer" in sc:
             a, b = sc["_timer"]
             for i in range(int(b - a)): ev.append((a + .1 + i, tick, .7))
+    if spec.get("sfx") is False: ev = []              # "sfx": false = voice only
     v, vsr = sf.read(f"{out}/voice.wav")
     v = np.interp(np.arange(int(len(v) * SR / vsr)) / SR, np.arange(len(v)) / vsr, v)
     fx = np.zeros(int((tl["total"] + 1) * SR))
