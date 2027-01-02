@@ -1,0 +1,429 @@
+{
+ "voice": "af_heart",
+ "speed": 0.95,
+ "theme": "chalkboard",
+ "meta": {
+  "topic": "ratio-simplify",
+  "strand": "ratio",
+  "format": "real-world-first",
+  "hook": "scenario",
+  "challenge_type": "harder-start",
+  "title": "Same purple, half the paint? Here's the ratio trick 🎨",
+  "description": "A scratched wall, and far too many tins. Simplify the ratio to mix the same colour with less paint. Two challenges at the end: comment both letters 👇",
+  "tags": [
+   "GCSE maths",
+   "GCSE Foundation",
+   "Junior Cycle maths",
+   "Leaving Cert Ordinary Level",
+   "ratio",
+   "simplifying ratios",
+   "equivalent ratios",
+   "maths revision"
+  ],
+  "answer": "1: A, 1 : 1 (divide both sides of 5 : 5 by 5). 2: B, 8 cups (1 : 4 doubled is 2 : 8; 5 is the trap: adding one to both sides)"
+ },
+ "scenes": [
+  {
+   "id": "hook",
+   "say": [
+    {
+     "t": "Oh no, my wall!",
+     "mood": "excited",
+     "pause": 0.4
+    },
+    {
+     "t": "Can you mix the same purple?",
+     "mood": "curious",
+     "pause": 1.6
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "SAME PURPLE?",
+     "color": "pink",
+     "size": 84,
+     "at": 0,
+     "anim": "none"
+    },
+    {
+     "type": "paint",
+     "wall": true,
+     "wall_h": 640,
+     "scratch": true,
+     "scratch_at": 0.15,
+     "at": 0,
+     "anim": "none",
+     "red": 1,
+     "blue": 3,
+     "nums": false,
+     "red_at": 0.9,
+     "blue_at": 1.2,
+     "patch_at": "end-0.9"
+    }
+   ]
+  },
+  {
+   "id": "easy",
+   "timer": true,
+   "say": [
+    {
+     "t": "Start small. Three red, six blue.",
+     "mood": "warm"
+    },
+    {
+     "t": "One red needs how many blue?",
+     "mood": "curious",
+     "pause": 3.1
+    }
+   ],
+   "show": [
+    {
+     "type": "paint",
+     "red": 3,
+     "blue": 6,
+     "at": 0,
+     "anim": "none",
+     "red_at": 0.1,
+     "blue_at": 0.5,
+     "wall": true,
+     "wall_h": 170,
+     "wall_mix": [
+      3,
+      6
+     ],
+     "flow_at": "w:Three"
+    },
+    {
+     "type": "equation",
+     "text": "1 red : ? blue",
+     "size": 100,
+     "at": "w:One",
+     "colors": [
+      "red",
+      "red",
+      "white",
+      "pink",
+      "cyan"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "say": [
+    {
+     "t": "Two! One red to two blue, in every group.",
+     "mood": "excited",
+     "pause": 1.3
+    }
+   ],
+   "show": [
+    {
+     "type": "paint",
+     "red": 3,
+     "blue": 6,
+     "at": 0,
+     "anim": "none",
+     "groups": 3,
+     "pots_at": [
+      0.1,
+      "w:One",
+      "w:two"
+     ],
+     "wall": true,
+     "wall_h": 170,
+     "wall_mix": [
+      3,
+      6
+     ]
+    },
+    {
+     "type": "equation",
+     "text": "1 red : 2 blue",
+     "size": 100,
+     "at": "w:every",
+     "colors": [
+      "red",
+      "red",
+      "white",
+      "lime",
+      "cyan"
+     ],
+     "highlight_at": "w:every"
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "timer": true,
+   "say": [
+    {
+     "t": "This purple was six red, eight blue.",
+     "mood": "warm"
+    },
+    {
+     "t": "What number divides both?",
+     "mood": "curious",
+     "pause": 3.3
+    }
+   ],
+   "show": [
+    {
+     "type": "paint",
+     "red": 6,
+     "blue": 8,
+     "wall": true,
+     "wall_h": 300,
+     "scratch": true,
+     "at": 0,
+     "anim": "none",
+     "red_at": 0.1,
+     "blue_at": 0.1,
+     "flow_at": "w:purple",
+     "hint_at": "end+0.9"
+    }
+   ]
+  },
+  {
+   "id": "show",
+   "say": [
+    {
+     "t": "Two! Six becomes three.",
+     "mood": "excited",
+     "pause": 0.6
+    },
+    {
+     "t": "Eight becomes four.",
+     "mood": "warm",
+     "pause": 0.6
+    },
+    {
+     "t": "Same purple, fewer tins!",
+     "mood": "excited",
+     "pause": 1.0
+    }
+   ],
+   "show": [
+    {
+     "type": "paint",
+     "red": 6,
+     "blue": 8,
+     "at": 0,
+     "anim": "none",
+     "groups": 2,
+     "pots_at": [
+      0.1,
+      0.1
+     ]
+    },
+    {
+     "type": "ratio",
+     "from": [
+      6,
+      8
+     ],
+     "to": [
+      3,
+      4
+     ],
+     "by": 2,
+     "at": "w:Six",
+     "top_at": "w:becomes",
+     "bottom_at": "l:1",
+     "highlight_at": "l:2"
+    }
+   ]
+  },
+  {
+   "id": "name",
+   "say": [
+    {
+     "t": "This is called simplifying a ratio.",
+     "mood": "calm",
+     "pause": 0.6
+    },
+    {
+     "t": "Divide both sides by the same number.",
+     "mood": "warm",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "pill",
+     "text": "SIMPLIFYING A RATIO",
+     "size": 72,
+     "at": "w:simplifying"
+    },
+    {
+     "type": "paint",
+     "red": 6,
+     "blue": 8,
+     "groups": 2,
+     "pots_at": [
+      -5,
+      -5
+     ],
+     "at": 0,
+     "anim": "none",
+     "mixed_at": 0.3
+    },
+    {
+     "type": "ratio",
+     "from": [
+      6,
+      8
+     ],
+     "to": [
+      3,
+      4
+     ],
+     "by": 2,
+     "at": 0,
+     "anim": "none",
+     "top_at": -5,
+     "bottom_at": -5,
+     "caption": "Divide both sides by the same number",
+     "caption_at": "l:1",
+     "highlight_at": "w:number"
+    }
+   ]
+  },
+  {
+   "id": "use",
+   "say": [
+    {
+     "t": "Back to the scratch! Three red, four blue.",
+     "mood": "warm",
+     "pause": 0.5
+    },
+    {
+     "t": "Perfect match, with half the paint!",
+     "mood": "excited",
+     "pause": 1.1
+    }
+   ],
+   "show": [
+    {
+     "type": "paint",
+     "red": 3,
+     "blue": 4,
+     "wall": true,
+     "wall_h": 620,
+     "scratch": true,
+     "at": 0,
+     "anim": "none",
+     "red_at": "w:scratch",
+     "blue_at": "w:Three",
+     "patch_at": "w:four"
+    }
+   ]
+  },
+  {
+   "id": "use2",
+   "say": [
+    {
+     "t": "What if you take five off each?",
+     "mood": "curious",
+     "pause": 0.5
+    },
+    {
+     "t": "One red, three blue. Too blue!",
+     "mood": "excited",
+     "pause": 1.3
+    }
+   ],
+   "show": [
+    {
+     "type": "paint",
+     "red": 6,
+     "blue": 8,
+     "wall": true,
+     "wall_h": 620,
+     "scratch": true,
+     "at": 0,
+     "anim": "none",
+     "patch_at": "w:three+0.1",
+     "take": 5,
+     "take_at": "w:take"
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "say": [
+    {
+     "t": "Your turn. Five red, five blue.",
+     "mood": "warm"
+    },
+    {
+     "t": "Is that one to one, or five to one?",
+     "mood": "curious",
+     "pause": 1.6
+    }
+   ],
+   "show": [
+    {
+     "type": "paint",
+     "red": 5,
+     "blue": 5,
+     "at": 0,
+     "anim": "none",
+     "red_at": 0.1,
+     "blue_at": 0.3
+    },
+    {
+     "type": "choice",
+     "options": [
+      "1 : 1",
+      "5 : 1"
+     ],
+     "at": "w:one"
+    }
+   ]
+  },
+  {
+   "id": "harder",
+   "say": [
+    {
+     "t": "Or try a harder one. One squash, four water.",
+     "mood": "warm"
+    },
+    {
+     "t": "Two squash, same taste. How much water?",
+     "mood": "curious",
+     "pause": 0.3
+    },
+    {
+     "t": "Comment both letters!",
+     "mood": "excited",
+     "pause": 1.6
+    }
+   ],
+   "show": [
+    {
+     "type": "squash",
+     "at": 0,
+     "squash_at": 0,
+     "water_at": 0.3,
+     "more_at": "l:1"
+    },
+    {
+     "type": "choice",
+     "options": [
+      "5 cups",
+      "8 cups"
+     ],
+     "size": 84,
+     "at": "w:how"
+    },
+    {
+     "type": "cta",
+     "text": "COMMENT BOTH LETTERS",
+     "at": "l:2"
+    }
+   ]
+  }
+ ]
+}

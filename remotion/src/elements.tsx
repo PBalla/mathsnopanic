@@ -33,6 +33,9 @@ export const heightOf = (e: El): number => {
     case 'coaster': return e.mini ? 365 + (e.up ?? 9) * 70 : 880;
     case 'safeladder': return 760;
     case 'roadhill': return e.flat ? 600 : 780;
+    case 'paint': return paintH(e);
+    case 'ratio': return e.caption ? 720 : 560;
+    case 'squash': return 620;
     case 'outline': return 740;
     case 'pizza': case 'clock': return (e.size || 620) + 80;
     case 'chocolate': return Math.min(760 / (e.cols || 4), 480 / (e.rows || 3)) * (e.rows || 3) + 80;
@@ -603,6 +606,94 @@ const Coaster: React.FC<P> = ({e}) => {
     {e.along_label && !(sh.length && t >= sh[0]) && tag(x0 + w / 2, gy + 84, lab(aa), PAL.orange[2], e.along_label)}
   </svg>;
 };
+// real-world ratio: tins of red and blue paint (countable) that make one purple, and the wall they are for.
+// pots_at = the tins slide into `groups` equal pots; patch_at = a roller paints over the scratch with THIS mix (a wrong ratio shows)
+const paintH = (e: El) => Math.round(0.9 * paintRaw(e));
+const paintRaw = (e: El) => (e.wall ? (e.wall_h ?? 300) + 56 : 0) + (e.red || e.blue ? 380 + (e.groups ? 110 : 0) : 0);
+const mixCol = (r: number, b: number) => { const k = clamp((r / (r + b) - 0.2) / 0.23), a = [58, 104, 238], c = [146, 66, 214]; return `rgb(${a.map((v, i) => Math.round(v + (c[i] - v) * k)).join(',')})`; };
+const Tin: React.FC<{x: number; y: number; s: number; c: string[]}> = ({x, y, s, c}) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <path d="M -46,-44 Q 0,-104 46,-44" fill="none" stroke="#aab3c8" strokeWidth={5} />
+    <path d="M -46,-44 L -46,50 Q 0,70 46,50 L 46,-44 Z" fill="#dfe4ee" /><path d="M 20,-40 L 20,61 Q 36,58 46,50 L 46,-44 Z" fill="rgba(40,50,90,.16)" />
+    <path d="M -46,-24 L -46,36 Q 0,56 46,36 L 46,-24 Q 0,-4 -46,-24 Z" fill={c[1]} /><path d="M -38,-16 L -38,34 L -26,38 L -26,-12 Z" fill="rgba(255,255,255,.4)" />
+    <ellipse cx={0} cy={-44} rx={46} ry={15} fill="#f4f6fa" stroke="#aab3c8" strokeWidth={3} /><ellipse cx={0} cy={-43} rx={37} ry={10} fill={c[1]} />
+    <path d="M 8,-36 L 8,-12 Q 15,-3 22,-12 L 22,-37 Z" fill={c[1]} />
+  </g>
+);
+const Paint: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const r = e.red ?? 0, b = e.blue ?? 0, g = e.groups ?? 1, wh = e.wall ? e.wall_h ?? 300 : 0, y0 = e.wall ? wh + 56 : 0, H0 = paintRaw(e);
+  const tk = e.take ?? 0, ka = e.A.take_at, gone = ka !== undefined && t >= ka + 0.3, mr = r - tk, mb = b - tk, ma = e.A.mixed_at, mk = ma === undefined ? 0 : ease((t - ma) / 0.6), ha = e.A.hint_at, fa = e.A.flow_at;
+  const [wr, wb] = e.wall_mix || [6, 8], wallC = mixCol(wr, wb), sp: number[] = e.A.pots_at || [];
+  const pop = (a: number | undefined, i = 0, d = 0) => (a === undefined ? 1 : t >= a + i * d ? springAt(f, fps, a + i * d) : 0);
+  const mx = Math.max(r, b, 1), pitch = Math.min(150, 880 / mx), ts = Math.min(1.15, pitch / 104), tw = (1040 - 36 * (g - 1)) / g, p2 = Math.min(pitch, (tw - 24) / (mx / g));
+  const splitAll = sp.length ? ease((t - sp[0]) / 0.6) : 0;
+  const tins = (n: number, y: number, c: string[], at?: number) => Array.from({length: n}).map((_, i) => {
+    const per = n / g, k = Math.floor(i / per), q = sp.length ? ease((t - (sp[k] ?? sp[sp.length - 1])) / 0.7) : 0;
+    const xa = (e.nums === false ? 540 : 600) + (i - (n - 1) / 2) * pitch, xb = 20 + k * (tw + 36) + tw / 2 + ((i % per) - (per - 1) / 2) * p2, s = pop(at, i, 0.07);
+    const hop = -13 * Math.max(0, Math.sin(t * 3.2 - i * 0.45)) ** 6;
+    const off = i >= n - tk && ka !== undefined && t >= ka ? clamp((t - ka - (n - 1 - i) * 0.09) / 0.5) : 0;
+    return s > 0.01 && off < 1 && <g key={i} opacity={1 - off * off} transform={`translate(${off * 40},${300 * off * off})`}><Tin x={xa + (xb - xa) * q + (20 + k * (tw + 36) + tw / 2 - xb) * mk} y={(y + hop - Math.sin(Math.PI * q) * 34) * (1 - mk) + (y0 + 190) * mk} s={ts * s * (1 - 0.95 * mk)} c={c} /></g>;
+  });
+  const num = (y: number, v: string, c: string, a?: number) => <text transform={`translate(72,${y + 42}) scale(${pop(a) * (1 - splitAll)})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={126} fill={c}>{v}</text>;
+  const sa = e.A.scratch_at, sk = sa === undefined ? 1 : clamp((t - sa) / 0.55), pa = e.A.patch_at, pk = pa === undefined ? 0 : clamp((t - pa) / 1.1), pd = ease(pk);
+  const good = Math.abs(mr / (mr + mb) - wr / (wr + wb)) < 1e-6, sw = Math.min(520, 120 + wh * 0.45), px = 540 - sw / 2 - 50, pw = sw + 100, mid = wh / 2, sx = (x: number) => 540 - sw / 2 + x * sw;
+  const zig = [[0, 0.1], [0.16, -0.16], [0.3, 0.14], [0.48, -0.12], [0.62, 0.17], [0.8, -0.1], [1, 0.12]].map(([x, y]) => `${sx(x)},${mid + y * Math.min(wh, 560)}`).join(' L ');
+  const ry = 30 + (wh - 60) * (pk < 1 ? pd : 1);
+  return <svg width={1080} height={paintH(e)} viewBox={`-60 0 1200 ${H0}`} style={{filter: SHADOW, overflow: 'visible'}}>
+    {e.wall && <g>
+      <rect x={30} y={0} width={1020} height={wh + 26} rx={22} fill="#fff6e6" /><rect x={48} y={18} width={984} height={wh - 34} rx={8} fill={wallC} />
+      <rect x={48} y={18} width={984} height={12} fill="rgba(0,0,0,.12)" />{[0, 1, 2].map((i) => <rect key={i} x={110 + i * 330 + 16 * Math.sin(t * 0.5 + i)} y={30} width={120} height={wh - 46} fill="rgba(255,255,255,.07)" />)}
+      <rect x={30} y={wh - 16} width={1020} height={42} rx={12} fill="#fffaf0" /><rect x={30} y={wh - 16} width={1020} height={7} fill="#e3d5bd" />
+      {e.scratch && <g fill="none" strokeLinejoin="round" strokeLinecap="round"><path d={`M ${zig}`} stroke="#4b1f7a" strokeWidth={34} pathLength={1} strokeDasharray={`${sk} 1`} opacity={sk > 0 ? 1 : 0} /><path d={`M ${zig}`} stroke="#fff3dc" strokeWidth={22} pathLength={1} strokeDasharray={`${sk} 1`} opacity={sk > 0 ? 1 : 0} /></g>}
+      {sa !== undefined && (() => { const u = (t - sa) / 0.55, x = sx(u), y = u < 1 ? mid - 30 - 60 * Math.sin(Math.PI * clamp(u)) : mid - 30 + 900 * ((t - sa - 0.55) ** 2), yy = Math.min(y, wh - 74);
+        return <g transform={`translate(${u < 1 ? x : Math.min(905, sx(1) + (t - sa - 0.55) * 380)},${yy}) rotate(${u < 1 ? -25 + 30 * u : Math.max(0, 5 - (t - sa - 0.55) * 20)})`}><image href={staticFile('icons/skateboard.png')} x={-100} y={-100} width={200} height={200} /></g>; })()}
+      {pa !== undefined && t >= pa && <g><clipPath id="pch"><rect x={px} y={18} width={pw} height={Math.max(0, ry - 18 + (pk >= 1 ? 60 : 0))} /></clipPath>
+        <rect x={px} y={18} width={pw} height={wh - 34} fill={mixCol(mr, mb)} clipPath="url(#pch)" />
+        {pk < 1 && <g transform={`translate(${px + pw / 2},${ry})`}><path d={`M ${pw / 2 + 4},0 h 34 v -74 h -120 v -60`} fill="none" stroke="#8c97b5" strokeWidth={13} strokeLinejoin="round" /><rect x={pw / 2 - 100} y={-226} width={36} height={96} rx={16} fill={PAL.orange[1]} /><rect x={-pw / 2 - 8} y={-32} width={pw + 16} height={64} rx={24} fill={mixCol(mr, mb)} stroke="#fff" strokeWidth={5} /><rect x={-pw / 2 + 8} y={-22} width={pw - 16} height={12} rx={6} fill="rgba(255,255,255,.4)" /></g>}
+        {t >= pa + 1.15 && <g transform={`translate(${px + pw / 2},${mid}) scale(${springAt(f, fps, pa + 1.15)})`}><image href={staticFile(`icons/${good ? 'check_mark_button' : 'cross_mark'}.png`)} x={-85} y={-85} width={170} height={170} /></g>}</g>}
+    </g>}
+    {sp.map((a, k) => t >= a && <g key={k} opacity={clamp((t - a) / 0.3)}><rect x={20 + k * (tw + 36)} y={y0 + 2} width={tw} height={372} rx={36} fill={SURF[0]} stroke={col('purple')} strokeWidth={6} />
+      <g transform={`translate(${20 + k * (tw + 36) + tw / 2},${y0 + 456}) scale(${t >= a + 0.5 ? springAt(f, fps, a + 0.5) : 0})`} fontFamily={FONT} fontWeight={700} fontSize={84}><text textAnchor="middle"><tspan fill={col('red')}>{r / g}</tspan><tspan fill={INK}> : </tspan><tspan fill={col('cyan')}>{b / g}</tspan></text></g></g>)}
+    {r > 0 && e.nums !== false && <>{num(y0 + 104, String(gone ? r - tk : r), col('red'), gone ? ka + 0.3 : e.A.red_at)}{num(y0 + 288, String(gone ? b - tk : b), col('cyan'), gone ? ka + 0.3 : e.A.blue_at)}</>}
+    {tins(r, y0 + 104, PAL.red, e.A.red_at)}{tins(b, y0 + 288, PAL.cyan, e.A.blue_at)}
+    {ma !== undefined && t >= ma + 0.35 && sp.map((_, k) => <Tin key={k} x={20 + k * (tw + 36) + tw / 2} y={y0 + 200 - 8 * Math.abs(Math.sin(t * 2.4))} s={2.5 * springAt(f, fps, ma + 0.35)} c={['', mixCol(r, b), '']} />)}
+    {ha !== undefined && t >= ha && <line x1={600} x2={600} y1={y0 + 6} y2={y0 + 6 + 376 * ease((t - ha) / 0.6)} stroke={col('yellow')} strokeWidth={10} strokeDasharray="24 18" strokeLinecap="round" />}
+    {fa !== undefined && t >= fa && Array.from({length: r + b}).map((_, i) => { const red = i < r, j = red ? i : i - r, n = red ? r : b, u = ((t - fa) * 0.75 + i * 0.37) % 1, xs = 600 + (j - (n - 1) / 2) * pitch, ys = y0 + (red ? 60 : 244);
+      return <circle key={i} cx={xs + (540 - xs) * u * 0.5} cy={ys + (wh - 50 - ys) * ease(u)} r={17 * Math.sin(Math.PI * clamp(u * 1.05))} fill={u > 0.72 ? wallC : (red ? PAL.red : PAL.cyan)[1]} stroke="#fff" strokeWidth={3} opacity={clamp((fa + 2.6 - t) / 0.4)} />; })}
+  </svg>;
+};
+// a ratio made simpler: `from` [6,8] above `to` [3,4], a "÷ n" arrow down each side (top_at = left side, bottom_at = right side)
+const Ratio: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const [a, b] = e.from, [c, d] = e.to, ta = e.A.top_at ?? e.at, ba = e.A.bottom_at ?? e.at, on = e.A.highlight_at !== undefined && t >= e.A.highlight_at;
+  const k = on ? 1 + 0.12 * Math.sin(Math.min(Math.PI, (t - e.A.highlight_at) * 6)) : 1;
+  const n = (x: number, y: number, v: number | string, cl: string, at?: number) => <text transform={`translate(${x},${y}) scale(${(at === undefined ? 1 : t >= at ? springAt(f, fps, at) : 0) * (y > 300 ? k : 1)})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={190} fill={cl}>{v}</text>;
+  const arc = (at: number, s: number) => { if (t < at) return null; const p = ease((t - at) / 0.5), x = 500 + s * 225;
+    return <g fill="none" stroke={col('yellow')} strokeWidth={13} strokeLinecap="round" strokeLinejoin="round"><path d={`M ${x},150 Q ${x + s * 120},280 ${x},415`} pathLength={1} strokeDasharray={`${p} 1`} />{p > 0.95 && <path d={`M ${x + s * 48},395 L ${x},415 L ${x + s * 6},362`} />}
+      <g transform={`translate(${x + s * 105},282) scale(${springAt(f, fps, at + 0.1)})`} stroke="none"><rect x={-84} y={-48} width={168} height={96} rx={48} fill={PAL.orange[1]} /><text y={25} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={70} fill="#fff">÷ {e.by}</text></g></g>; };
+  return <div style={{position: 'relative', width: 1000, height: e.caption ? 720 : 560}}><Card style={{position: 'absolute', left: 50, right: 50, top: 0, bottom: 0}} /><svg width={1000} height={560} style={{position: 'absolute', left: 0, top: 0, overflow: 'visible'}}>
+    {n(365, 220, a, col('red'))}{n(500, 208, ':', INK)}{n(635, 220, b, col('cyan'))}
+    {n(365, 490, c, col('red'), ta + 0.45)}{n(500, 478, ':', INK, Math.min(ta, ba) + 0.45)}{n(635, 490, d, col('cyan'), ba + 0.45)}
+    {arc(ta, -1)}{arc(ba, 1)}</svg>
+    {e.caption && t >= (e.A.caption_at ?? 0) && <div style={{position: 'absolute', left: 90, right: 90, top: 535, textAlign: 'center', opacity: clamp((t - (e.A.caption_at ?? 0)) / 0.25)}}><Txt size={70} c={col('yellow')}>{e.caption}</Txt></div>}</div>;
+};
+// real-world ratio, scaling up: glasses of squash (orange) and water. Top line = the recipe, second line (more_at) = more squash, water "?"
+const Squash: React.FC<P> = ({e}) => {
+  const {t, f, fps} = useT();
+  const sq = e.squash ?? 1, wa = e.water ?? 4, m = e.more ?? 2;
+  const pop = (a: number | undefined, i: number) => (a === undefined ? 1 : t >= a + i * 0.12 ? springAt(f, fps, a + i * 0.12) : 0);
+  const cup = (x: number, y: number, c: string, s: number, i: number) => { const w = 5 * Math.sin(t * 3 + i);
+    return s > 0.01 && <g key={`${x}-${y}`} transform={`translate(${x},${y}) scale(${s})`}><path d={`M -46,${-42 + w} Q 0,${-42 - w * 2} 46,${-42 - w} L 36,84 Q 0,94 -36,84 Z`} fill={c} /><path d="M -56,-88 L -40,88 Q 0,100 40,88 L 56,-88" fill="rgba(255,255,255,.16)" stroke="#eef4ff" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" /><path d="M -34,-20 L -27,52" stroke="rgba(255,255,255,.6)" strokeWidth={9} strokeLinecap="round" /></g>; };
+  const line = (y: number, n: number, sAt: number | undefined, right: React.ReactNode, cAt: number | undefined) => <g>
+    {Array.from({length: n}).map((_, i) => cup(190 + (i - (n - 1) / 2) * 124, y, '#ff9430', pop(sAt, i), i))}
+    <text transform={`translate(365,${y + 32}) scale(${pop(cAt, 0)})`} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={120} fill={INK}>:</text>{right}</g>;
+  return <svg width={1080} height={620} style={{filter: SHADOW, overflow: 'visible'}}>
+    <text x={190} y={44} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={56} fill={col('orange')}>squash</text><text x={700} y={44} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={56} fill={col('cyan')}>water</text>
+    {line(170, sq, e.A.squash_at, Array.from({length: wa}).map((_, i) => cup(700 + (i - (wa - 1) / 2) * 136, 170, '#7cc8f5', pop(e.A.water_at, i), i + 3)), e.A.water_at)}
+    {(e.A.more_at === undefined || t >= e.A.more_at) && line(465, m, e.A.more_at, <g transform={`translate(700,465) scale(${pop(e.A.more_at, 3) * (1 + 0.04 * Math.sin(t * 5))})`}><rect x={-250} y={-94} width={500} height={188} rx={36} fill={SURF[0]} stroke={PAL.pink[1]} strokeWidth={8} strokeDasharray="20 14" /><text y={48} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={140} fill={col('pink')}>?</text></g>, e.A.more_at)}
+  </svg>;
+};
 // real-world gradient: a ladder on a wall, `up` blue bricks for `along` orange tiles; at slip_at a flat one slides away
 const SafeLadder: React.FC<P> = ({e}) => {
   const {t, f, fps} = useT();
@@ -1140,7 +1231,7 @@ const WordFrac: React.FC<P> = ({e}) => {
 
 export const REGISTRY: Record<string, React.FC<P>> = {
   title: Title, text: Text, pill: Pill, equation: Equation, bignum: BigNum, rows: Rows, coins: Coins, dice: Dice, grid: Grid, bar: Bar, steps: Steps,
-  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, wordfrac: WordFrac, ramp: Ramp, crane: Crane, coaster: Coaster, roadhill: RoadHill, safeladder: SafeLadder, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
+  triangle: Triangle, graph: Graph, numberline: NumberLine, hill: Hill, crowd: Crowd, lineup: Lineup, price: Price, ladder: Ladder, wordfrac: WordFrac, ramp: Ramp, crane: Crane, coaster: Coaster, roadhill: RoadHill, safeladder: SafeLadder, paint: Paint, ratio: Ratio, squash: Squash, outline: Outline, pizza: Pizza, clock: Clock, chocolate: Chocolate, simplify: Simplify, taxi: Taxi, share: Share, savings: Savings, notes: Notes, growth: Growth, spinner: Spinner, bag: Jar,
   icon: IconEl, choice: Choice, cta: Cta, spacer: () => null,
 };
 
@@ -1168,6 +1259,7 @@ export const sfxFor = (e: El): SfxEv[] => {
   if (e.type === 'crane') { add(e.A.half_at + 0.5, 'whoosh', 0.35); add(e.A.load_at + 1.3, 'thud', 0.4); }
   if (e.type === 'coaster' && e.A.share_at) add(e.A.share_at[0], 'whoosh', 0.35);
   if (e.type === 'safeladder') add(e.A.slip_at + 0.7, 'thud', 0.5);
+  if (e.type === 'paint') { add(e.A.scratch_at, 'whoosh', 0.4); add(e.A.pots_at?.[0], 'whoosh', 0.35); add(e.A.patch_at, 'whoosh', 0.35); add(e.A.take_at, 'thud', 0.45); add(e.A.mixed_at, 'whoosh', 0.35); if (e.A.patch_at !== undefined) { const ok = Math.abs((e.red - (e.take ?? 0)) / (e.red + e.blue - 2 * (e.take ?? 0)) - (e.wall_mix || [6, 8])[0] / ((e.wall_mix || [6, 8])[0] + (e.wall_mix || [6, 8])[1])) < 1e-6; add(e.A.patch_at + 1.15, ok ? 'ding' : 'thud', 0.5); } }
   if (e.type === 'roadhill') add(e.A.sign_at, 'ding', 0.45);
   if (e.type === 'hill') (e.A.rolls_at || []).forEach((x: number) => add(x, 'whoosh', 0.35));
   if (e.type === 'lineup') { [e.A.shuffle_at, e.A.sort_at, e.A.change_at].forEach((x) => add(x, 'whoosh', 0.35)); add(e.A.mid_at, 'ding', 0.5); }

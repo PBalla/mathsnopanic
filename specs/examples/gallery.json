@@ -40,6 +40,9 @@
    "show":[{"type":"lineup","kind":"phone","values":[4,1,9,2,3],"sort_at":"w:Line","out_at":["w:Cross","w:both"],"mid_at":"w:Three"}]},
   {"id": "coaster", "say": [{"t": "Nine up, three along. Three each!", "pause": 0.6}], "show": [{"type": "coaster", "up": 9, "along": 3, "up_label": "9 m", "along_label": "3 m", "share_at": ["w:Three#2", 1.8, 2.2], "run_at": 0.2}]},
   {"id": "roadhill", "say": [{"t": "One up for every ten along. Ten percent!", "pause": 0.6}], "show": [{"type": "roadhill", "drive_at": 0.1, "along_at": "w:ten", "up_at": "w:up", "sign": "10%", "sign_from": "?", "sign_at": "w:percent"}]},
-  {"id": "safeladder", "say": [{"t": "Four up, two along. It can slip!", "pause": 1.0}], "show": [{"type": "safeladder", "up": 4, "along": 2, "up_at": "w:Four", "along_at": "w:two", "slip_at": "w:slip"}]}
+  {"id": "safeladder", "say": [{"t": "Four up, two along. It can slip!", "pause": 1.0}], "show": [{"type": "safeladder", "up": 4, "along": 2, "up_at": "w:Four", "along_at": "w:two", "slip_at": "w:slip"}]},
+  {"id": "paint", "say": [{"t": "Six red tins, eight blue. Split them in two.", "pause": 1.0}], "show": [{"type": "paint", "red": 6, "blue": 8, "red_at": "w:Six", "blue_at": "w:eight", "groups": 2, "pots_at": ["w:Split", "w:two"]}, {"type": "ratio", "from": [6, 8], "to": [3, 4], "by": 2, "top_at": "w:Split", "bottom_at": "w:two"}]},
+  {"id": "scratch", "say": [{"t": "A scratch! Paint over it.", "pause": 2.0}], "show": [{"type": "paint", "red": 3, "blue": 4, "wall": true, "wall_h": 420, "scratch": true, "scratch_at": 0.1, "patch_at": "w:Paint"}]},
+  {"id": "squash", "say": [{"t": "One squash, four water. Now two squash.", "pause": 0.6}], "show": [{"type": "squash", "water_at": "w:four", "more_at": "w:two"}]}
  ]
 }
