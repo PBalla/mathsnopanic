@@ -326,7 +326,7 @@ def height(e):
     if t == "crowd": return 560
     if t == "lineup": return 640                   # Remotion only
     if t == "price": return 760 if e.get("coins") else 640 if e.get("trail") else 440   # Remotion only
-    if t == "glasses": return 760   # 2D only; set "y" = where the glasses stand
+    if t == "glasses": return 760   # set "y" = where the glasses stand
     if t == "taxi": return 420
     if t == "share": return 520
     if t == "savings": return 520
@@ -971,9 +971,9 @@ def export_props(spec, tl, out, spec_path, report):
             d["at"] = e["_at"]; d["until"] = e["_until"]; d["A"] = e["_t"]
             els.append(d)
         scenes.append({"id": sc.get("id", str(si)), "start": tl["scenes"][si]["start"], "end": tl["scenes"][si]["end"],
-                       "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "transition": sc.get("transition"), "show": els})
+                       "timer": list(sc["_timer"]) if "_timer" in sc else None, "timer_label": sc.get("timer_label", "have a think"), "transition": sc.get("transition"), "cut": sc.get("cut"), "show": els})
     lines = [dict(l, words=[{"t0": round(a, 3), "t1": round(b, 3), "w": w} for a, b, w in line_words(l)]) for l in tl["lines"]]
-    props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "theme": spec.get("theme", "paper"), "meta": spec.get("meta", {}), "scenes": scenes, "lines": lines}
+    props = {"id": os.path.basename(out.rstrip("/")), "total": tl["total"], "theme": spec.get("theme", "paper"), "meta": spec.get("meta", {}), "sfx": spec.get("sfx", True), "scenes": scenes, "lines": lines}
     json.dump(props, open(f"{out}/props.json", "w"), indent=1, ensure_ascii=False)
     meta = dict(spec.get("meta", {})); meta["duration"] = round(tl["total"], 2); meta["spec"] = os.path.basename(spec_path); meta["renderer"] = "remotion"
     json.dump(meta, open(f"{out}/meta.json", "w"), indent=1)
